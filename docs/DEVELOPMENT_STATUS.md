@@ -31,7 +31,8 @@
 - **Owner decision (2026-11-28):** quit habits with "Hide name outside the app" are still sent to the AI in full.
 - **Coach voice (same day, owner request):** the system prompt was rewritten: expert in psychology, addiction,
   medicine, sleep and nutrition, warm and professional, no repeated "I'm not a doctor" line; safety rules kept (see
-  `docs/AI_COACH_UPGRADE.md`, "Coach voice"). Worker tests and typecheck pass; real replies **unverified** until deployed.
+  `docs/AI_COACH_UPGRADE.md`, "Coach voice"). Worker tests and typecheck pass; deployed 2026-11-28 (see below), but
+  a real signed-in reply in the new voice is still **unverified**.
 - **Qwen and OpenAI providers (same day, owner request):** `AI_CHAIN` is now `gemini,groq,qwen,cloudflare,mistral,openrouter,openai`.
   Qwen goes through Alibaba Model Studio's OpenAI-compatible address (`QWEN_BASE_URL`, Singapore; `qwen-plus`); OpenAI
   (`gpt-6-luna`, paid, last) is sent `max_completion_tokens` and `reasoning_effort: none` instead of `max_tokens` and
@@ -40,9 +41,13 @@
 - **Verified:** `npm test` in `workers/notion` (18 tests, one new) and `npm run typecheck` pass;
   `:shared:testAndroidHostTest` passes (834 tests, 8 new in `AiHabitInsightsTest` and `BuildAiContextUseCaseTest`);
   `:androidApp:assembleDebug` passes. Not installed on a device (none was connected).
-- **Not done yet:** the Worker is **not deployed** (needs the owner's OK: `npx wrangler deploy` in `workers/notion`).
-  Until then the live Worker ignores the new fields and replies are unchanged. Reply quality with real AI services is
-  **unverified**, and the iOS build was not run (shared code only, no iOS-specific change).
+- **Deployed (2026-11-28, owner's OK):** merged as PR #31, then `npx wrangler deploy` from `workers/notion`
+  (version `e7960441`). Checked live: the coach routes still answer 401 without a sign-in. Active services (keys set):
+  Gemini, Groq, OpenRouter, plus Cloudflare Workers AI (no key). Skipped until a key is set: Qwen, OpenAI, Mistral
+  (`npx wrangler secret put QWEN_API_KEY` / `OPENAI_API_KEY`; no redeploy needed). Every AI reply now uses the new
+  voice; the richer context arrives once a phone runs an app build from PR #31 or later.
+- **Not done yet:** a real signed-in reply (voice and context) is **unverified**; the owner's phone still runs an older
+  build. The iOS build was not run (shared code only, no iOS-specific change).
 
 ## Prayer card light froze after "+" then "-" (2026-11-24, fixed)
 
@@ -318,7 +323,7 @@ Branch `claude/nixora-bugs-features-plan-9a1220`. Plan and ownership for all fou
 
 - **`master`** (`6ed81b1`) holds everything merged so far: Firebase sign-in, UI polish, the email link page (PR #4), weekly good habits (PR #5, Room v6) and the Notion Worker (PR #6).
 - **`feat/ai-coach`** is pushed and **not merged yet; no pull request is open**. It holds the real AI coach, voice notes, the animated progress cards and Room v7. The owner opens the PR at `https://github.com/MrAdham22/NixUra_App/compare/master...feat/ai-coach?expand=1` (the `gh` tool is not installed on the owner's PC, and GitHub is not signed in for agents).
-- **Live server:** one Cloudflare Worker, `nixura-notion`, at `https://nixura-notion.nixura-notion-worker.workers.dev` (code in `workers/notion`; Notion link + AI coach). It is deployed from `feat/ai-coach`. Deploy with `npx wrangler deploy` in that folder (Wrangler is logged in on the owner's PC). Secrets set: the Notion ones, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`. Not set: `MISTRAL_API_KEY` (Mistral's console kept its "create key" button greyed out; probably needs the free plan chosen or a phone number verified).
+- **Live server:** one Cloudflare Worker, `nixura-notion`, at `https://nixura-notion.nixura-notion-worker.workers.dev` (code in `workers/notion`; Notion link + AI coach). Last deployed 2026-11-28 from `master` after PR #31 (version `e7960441`). Deploy with `npx wrangler deploy` in that folder (Wrangler is logged in on the owner's PC). Secrets set: the Notion ones, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`. Not set: `QWEN_API_KEY`, `OPENAI_API_KEY` (added in PR #31; the owner sets them), `MISTRAL_API_KEY` (Mistral's console kept its "create key" button greyed out; probably needs the free plan chosen or a phone number verified).
 - **Owner's phone** runs the `feat/ai-coach` debug build (Room v7). A build from an older branch must not be installed over it: Room cannot downgrade.
 - **Tested on the phone by the owner (2026-11-11):** AI chat, a voice note, and after the model change a second chat and voice note that Gemini answered with no fallback.
 - **Product record (2026-11-14):** `PRODUCT.md` at the root records users, positioning, principles and brand rules for design work, confirmed by the owner. `DESIGN.md` (with `.impeccable/design.json`) records the current visual system from the theme and components, plus two owner directions not built yet: livelier motion and soft card shadows (shadow values provisional). No code changed.
