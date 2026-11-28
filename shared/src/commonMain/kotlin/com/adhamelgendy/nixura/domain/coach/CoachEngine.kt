@@ -4,6 +4,7 @@ import com.adhamelgendy.nixura.domain.locale.ArabicPlurals
 import com.adhamelgendy.nixura.domain.locale.ContentLanguage
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 
 data class BadHabitSnapshot(
     val id: Long,
@@ -468,6 +469,9 @@ class CoachEngine(
     }
 
     private fun relapseReply(lead: String, habit: BadHabitSnapshot?, seed: Long): String {
+        // A counter under an hour old means the slip is already recorded (the support sheet sends the user here
+        // right after it), so the "record it" reminder would only confuse.
+        val recorded = habit != null && habit.elapsed < 1.hours
         if (ar) {
             val record = habit?.let { " أطول سلسلة لك، ${dur(it.longest)}، ما زالت تُحسب، فهي جزء من قصتك." } ?: ""
             val closing = listOf(
@@ -475,8 +479,8 @@ class CoachEngine(
                 "ماذا تحتاج الآن: خطة لبداية جديدة، أم لحظة تلتقط فيها أنفاسك؟",
             )[seed.mod(2L).toInt()]
             return "${lead}التعثّر ليس النهاية، ولا يمحو تقدّمك.$record\n\n" +
-                "كن لطيفًا مع نفسك، فاللوم يقوّي العادة، والفضول يقوّيك أنت. $closing\n\n" +
-                "حين تكون مستعدًا، افتح العادة والمس «سجّل تعثّرًا» لتعيد العدّاد بصدق."
+                "كن لطيفًا مع نفسك، فاللوم يقوّي العادة، والفضول يقوّيك أنت. $closing" +
+                if (recorded) "" else "\n\nحين تكون مستعدًا، افتح العادة والمس «سجّل تعثّرًا» لتعيد العدّاد بصدق."
         }
         val record = habit?.let { " Your longest streak of ${dur(it.longest)} still counts — it is part of your story." } ?: ""
         val closing = listOf(
@@ -484,8 +488,8 @@ class CoachEngine(
             "What do you need right now: a reset plan, or just a moment to breathe?",
         )[seed.mod(2L).toInt()]
         return "${lead}a slip is not the end, and it does not erase your progress.$record\n\n" +
-            "Be kind to yourself — shame makes the habit stronger, curiosity makes you stronger. $closing\n\n" +
-            "When you are ready, open the habit and tap \"Record relapse\" to restart the counter honestly."
+            "Be kind to yourself — shame makes the habit stronger, curiosity makes you stronger. $closing" +
+            if (recorded) "" else "\n\nWhen you are ready, open the habit and tap \"Record relapse\" to restart the counter honestly."
     }
 
     private fun bodyReply(lead: String, habit: BadHabitSnapshot?): String {

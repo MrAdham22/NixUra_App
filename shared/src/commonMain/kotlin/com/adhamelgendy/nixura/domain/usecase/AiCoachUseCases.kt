@@ -5,7 +5,9 @@ import com.adhamelgendy.nixura.domain.auth.SessionState
 import com.adhamelgendy.nixura.domain.calculator.GoodHabitStatsCalculator
 import com.adhamelgendy.nixura.domain.clock.Clock
 import com.adhamelgendy.nixura.domain.coach.ai.AiCoachGateway
+import com.adhamelgendy.nixura.domain.coach.HabitKnowledgeBase
 import com.adhamelgendy.nixura.domain.coach.ai.AiContext
+import com.adhamelgendy.nixura.domain.coach.ai.AiHabitInsights
 import com.adhamelgendy.nixura.domain.coach.ai.AiMode
 import com.adhamelgendy.nixura.domain.coach.ai.AiQuota
 import com.adhamelgendy.nixura.domain.coach.ai.AiResult
@@ -15,6 +17,9 @@ import com.adhamelgendy.nixura.domain.coach.ai.CoachActionRules
 import com.adhamelgendy.nixura.domain.coach.ai.CoachVisual
 import com.adhamelgendy.nixura.domain.coach.ai.VoiceClip
 import com.adhamelgendy.nixura.domain.model.HabitEventType
+import com.adhamelgendy.nixura.domain.model.HabitTracking
+import com.adhamelgendy.nixura.domain.money.Currencies
+import com.adhamelgendy.nixura.domain.money.MoneySavedCalculator
 import com.adhamelgendy.nixura.domain.repository.EventRepository
 import com.adhamelgendy.nixura.domain.repository.GoodHabitRepository
 import com.adhamelgendy.nixura.domain.repository.HabitTrackingRepository
@@ -25,39 +30,43 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val MAX_CONTEXT_ITEMS = 30
 private const val EVENT_WINDOW_DAYS = 30
 private const val HOUR_MILLIS = 3_600_000L
+private const val TIPS_HABITS = 2
+private const val TIPS_PER_HABIT = 2
 private val WEEKDAYS = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 private fun two(n: Int) = n.toString().padStart(2, '0')
 
-/** What the AI is told about the user: habits with their numbers, and events of the next 30 days. No personal details. */
+/**
+ * What the AI is told about the user: habits with their numbers, where each quit habit is on its usual timeline
+ * (from the app's catalog), and events of the next 30 days. No personal details. Quit habits hidden outside the
+ * app are sent in full too: the user agreed to the AI coach (owner decision 2026-11-28).
+ */
 class BuildAiContextUseCase(
     private val tracking: HabitTrackingRepository,
     private val goodHabits: GoodHabitRepository,
     private val events: EventRepository,
     private val clock: Clock,
     private val days: DayCalculator,
+    private val knowledge: HabitKnowledgeBase,
 ) {
-    suspend operator fun invoke(): AiContext {
+    /** [focusHabitId] is the quit habit the chat is about: its craving tips are the ones sent. */
+    suspend operator fun invoke(focusHabitId: Long? = null): AiContext {
         val now = clock.nowEpochMillis()
         val today = days.dayIndexOf(now)
         val minuteOfDay = (days.millisOfDay(now) / 60_000L).toInt()
+        val quits = tracking.observeActiveHabitTracking().first().take(MAX_CONTEXT_ITEMS)
+        val withTips = quits.map { it.habit.id }.let { ids -> if (focusHabitId in ids) setOf(focusHabitId) else ids.take(TIPS_HABITS).toSet() }
         return AiContext(
             today = isoDate(today),
             weekday = WEEKDAYS[CivilCalendar.isoWeekday(today) - 1],
             time = "${two(minuteOfDay / 60)}:${two(minuteOfDay % 60)}",
-            quit = tracking.observeActiveHabitTracking().first().take(MAX_CONTEXT_ITEMS).map {
-                AiContext.Quit(
-                    habitId = it.habit.id,
-                    name = it.habit.name,
-                    streakHours = it.tracking.activeElapsedMillis / HOUR_MILLIS,
-                    bestHours = it.tracking.longestStreakMillis / HOUR_MILLIS,
-                    relapses = it.events.count { e -> e.type == HabitEventType.RELAPSE },
-                )
-            },
+            quit = quits.map { quit(it, it.habit.id in withTips) },
             build = goodHabits.observeGoodHabits().first().take(MAX_CONTEXT_ITEMS).map {
                 val stats = GoodHabitStatsCalculator.compute(it, today, days.dayIndexOf(it.habit.createdAtEpochMillis))
                 AiContext.Build(
@@ -68,6 +77,8 @@ class BuildAiContextUseCase(
                     streak = stats.currentStreakDays,
                     weekDone = stats.weekDone.takeIf { _ -> stats.isWeekly },
                     weekGoal = stats.weekGoal.takeIf { _ -> stats.isWeekly },
+                    best = stats.bestStreakDays,
+                    last7Percent = (stats.completionLast7 * 100).roundToInt().coerceIn(0, 100),
                 )
             },
             events = events.observeEvents().first()
@@ -78,6 +89,29 @@ class BuildAiContextUseCase(
                     val minute = (days.millisOfDay(it.targetAtEpochMillis) / 60_000L).toInt()
                     AiContext.Event(it.title, isoDate(days.dayIndexOf(it.targetAtEpochMillis)), "${two(minute / 60)}:${two(minute % 60)}")
                 },
+        )
+    }
+
+    private fun quit(item: HabitTracking, withTips: Boolean): AiContext.Quit {
+        val elapsed = item.tracking.activeElapsedMillis
+        val relapses = item.events.filter { it.type == HabitEventType.RELAPSE }
+        // Only a recognised habit gets timeline text: the general profile would put made-up stages on it.
+        val matched = knowledge.matchDetailed(item.habit.name)?.category
+        val stage = matched?.let { AiHabitInsights.stage(it, elapsed.milliseconds) }
+        val saved = item.habit.cost?.let { MoneySavedCalculator.saved(it, elapsed) }?.takeIf { it.savedMinor > 0 }
+        return AiContext.Quit(
+            habitId = item.habit.id,
+            name = item.habit.name,
+            streakHours = elapsed / HOUR_MILLIS,
+            bestHours = item.tracking.longestStreakMillis / HOUR_MILLIS,
+            relapses = relapses.size,
+            stage = stage?.reached,
+            next = stage?.next,
+            nextInHours = stage?.nextInHours,
+            slipTime = AiHabitInsights.slipTime(relapses.map { (days.millisOfDay(it.occurredAtEpochMillis) / 60_000L).toInt() }),
+            saved = saved?.let { Currencies.formatWhole(it.savedMinor, it.currency) },
+            tips = if (withTips) (matched ?: knowledge.match(item.habit.name)).cravingTips.take(TIPS_PER_HABIT) else emptyList(),
+            safety = matched?.safetyNote,
         )
     }
 

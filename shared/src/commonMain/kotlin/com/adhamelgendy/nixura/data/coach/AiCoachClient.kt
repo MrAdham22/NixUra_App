@@ -16,10 +16,31 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-internal data class AiQuitDto(val name: String, val streakHours: Long, val bestHours: Long, val relapses: Int)
+internal data class AiQuitDto(
+    val name: String,
+    val streakHours: Long,
+    val bestHours: Long,
+    val relapses: Int,
+    val stage: String? = null,
+    val next: String? = null,
+    val nextInHours: Long? = null,
+    val slipTime: String? = null,
+    val saved: String? = null,
+    val tips: List<String> = emptyList(),
+    val safety: String? = null,
+)
 
 @Serializable
-internal data class AiBuildDto(val name: String, val today: Int, val target: Int, val streak: Int, val weekDone: Int? = null, val weekGoal: Int? = null)
+internal data class AiBuildDto(
+    val name: String,
+    val today: Int,
+    val target: Int,
+    val streak: Int,
+    val weekDone: Int? = null,
+    val weekGoal: Int? = null,
+    val best: Int? = null,
+    val last7Percent: Int? = null,
+)
 
 @Serializable
 internal data class AiEventDto(val title: String, val date: String, val time: String? = null)
@@ -152,8 +173,8 @@ internal class AiCoachClient(private val api: AuthorizedApi) : AiCoachGateway {
 
         private fun AiContext.toDto() = AiContextDto(
             today, weekday, time,
-            quit.map { AiQuitDto(it.name, it.streakHours, it.bestHours, it.relapses) },
-            build.map { AiBuildDto(it.name, it.today, it.target, it.streak, it.weekDone, it.weekGoal) },
+            quit.map { AiQuitDto(it.name, it.streakHours, it.bestHours, it.relapses, it.stage, it.next, it.nextInHours, it.slipTime, it.saved, it.tips, it.safety) },
+            build.map { AiBuildDto(it.name, it.today, it.target, it.streak, it.weekDone, it.weekGoal, it.best, it.last7Percent) },
             events.map { AiEventDto(it.title, it.date, it.time) },
         )
     }

@@ -136,6 +136,37 @@ test('requests and model answers are cleaned before use', () => {
   assert.match(voiceSystem(parseContext(CTX), true), /Already in the app \(do not add again\): Smoking, Water, Gym\./);
 });
 
+test('the richer habit context is cleaned and shown to the AI', () => {
+  const ctx = parseContext({
+    ...CTX,
+    quit: [{
+      name: 'Smoking', streakHours: 52, bestHours: 300, relapses: 3,
+      stage: 'Carbon monoxide clears', next: 'Taste and smell sharpen', nextInHours: 20,
+      slipTime: 'evening', saved: 'E£ 340',
+      tips: ['Delay 5 minutes', 'Drink water', 'a third tip is dropped'], safety: 'Talk to a doctor if you use nicotine replacement.',
+    }, { name: 'Sugar', streakHours: 5, bestHours: 5, relapses: 0, slipTime: 'teatime', tips: 'not a list', nextInHours: 4 }],
+    build: [{ name: 'Water', today: 3, target: 5, streak: 4, best: 9, last7Percent: 140 }, { name: 'Gym', today: 0, target: 1, streak: 1, weekDone: 1, weekGoal: 3, best: 1 }],
+  });
+  assert.deepEqual(ctx.quit[0]!.tips, ['Delay 5 minutes', 'Drink water']);
+  // Unknown or malformed parts are left out, never guessed; nextInHours means nothing without a next milestone.
+  assert.deepEqual(ctx.quit[1], { ref: 'q2', name: 'Sugar', streakHours: 5, bestHours: 5, relapses: 0 });
+  assert.equal(ctx.build[0]!.last7Percent, 100);
+
+  const sys = chatSystem(ctx, 'q1');
+  assert.match(sys, /q1 Smoking: 2d, best 12d, 3 relapses, slips mostly in the evening, saved E£ 340 this streak \[user is focused on this one\]/);
+  assert.match(sys, /timeline: reached "Carbon monoxide clears"; next "Taste and smell sharpen" in 20h/);
+  assert.match(sys, /tips: Delay 5 minutes \| Drink water\n/);
+  assert.match(sys, /safety: Talk to a doctor/);
+  // The coach no longer repeats a disclaimer in every reply, but keeps the real safety rules.
+  assert.doesNotMatch(sys, /You are not a doctor/);
+  assert.match(sys, /No disclaimers/);
+  assert.match(sys, /not a licensed doctor/);
+  assert.match(sys, /self-harm, put that first/);
+  assert.match(sys, /- q2 Sugar: 5h, best 5h, 0 relapses\n/);
+  assert.match(sys, /b1 Water: 3\/5 today, 4 day streak \(best 9 days\), 100% of the last 7 days/);
+  assert.match(sys, /b2 Gym: 1\/3 days this week, not done today, 1 week streak \(best 1 week\)/);
+});
+
 test('providers send the right request and read the answer', async () => {
   const seen: { url: string; headers: any; body: any }[] = [];
   const http = (answer: unknown, status = 200) => (async (url: any, init: any) => {
@@ -169,6 +200,33 @@ test('the chain follows AI_CHAIN and skips services without a key', () => {
   const env = { AI_CHAIN: 'mistral, groq,cloudflare,groq,unknown,gemini', GROQ_API_KEY: 'k', AI: { run: async () => ({}) }, GROQ_MODEL: 'm', GROQ_WHISPER_MODEL: 'w', CF_MODEL: 'c', CF_WHISPER_MODEL: 'cw' } as unknown as Env;
   assert.deepEqual(buildProviders(env).map((p) => p.name), ['groq', 'cloudflare']);
   assert.deepEqual(buildProviders({ ...env, AI_CHAIN: '' }).map((p) => p.name), []);
+});
+
+test('Qwen and OpenAI join the chain, and OpenAI gets reasoning-model parameters', async () => {
+  const env = {
+    AI_CHAIN: 'qwen,openai', QWEN_API_KEY: 'QK', QWEN_MODEL: 'qwen-plus', QWEN_BASE_URL: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1',
+    OPENAI_API_KEY: 'OK', OPENAI_MODEL: 'gpt-6-luna',
+  } as unknown as Env;
+  assert.deepEqual(buildProviders(env).map((p) => p.name), ['qwen', 'openai']);
+  assert.deepEqual(buildProviders({ ...env, OPENAI_API_KEY: undefined }).map((p) => p.name), ['qwen'], 'no key, no paid fallback');
+
+  const seen: any[] = [];
+  const http = (async (url: any, init: any) => {
+    seen.push({ url: String(url), body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ choices: [{ message: { content: '{"reply":"ok"}' } }] }));
+  }) as typeof fetch;
+  const req = { system: 'SYS', turns: [{ role: 'user' as const, text: 'hi' }], maxTokens: 450, temperature: 0.6, timeoutMs: 5000 };
+  await openAiCompatible('qwen', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', 'QK', 'qwen-plus', {}, http).chat(req);
+  await openAiCompatible('openai', 'https://api.openai.com/v1', 'OK', 'gpt-6-luna', { reasoningEffort: 'none' }, http).chat(req);
+  assert.equal(seen[0].url, 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions');
+  assert.equal(seen[0].body.max_tokens, 450);
+  assert.equal(seen[0].body.temperature, 0.6);
+  assert.deepEqual(seen[0].body.response_format, { type: 'json_object' });
+  assert.equal(seen[1].url, 'https://api.openai.com/v1/chat/completions');
+  assert.equal(seen[1].body.max_completion_tokens, 450);
+  assert.equal(seen[1].body.reasoning_effort, 'none');
+  assert.equal(seen[1].body.max_tokens, undefined);
+  assert.equal(seen[1].body.temperature, undefined);
 });
 
 test('coach routes need a sign-in, respect the rate limit and answer over HTTP', async () => {

@@ -170,7 +170,7 @@ class SendCoachMessageUseCase(
                 .dropWhile { it.role == CoachRole.COACH } // a chat sent to an AI starts with the user
                 .map { AiTurn(if (it.role == CoachRole.USER) AiTurnRole.USER else AiTurnRole.COACH, it.text) } +
                 AiTurn(AiTurnRole.USER, clean)
-            when (val reply = gateway.chat(turns, buildAiContext(), focusHabitId)) {
+            when (val reply = gateway.chat(turns, buildAiContext(focusHabitId), focusHabitId)) {
                 is AiResult.Ok -> {
                     repository.append(conversationId, CoachRole.COACH, reply.value.text, reply.value.visuals)
                     return@runCatching CoachSendOutcome(reply.value.actions, reply.value.quota)

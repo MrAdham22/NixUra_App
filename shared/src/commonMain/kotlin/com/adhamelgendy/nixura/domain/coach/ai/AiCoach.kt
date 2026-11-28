@@ -33,8 +33,39 @@ data class AiContext(
     val build: List<Build>,
     val events: List<Event>,
 ) {
-    data class Quit(val habitId: Long, val name: String, val streakHours: Long, val bestHours: Long, val relapses: Int)
-    data class Build(val habitId: Long, val name: String, val today: Int, val target: Int, val streak: Int, val weekDone: Int?, val weekGoal: Int?)
+    data class Quit(
+        val habitId: Long,
+        val name: String,
+        val streakHours: Long,
+        val bestHours: Long,
+        val relapses: Int,
+        /** The last milestone of the habit's usual timeline reached by this streak (catalog text), if any. */
+        val stage: String? = null,
+        /** The next milestone and the hours until it. */
+        val next: String? = null,
+        val nextInHours: Long? = null,
+        /** "morning", "afternoon", "evening" or "night" when most slips happen then (see [AiHabitInsights.slipTime]). */
+        val slipTime: String? = null,
+        /** Money not spent during this streak, formatted (e.g. "E£ 340"); null when no cost is tracked. */
+        val saved: String? = null,
+        /** Up to two of the catalog's craving tips; sent for the habit in focus (or the first ones) only, to stay short. */
+        val tips: List<String> = emptyList(),
+        /** The catalog's safety note, when stopping this habit can be risky. */
+        val safety: String? = null,
+    )
+
+    data class Build(
+        val habitId: Long,
+        val name: String,
+        val today: Int,
+        val target: Int,
+        val streak: Int,
+        val weekDone: Int?,
+        val weekGoal: Int?,
+        val best: Int? = null,
+        /** Share of the last 7 days done, 0..100. */
+        val last7Percent: Int? = null,
+    )
     data class Event(val title: String, val date: String, val time: String?)
 }
 

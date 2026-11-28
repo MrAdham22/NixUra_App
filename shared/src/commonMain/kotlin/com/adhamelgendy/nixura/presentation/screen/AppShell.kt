@@ -270,6 +270,8 @@ fun AppRoot() {
 private fun MainContent(navigator: Navigator) {
     // The voice note sheet: opened by the Home voice card, and by the coach chat to review the items it suggests.
     com.adhamelgendy.nixura.presentation.voice.VoiceNoteHost(navigator)
+    // The support sheet right after a slip, from any screen that records one.
+    com.adhamelgendy.nixura.presentation.relapse.SlipSupportHost(navigator)
     val route = navigator.current
     val reducedMotion = rememberReducedMotion()
     // All pager tabs share one state (Route.Home stands for "the tab host"), so swiping/tapping between them never

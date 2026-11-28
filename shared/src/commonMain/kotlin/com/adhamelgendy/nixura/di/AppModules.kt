@@ -118,6 +118,9 @@ fun appModule() = module {
     }
     single { NotificationPlanner(get(), get(), get(), get()) }
     // Good-habit reminders (phase C): the words come from the app's Strings / ArabicStrings.
+    single<com.adhamelgendy.nixura.domain.relapse.ComfortHistoryRepository> {
+        com.adhamelgendy.nixura.data.repository.ComfortHistoryRepositoryImpl(get())
+    }
     single<com.adhamelgendy.nixura.domain.reminder.ReminderDeviceRepository> {
         com.adhamelgendy.nixura.data.repository.ReminderDeviceRepositoryImpl(get())
     }
@@ -146,6 +149,7 @@ fun appModule() = module {
     factory { ObserveActiveHabitTrackingUseCase(get()) }
     factory { CreateHabitAndStartTrackingUseCase(get()) }
     factory { RecordRelapseUseCase(get()) }
+    factory { com.adhamelgendy.nixura.domain.usecase.RecordSlipUseCase(get(), get(), get()) }
     factory { UpdateHabitUseCase(get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.SetHideNameOutsideUseCase(get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.ObserveAnyNameHiddenUseCase(get()) }
@@ -164,7 +168,7 @@ fun appModule() = module {
     factory { EnsureCoachGreetingUseCase(get(), get(), get()) }
     factory { SendCoachMessageUseCase(get(), get(), get(), get(), get(), get()) }
     // Real AI coach (through NixUra's Worker) and voice notes.
-    factory { com.adhamelgendy.nixura.domain.usecase.BuildAiContextUseCase(get(), get(), get(), get(), get()) }
+    factory { com.adhamelgendy.nixura.domain.usecase.BuildAiContextUseCase(get(), get(), get(), get(), get(), get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.ObserveAiModeUseCase(get(), get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.SetAiConsentUseCase(get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.GetAiQuotaUseCase(get()) }
@@ -203,6 +207,7 @@ fun appModule() = module {
     viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get()) }

@@ -92,13 +92,17 @@ export function gemini(apiKey: string, model: string, http: Fetch = (i, o) => fe
   };
 }
 
-/** Any service that speaks the OpenAI chat format: Groq, Mistral, OpenRouter. */
+/** Any service that speaks the OpenAI chat format: Groq, Mistral, OpenRouter, Qwen (Alibaba Model Studio), OpenAI. */
 export function openAiCompatible(
   name: string,
   baseUrl: string,
   apiKey: string,
   model: string,
-  opts: { whisperModel?: string; jsonMode?: boolean } = {},
+  /**
+   * [reasoningEffort]: for reasoning models (OpenAI's GPT-5 and later). They take `max_completion_tokens` and
+   * `reasoning_effort` instead of `max_tokens`, and only their default temperature.
+   */
+  opts: { whisperModel?: string; jsonMode?: boolean; reasoningEffort?: string } = {},
   http: Fetch = (i, o) => fetch(i, o),
 ): Provider {
   const auth = { Authorization: `Bearer ${apiKey}` };
@@ -108,8 +112,9 @@ export function openAiCompatible(
       const json = await postJson(http, name, `${baseUrl}/chat/completions`, auth, {
         model,
         messages: [{ role: 'system', content: req.system }, ...req.turns.map((t) => ({ role: t.role, content: t.text }))],
-        max_tokens: req.maxTokens,
-        temperature: req.temperature,
+        ...(opts.reasoningEffort
+          ? { max_completion_tokens: req.maxTokens, reasoning_effort: opts.reasoningEffort }
+          : { max_tokens: req.maxTokens, temperature: req.temperature }),
         ...(opts.jsonMode === false ? {} : { response_format: { type: 'json_object' } }),
       }, req.timeoutMs);
       return need(name, json?.choices?.[0]?.message?.content);

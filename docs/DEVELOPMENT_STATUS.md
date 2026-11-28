@@ -2,6 +2,48 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Support after a slip (2026-11-28)
+
+- **What:** after "I slipped", a warm support sheet (comfort line that fits the numbers and the picked feeling, the
+  user's own numbers, feeling chips, Talk it through / Breathe 1 min / I'm okay), a calmer confirmation, and a private
+  "new day" note as the next check-in. Details in `docs/PROJECT_CONTEXT.md`, "Support after a slip".
+- **Not repeating:** comfort lines rotate through a no-repeat history on the phone (`comfort.shown`).
+- **Chosen differently from the first idea:** the sheet's words come from the built-in pool for everyone (instant,
+  offline, no AI message used up); the AI comes in when the user taps *Talk it through*.
+- **Verified:** `:shared:testAndroidHostTest` passes (849 tests; new: `SlipComfortTest`, `RecordSlipUseCaseTest`,
+  3 planner tests, a coach test, Arabic coverage samples) and `:androidApp:assembleDebug` passes. **Checked on the
+  Pixel 9 emulator (Arabic, guest):** the calm confirmation, the sheet with the user's numbers, a feeling chip changing
+  the words, the breathing circle, Skip, the calm ending, and *Talk it through* opening the coach on the habit with the
+  feeling. Not seen on a device: the next-morning note (time-based; covered by planner tests), English, reduced motion.
+- **Coach fix found on the emulator:** the offline coach told the user to "Record relapse" right after the sheet had
+  recorded it; `CoachEngine.relapseReply` now leaves that line out when the focused habit's counter is under an hour.
+- **Not done:** iOS not built (shared code only; the haptic and sheet are Compose Multiplatform). The detail screen's
+  "Record relapse" button keeps its red style (only the dialog changed).
+
+## AI coach gets richer context (2026-11-28)
+
+- **What:** the AI coach now knows, per quit habit, the last milestone reached and the next one (from the catalog,
+  recognised habits only), the part of the day most slips happen in, money saved this streak, the catalog's safety note,
+  and up to two craving tips (habit in focus, else the first two). Good habits add best streak and the last 7 days.
+  App: `domain/coach/ai/AiHabitInsights.kt`, `BuildAiContextUseCase` (now takes `HabitKnowledgeBase` and the focus
+  habit), `AiCoachClient` DTOs. Worker: `model.ts` (`quitExtras`), `prompts.ts` (`timeline:`/`tips:`/`safety:` lines and
+  one prompt line on how to use them). Details in `docs/AI_COACH_UPGRADE.md`, "Richer context".
+- **Owner decision (2026-11-28):** quit habits with "Hide name outside the app" are still sent to the AI in full.
+- **Coach voice (same day, owner request):** the system prompt was rewritten: expert in psychology, addiction,
+  medicine, sleep and nutrition, warm and professional, no repeated "I'm not a doctor" line; safety rules kept (see
+  `docs/AI_COACH_UPGRADE.md`, "Coach voice"). Worker tests and typecheck pass; real replies **unverified** until deployed.
+- **Qwen and OpenAI providers (same day, owner request):** `AI_CHAIN` is now `gemini,groq,qwen,cloudflare,mistral,openrouter,openai`.
+  Qwen goes through Alibaba Model Studio's OpenAI-compatible address (`QWEN_BASE_URL`, Singapore; `qwen-plus`); OpenAI
+  (`gpt-6-luna`, paid, last) is sent `max_completion_tokens` and `reasoning_effort: none` instead of `max_tokens` and
+  temperature. Both are skipped until their keys are set (`QWEN_API_KEY`, `OPENAI_API_KEY`); neither was called for
+  real. Worker tests (19) and typecheck pass.
+- **Verified:** `npm test` in `workers/notion` (18 tests, one new) and `npm run typecheck` pass;
+  `:shared:testAndroidHostTest` passes (834 tests, 8 new in `AiHabitInsightsTest` and `BuildAiContextUseCaseTest`);
+  `:androidApp:assembleDebug` passes. Not installed on a device (none was connected).
+- **Not done yet:** the Worker is **not deployed** (needs the owner's OK: `npx wrangler deploy` in `workers/notion`).
+  Until then the live Worker ignores the new fields and replies are unchanged. Reply quality with real AI services is
+  **unverified**, and the iOS build was not run (shared code only, no iOS-specific change).
+
 ## Prayer card light froze after "+" then "-" (2026-11-24, fixed)
 
 - **Bug:** on a prayer card, tapping "+" starts a 1.7 s light burst; tapping "-" before it ended cancelled the animation and nothing reset it, so the light stayed frozen mid-sweep (more "-" taps did not clear it). Same flaw in the completion bounce (a card undone mid-bounce could stay slightly enlarged).

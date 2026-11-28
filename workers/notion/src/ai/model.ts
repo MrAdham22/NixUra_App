@@ -6,10 +6,31 @@ export interface CoachContext {
   today: string;
   weekday: string;
   time: string;
-  quit: { ref: string; name: string; streakHours: number; bestHours: number; relapses: number }[];
-  build: { ref: string; name: string; today: number; target: number; streak: number; weekDone?: number; weekGoal?: number }[];
+  quit: QuitItem[];
+  build: { ref: string; name: string; today: number; target: number; streak: number; weekDone?: number; weekGoal?: number; best?: number; last7Percent?: number }[];
   events: { title: string; date: string; time?: string }[];
 }
+
+/** A habit being quit. The optional parts come from the app's own catalog and data (newer apps only). */
+export interface QuitItem {
+  ref: string;
+  name: string;
+  streakHours: number;
+  bestHours: number;
+  relapses: number;
+  /** Last milestone of the habit's usual timeline reached, the next one and the hours until it. */
+  stage?: string;
+  next?: string;
+  nextInHours?: number;
+  slipTime?: 'morning' | 'afternoon' | 'evening' | 'night';
+  /** Money not spent during this streak, already formatted by the app. */
+  saved?: string;
+  tips?: string[];
+  safety?: string;
+}
+
+const SLIP_TIMES = ['morning', 'afternoon', 'evening', 'night'] as const;
+const MAX_TIPS = 2;
 
 export type CoachAction =
   | { type: 'quit'; name: string }
@@ -53,6 +74,27 @@ function realDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
+/** The optional quit-habit parts, each cleaned and capped; anything missing or malformed is just left out. */
+function quitExtras(q: Record<string, unknown>): Partial<QuitItem> {
+  const out: Partial<QuitItem> = {};
+  const stage = str(q.stage, 80);
+  const next = str(q.next, 80);
+  if (stage) out.stage = stage;
+  if (next) {
+    out.next = next;
+    if (typeof q.nextInHours === 'number') out.nextInHours = int(q.nextInHours, 0, 1_000_000, 0);
+  }
+  const slip = SLIP_TIMES.find((t) => t === q.slipTime);
+  if (slip) out.slipTime = slip;
+  const saved = str(q.saved, 24);
+  if (saved) out.saved = saved;
+  const tips = (Array.isArray(q.tips) ? q.tips : []).slice(0, MAX_TIPS).map((t) => str(t, 160)).filter(Boolean);
+  if (tips.length) out.tips = tips;
+  const safety = str(q.safety, 240);
+  if (safety) out.safety = safety;
+  return out;
+}
+
 export function parseContext(v: unknown): CoachContext {
   if (!isObj(v)) throw invalid();
   const today = str(v.today, 10);
@@ -68,6 +110,7 @@ export function parseContext(v: unknown): CoachContext {
       streakHours: int(q.streakHours, 0, 1_000_000, 0),
       bestHours: int(q.bestHours, 0, 1_000_000, 0),
       relapses: int(q.relapses, 0, 100_000, 0),
+      ...quitExtras(q),
     })).filter((q) => q.name),
     build: list(v.build).filter(isObj).map((b, i) => ({
       ref: `b${i + 1}`,
@@ -76,6 +119,8 @@ export function parseContext(v: unknown): CoachContext {
       target: int(b.target, 1, 99, 1),
       streak: int(b.streak, 0, 100_000, 0),
       ...(typeof b.weekGoal === 'number' ? { weekDone: int(b.weekDone, 0, 7, 0), weekGoal: int(b.weekGoal, 1, 7, 1) } : {}),
+      ...(typeof b.best === 'number' ? { best: int(b.best, 0, 100_000, 0) } : {}),
+      ...(typeof b.last7Percent === 'number' ? { last7Percent: int(b.last7Percent, 0, 100, 0) } : {}),
     })).filter((b) => b.name),
     events: list(v.events).filter(isObj).map((e) => {
       const t = str(e.time, 5);

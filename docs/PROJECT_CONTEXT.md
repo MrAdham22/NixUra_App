@@ -184,10 +184,27 @@ Concurrency notes: `EnsureCoachGreetingUseCase` and `UpdateSettingsUseCase` use 
 
 - **Who gets it:** `ObserveAiModeUseCase` gives `AiMode` (Guest, NeedsConsent, On, Declined) from the session and `AppSettings.aiCoachConsent` (per device, never synced). Only `On` talks to the AI.
 - **Chat:** `SendCoachMessageUseCase` asks `AiCoachGateway` (`data/coach/AiCoachClient`, through `AuthorizedApi`) when the mode is On, and uses the offline `CoachResponder` otherwise or when the AI cannot answer (`CoachNotice` says why).
-- **What the AI sees:** `BuildAiContextUseCase`: quit habits (streak, best, relapses), good habits (today, target, streak, week), events of the next 30 days, the local date and time. No name, email or id.
+- **What the AI sees:** `BuildAiContextUseCase`: quit habits (streak, best, relapses), good habits (today, target, streak, week), events of the next 30 days, the local date and time. No name, email or id. **Richer context (2026-11-28):** for a recognised quit habit also the last milestone reached and the next one with the hours until it, and the catalog's safety note; for every quit habit the part of the day most slips happen in (`domain/coach/ai/AiHabitInsights`, only with 2+ slips and a clear majority) and the money saved this streak; up to two craving tips for the habit in focus (or the first two habits). Good habits add their best streak and the share of the last 7 days done. Hidden names are sent too (owner decision 2026-11-28). The Worker treats every new field as optional, so older apps keep working.
 - **Progress cards:** a coach message can carry `visuals` keys ("quit:<id>", "good:<id>", "overview"; Room v7 column `coach_messages.visuals`). `BuildCoachVisualsUseCase` reads the numbers fresh; `presentation/coach/CoachVisualCards.kt` draws them animated. The AI picks the keys; `OfflineVisualPicker` does it for the offline coach.
 - **Voice notes:** started only from the Home voice card (the coach's mic was removed 2026-11-17). `VoiceRecorder` port (Android: `androidApp/.../voice/AndroidVoiceRecorder`, AAC, at most 60 s, never kept; iOS: not built, the mic is hidden). `VoiceNoteViewModel` runs record → understand → review → add; `VoiceNoteHost` in `AppShell` shows the sheet. `ApplyCoachActionsUseCase` creates the confirmed items with the normal use cases. Every item can be edited before it is added (2026-11-14): the pencil on a review card opens `VoiceItemEditor` (same `NixTextField`, chips, `Stepper` and `DateTimePickerDialog` as the add forms) inside the sheet; `domain/coach/ai/CoachActionRules` holds the add form rules (name, 1 to 99 a day, 1 to 7 days a week, event title up to 60, a real date in the future) and the edit helpers. Items that break a rule are marked and, on "Add", the form opens on the first one. `CoachAction.Event` now carries a `category` (default Event). The chat can suggest the same kind of items; they go through the same review sheet.
 - **Server:** `workers/notion/src/ai`: the provider chain, prompts, answer cleaning and the daily limits (D1 `ai_usage`). Setup and keys: README, "AI coach and voice notes".
+
+## Support after a slip (2026-11-28)
+
+- **Flow:** "I slipped" (Quit tab, Home, habit detail) asks in a calm `ConfirmDialog` (no danger style), then
+  `SlipSupportViewModel.onSlipConfirmed` runs `RecordSlipUseCase` (reads the streak it ends, then records the relapse)
+  and `SlipSupportHost` (placed once in `AppShell.MainContent`, like `VoiceNoteHost`) shows the sheet
+  (`presentation/relapse/SlipSupportSheet.kt`): comfort line, personal line from the numbers, feeling chips
+  (`SlipFeeling`: sad, angry, ashamed, tired, hopeless, okay), then *Talk it through* (`CoachViewModel.onTalkAbout`,
+  opens the coach on that habit with `Strings.slipTalkMessage`), *Breathe 1 min* (6 breaths, 4 s in, 6 s out; the
+  circle snaps instead of animating when motion is reduced) or *I'm okay*.
+- **Words:** `domain/relapse/SlipComfort` (EN + AR in one place, stable ids): general lines, lines for the situation
+  (`SlipFacts.situation`: first slip, after a 7+ day streak, 3+ slips in 7 days) and for each feeling; "hopeless"
+  always points to someone they trust or the local emergency number. No line repeats while an unseen one fits
+  (`ComfortHistoryRepository`, last 24 ids in the local `preferences` table key `comfort.shown`, never synced).
+- **Next morning:** `NotificationPlanner` turns the first daily check-in 5 to 30 hours after the latest slip into
+  `SlipComfort.morningNote` (no name, no habit, nothing about the slip, `namedHabitId = null`), so it is still one
+  notification that day.
 
 ## Launcher shortcuts and support screens (UX A2, 2026-11-21)
 
