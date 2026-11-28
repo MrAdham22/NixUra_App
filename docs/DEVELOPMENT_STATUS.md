@@ -46,8 +46,11 @@
   Gemini, Groq, OpenRouter, plus Cloudflare Workers AI (no key). Skipped until a key is set: Qwen, OpenAI, Mistral
   (`npx wrangler secret put QWEN_API_KEY` / `OPENAI_API_KEY`; no redeploy needed). Every AI reply now uses the new
   voice; the richer context arrives once a phone runs an app build from PR #31 or later.
-- **Not done yet:** a real signed-in reply (voice and context) is **unverified**; the owner's phone still runs an older
-  build. The iOS build was not run (shared code only, no iOS-specific change).
+- **Free services only (owner decision, 2026-11-28):** no Qwen or OpenAI keys. Alibaba removed the new-user free quota
+  from almost every Qwen chat model (`qwen-plus` included), and the OpenAI API is paid (a ChatGPT Go subscription does
+  not cover it). The code stays wired in and is skipped without a key.
+- **Not done yet:** a real signed-in reply (voice and context) is **unverified**. The build from `master` (PR #31) was
+  installed on the owner's phone on 2026-11-28, so the richer context now reaches the AI from there. The iOS build was not run (shared code only, no iOS-specific change).
 
 ## Prayer card light froze after "+" then "-" (2026-11-24, fixed)
 
