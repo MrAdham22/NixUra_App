@@ -229,7 +229,37 @@ object ArabicStrings : Strings() {
     override val recordRelapse: String = "سجّل تعثّرًا"
     override val relapseHint: String = "التعثّر ليس فشلًا. تسجيله يُبقي تقدّمك صادقًا ويعيد العدّاد من جديد."
     override val relapseConfirmTitle: String = "تسجيل تعثّر؟"
-    override val relapseConfirmBody: String = "سيبدأ العدّاد من الآن، وتبقى أطول سلسلة لك محفوظة في سجلّك."
+    override val relapseConfirmBody: String = "الصدق جزء من التعافي. سيبدأ العدّاد من جديد الآن، وتبقى أطول سلسلة لك محفوظة في سجلّك."
+    override val relapseConfirmAction: String = "نعم، سجّله"
+    override val slipFeelingPrompt: String = "بماذا تشعر الآن؟"
+    override fun slipFeeling(feeling: com.adhamelgendy.nixura.domain.relapse.SlipFeeling): String = when (feeling) {
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.SAD -> "حزين"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.ANGRY -> "غاضب"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.ASHAMED -> "خجِل"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.TIRED -> "متعب"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.HOPELESS -> "يائس"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.OKAY -> "بخير"
+    }
+    override val slipTalk: String = "لنتحدّث عنه"
+    override val slipBreathe: String = "تنفّس دقيقة"
+    override val slipImOkay: String = "أنا بخير"
+    override fun slipTalkMessage(habit: String, feeling: com.adhamelgendy.nixura.domain.relapse.SlipFeeling?): String {
+        val first = "تعثّرت للتو في $habit."
+        return when (feeling) {
+            null -> "$first هل تساعدني أعود إلى المسار؟"
+            com.adhamelgendy.nixura.domain.relapse.SlipFeeling.OKAY -> "$first أنا بخير، لكني أريد أن أعود إلى المسار."
+            else -> "$first أشعر أني ${slipFeeling(feeling)}. هل تساعدني؟"
+        }
+    }
+    override val breatheTitle: String = "تنفّس معي"
+    override val breatheIn: String = "شهيق"
+    override val breatheOut: String = "زفير"
+    override val breatheHint: String = "شهيق لأربع، وزفير لست. أرخِ كتفيك."
+    override val breatheSkip: String = "تخطَّ"
+    override val breatheDoneTitle: String = "أحسنت"
+    override val breatheDoneBody: String = "هدّأت نفسك بدل أن تنجرف. هذه قوة حقيقية. ما الذي يساعدك أكثر الآن؟"
+    override val slipFailedTitle: String = "لم يُحفظ ذلك"
+    override val slipFailedBody: String = "لم يتغيّر شيء. حاول مرة أخرى بعد قليل."
 
     // Smart recognition
     override val looksGoodBanner: String = "تبدو هذه عادة جيدة. هل تضيفها إلى البناء بدلًا من ذلك؟"

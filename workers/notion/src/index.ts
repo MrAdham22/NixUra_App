@@ -20,7 +20,7 @@ export interface Env {
   // AI coach
   AI: AiBinding;
   AI_LIMIT: RateLimit;
-  /** Order to try the AI services in, e.g. "gemini,groq,cloudflare,mistral,openrouter". A name without its key is skipped. */
+  /** Order to try the AI services in, e.g. "gemini,groq,qwen,cloudflare,mistral,openrouter,openai". A name without its key is skipped. */
   AI_CHAIN: string;
   AI_CHAT_PER_DAY: string;
   AI_VOICE_PER_DAY: string;
@@ -31,10 +31,17 @@ export interface Env {
   CF_WHISPER_MODEL: string;
   MISTRAL_MODEL: string;
   OPENROUTER_MODEL: string;
+  QWEN_MODEL: string;
+  /** Alibaba Model Studio's OpenAI-compatible address; it depends on the region the key was made in. */
+  QWEN_BASE_URL: string;
+  OPENAI_MODEL: string;
   GEMINI_API_KEY?: string;
   GROQ_API_KEY?: string;
   MISTRAL_API_KEY?: string;
   OPENROUTER_API_KEY?: string;
+  QWEN_API_KEY?: string;
+  /** Paid (no free tier): kept last in the chain as the final fallback. */
+  OPENAI_API_KEY?: string;
 }
 
 /** The AI services that are switched on (named in AI_CHAIN and, where one is needed, given a key), in order. */
@@ -45,6 +52,9 @@ export function buildProviders(env: Env): Provider[] {
     cloudflare: () => (env.AI ? workersAi(env.AI, env.CF_MODEL, env.CF_WHISPER_MODEL) : null),
     mistral: () => (env.MISTRAL_API_KEY ? openAiCompatible('mistral', 'https://api.mistral.ai/v1', env.MISTRAL_API_KEY, env.MISTRAL_MODEL) : null),
     openrouter: () => (env.OPENROUTER_API_KEY ? openAiCompatible('openrouter', 'https://openrouter.ai/api/v1', env.OPENROUTER_API_KEY, env.OPENROUTER_MODEL, { jsonMode: false }) : null),
+    qwen: () => (env.QWEN_API_KEY ? openAiCompatible('qwen', env.QWEN_BASE_URL, env.QWEN_API_KEY, env.QWEN_MODEL) : null),
+    // "none": the coach's short replies need no hidden reasoning, which would cost tokens and time.
+    openai: () => (env.OPENAI_API_KEY ? openAiCompatible('openai', 'https://api.openai.com/v1', env.OPENAI_API_KEY, env.OPENAI_MODEL, { reasoningEffort: 'none' }) : null),
   };
   const seen = new Set<string>();
   const out: Provider[] = [];

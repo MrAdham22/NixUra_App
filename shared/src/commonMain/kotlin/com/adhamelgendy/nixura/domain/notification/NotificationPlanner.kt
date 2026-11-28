@@ -20,10 +20,12 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import com.adhamelgendy.nixura.domain.privacy.OutsideAppPrivacy
+import com.adhamelgendy.nixura.domain.relapse.SlipComfort
 
 /**
  * Pure planner: turns current app data into the list of notifications that should exist.
- * Three kinds: event reminders (user-chosen lead times), streak milestones, and a daily check-in.
+ * Three kinds: event reminders (user-chosen lead times), streak milestones, and a daily check-in. The first check-in
+ * after a slip is a private "new day" note instead ([SlipComfort.morningNote]): no name, no habit, nothing about it.
  * One of the two exits where a hidden name is taken out ([OutsideAppPrivacy]).
  */
 class NotificationPlanner(
@@ -97,6 +99,8 @@ class NotificationPlanner(
 
         // 3. Daily check-in for the next two weeks
         val today = dayCalculator.dayIndexOf(nowMillis)
+        val lastSlip = badHabits.flatMap { it.events }.filter { it.type == HabitEventType.RELAPSE }.maxOfOrNull { it.occurredAtEpochMillis }
+        var morningNoteDone = false
         for (offset in -1 until DAILY_HORIZON_DAYS) { // -1: yesterday's check-in may still be due just after midnight
             val day = today + offset
             val trigger = dayCalculator.startOfDayMillis(day) + settings.dailyCheckInMinutes * 60_000L
@@ -132,6 +136,22 @@ class NotificationPlanner(
                     }
                 },
             )
+            val afterSlip = !morningNoteDone && lastSlip != null &&
+                trigger - lastSlip in SLIP_NOTE_MIN_GAP_MILLIS..SLIP_NOTE_MAX_GAP_MILLIS
+            if (afterSlip) {
+                morningNoteDone = true
+                val note = SlipComfort.morningNote(seed = day, arabic = arabic)
+                planned += PlannedNotification(
+                    key = "${NotificationKind.DAILY_PREFIX}$day",
+                    triggerAtEpochMillis = trigger,
+                    kind = NotificationKind.COACH,
+                    title = note.title,
+                    body = note.body,
+                    publicTitle = neutral.lockScreenCoach(),
+                    namedHabitId = null,
+                )
+                continue
+            }
             val note = coach.dailyCheckIn(snapshot, seed = day)
             planned += PlannedNotification(
                 key = "${NotificationKind.DAILY_PREFIX}$day",
@@ -149,6 +169,12 @@ class NotificationPlanner(
 
     companion object {
         const val DAILY_HORIZON_DAYS = 14
+
+        /** The "new day" note replaces the first check-in at least this long after a slip (a 7 am slip waits a day)... */
+        const val SLIP_NOTE_MIN_GAP_MILLIS = 5 * 3_600_000L
+
+        /** ...and at most this long after it: an old slip gets no note. */
+        const val SLIP_NOTE_MAX_GAP_MILLIS = 30 * 3_600_000L
 
         val MILESTONES: List<Duration> = listOf(1, 3, 7, 14, 30, 60, 90, 180, 365).map { it.days }
     }

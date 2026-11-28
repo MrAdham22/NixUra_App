@@ -1,7 +1,7 @@
 # Upgrading the AI Coach from offline rules to a real AI
 
 > **Built on 2026-11-11.** The real AI coach now exists: the app calls NixUra's Cloudflare Worker (`workers/notion/src/ai`),
-> which tries five free AI services in order (Gemini, Groq, Cloudflare Workers AI, Mistral, OpenRouter) and the app falls
+> which tries the AI services in order (Gemini, Groq, Qwen, Cloudflare Workers AI, Mistral, OpenRouter, then paid OpenAI as the last fallback) and the app falls
 > back to the offline coach. Setup, keys and limits: README, "AI coach and voice notes". How it is wired:
 > `docs/PROJECT_CONTEXT.md`, "AI coach and voice notes". The text below is the original guide, kept for background.
 >
@@ -104,4 +104,30 @@ content by hand.
 "Hide name outside the app" masks what is displayed outside the app: the coach's daily check-in and milestone
 notifications use `CoachEngine`'s no-name wording. The chat is inside the app and keeps names, and a user who allowed
 the online coach still sends habit names. An AI that ever writes notification text must be given the masked name
-(`OutsideAppPrivacy.nameOutside`).
+(`OutsideAppPrivacy.nameOutside`). Confirmed by the owner on 2026-11-28 for the richer context below: a hidden habit
+is sent to the AI in full (name, milestones, tips), because the user agreed to the AI coach.
+
+## Richer context (2026-11-28)
+
+Replies were generic because the AI only got numbers. `BuildAiContextUseCase` now also sends, per quit habit, where it
+is on the catalog timeline (`stage`, `next`, `nextInHours`; recognised habits only, so the general profile never puts
+stages on an unknown habit), `slipTime` (morning/afternoon/evening/night, from `AiHabitInsights.slipTime`), `saved`
+(formatted money this streak), `safety` (the catalog's note) and up to two `tips` (habit in focus, else the first two
+habits, to keep the prompt short). Good habits add `best` and `last7Percent`. The catalog texts are in the content
+language (Arabic when the app is in Arabic). On the Worker, `parseContext` (`quitExtras`) cleans and caps each field
+and drops anything malformed; `contextBlock` prints them under each habit as `timeline:`, `tips:` and `safety:` lines,
+and the system prompt tells the AI to use them in its own words, say timings differ by person and always pass on a
+safety line. Every field is optional on both sides, so an old app and the new Worker (or the reverse) still work.
+
+## Coach voice (2026-11-28)
+
+Owner request: no "I'm not a doctor" line in every reply, and a more professional, supportive coach. `chatSystem` in
+`workers/notion/src/ai/prompts.ts` now gives the AI the combined knowledge of a clinical psychologist, an addiction and
+behaviour-change specialist, a physician and a sleep and nutrition expert, speaking as a warm, calm friend. It listens
+first (names the feeling), uses proven methods in plain words (motivational interviewing, CBT reframes, urge surfing,
+if-then plans, habit stacking, self-compassion), treats a relapse as information, and fits the length to the moment
+(at most 120 words). Health questions get clear, specific answers with no disclaimers. Kept on purpose: it never
+diagnoses, prescribes or gives doses; it points to a professional only when it really matters (severe symptoms,
+risky withdrawal such as alcohol or sedatives, pregnancy, a long struggle), once; a catalog safety line is given once per
+chat, not every message; self-harm or danger always comes first; and if asked it says it is NixUra's AI coach, not a
+licensed doctor (so it never claims a qualification it does not have).

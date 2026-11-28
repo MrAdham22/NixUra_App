@@ -93,6 +93,7 @@ import kotlin.time.Duration
 @Composable
 fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
     val vm: HabitsViewModel = koinViewModel()
+    val slipVm: com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel = koinViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val engine = koinInject<CoachEngine>()
     val days = koinInject<DayCalculator>()
@@ -229,11 +230,10 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
         ConfirmDialog(
             title = s.relapseConfirmTitle,
             message = s.relapseConfirmBody,
-            confirmText = s.recordRelapse,
+            confirmText = s.relapseConfirmAction,
             cancelText = s.cancel,
-            danger = true,
             onConfirm = {
-                vm.onRecordRelapse(model.habitId)
+                slipVm.onSlipConfirmed(model.habitId)
                 confirmRelapse = false
             },
             onDismiss = { confirmRelapse = false },

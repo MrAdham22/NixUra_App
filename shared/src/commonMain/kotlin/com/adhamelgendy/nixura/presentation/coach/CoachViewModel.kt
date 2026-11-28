@@ -191,6 +191,11 @@ class CoachViewModel(
      */
     fun onCraving(habitId: Long, text: String) {
         usageStats.logAction(UsageAction.CravingHelpUsed)
+        onTalkAbout(habitId, text)
+    }
+
+    /** Opens the chat on [habitId] and sends [text] for the user (craving help, "Talk it through" after a slip). */
+    fun onTalkAbout(habitId: Long, text: String) {
         viewModelScope.launch {
             if (activeChat.value == null) activeChat.value = ensureGreeting(null)
             selectedHabitId = habitId

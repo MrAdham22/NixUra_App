@@ -194,8 +194,41 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val relapseHistory: String = "Relapse history"
     open val recordRelapse: String = "Record relapse"
     open val relapseHint: String = "A slip is not failure. Recording it keeps your progress honest and restarts the counter."
-    open val relapseConfirmTitle: String = "Record a relapse?"
-    open val relapseConfirmBody: String = "Your counter restarts from now. Your longest streak stays in your history."
+    open val relapseConfirmTitle: String = "Record this slip?"
+    open val relapseConfirmBody: String = "Being honest is part of getting better. Your counter starts again from now, and your longest streak stays in your history."
+    open val relapseConfirmAction: String = "Yes, record it"
+
+    // Support right after a slip (presentation/relapse)
+    open val slipFeelingPrompt: String = "How are you feeling?"
+    open fun slipFeeling(feeling: com.adhamelgendy.nixura.domain.relapse.SlipFeeling): String = when (feeling) {
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.SAD -> "Sad"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.ANGRY -> "Angry"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.ASHAMED -> "Ashamed"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.TIRED -> "Tired"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.HOPELESS -> "Hopeless"
+        com.adhamelgendy.nixura.domain.relapse.SlipFeeling.OKAY -> "Okay"
+    }
+    open val slipTalk: String = "Talk it through"
+    open val slipBreathe: String = "Breathe 1 min"
+    open val slipImOkay: String = "I'm okay"
+    /** What the coach chat receives when the user taps "Talk it through". */
+    open fun slipTalkMessage(habit: String, feeling: com.adhamelgendy.nixura.domain.relapse.SlipFeeling?): String {
+        val first = "I just slipped with $habit."
+        return when (feeling) {
+            null -> "$first Can you help me get back on track?"
+            com.adhamelgendy.nixura.domain.relapse.SlipFeeling.OKAY -> "$first I feel okay, but I want to get back on track."
+            else -> "$first I feel ${slipFeeling(feeling).lowercase()}. Can you help me?"
+        }
+    }
+    open val breatheTitle: String = "Breathe with me"
+    open val breatheIn: String = "Breathe in"
+    open val breatheOut: String = "Breathe out"
+    open val breatheHint: String = "In for 4, out for 6. Let your shoulders drop."
+    open val breatheSkip: String = "Skip"
+    open val breatheDoneTitle: String = "Well done"
+    open val breatheDoneBody: String = "You slowed down instead of spiralling. That's real strength. What would help most now?"
+    open val slipFailedTitle: String = "That didn't save"
+    open val slipFailedBody: String = "Nothing changed. Try again in a moment."
 
     // ---- Agent 1: smart recognition ----
     open val looksGoodBanner: String = "This looks like a good habit. Add it to Build instead?"

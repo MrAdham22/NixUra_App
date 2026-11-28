@@ -14,8 +14,9 @@
   "vars": {
     "FIREBASE_PROJECT_ID": "nixura",
     "APP_RETURN_URL": "nixura://integrations/notion",
-    // AI coach. Order of the free AI services; one without its key is skipped. Change and redeploy to reorder.
-    "AI_CHAIN": "gemini,groq,cloudflare,mistral,openrouter",
+    // AI coach. Order of the AI services; one without its key is skipped. Change and redeploy to reorder.
+    // Free services first; "openai" is paid and stays last as the final fallback.
+    "AI_CHAIN": "gemini,groq,qwen,cloudflare,mistral,openrouter,openai",
     // Per signed-in user, per UTC day.
     "AI_CHAT_PER_DAY": "10",
     "AI_VOICE_PER_DAY": "2",
@@ -25,7 +26,11 @@
     "CF_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "CF_WHISPER_MODEL": "@cf/openai/whisper-large-v3-turbo",
     "MISTRAL_MODEL": "mistral-small-latest",
-    "OPENROUTER_MODEL": "openrouter/free"
+    "OPENROUTER_MODEL": "openrouter/free",
+    "QWEN_MODEL": "qwen-plus",
+    // Singapore region; a key made in another region needs that region's address.
+    "QWEN_BASE_URL": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+    "OPENAI_MODEL": "gpt-6-luna"
   },
   "ai": { "binding": "AI" },
   "d1_databases": [

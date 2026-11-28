@@ -30,6 +30,48 @@ class NotificationPlannerTest {
         TrackingSnapshot(now - startedAgo, startedAgo, startedAgo),
     )
 
+    private fun slipped(atMillis: Long) = HabitTracking(
+        Habit(7, "Smoking", 0),
+        listOf(com.adhamelgendy.nixura.domain.model.HabitEvent(1, 7, com.adhamelgendy.nixura.domain.model.HabitEventType.RELAPSE, atMillis)),
+        TrackingSnapshot(atMillis, now - atMillis, 3.days.inWholeMilliseconds),
+    )
+
+    @Test
+    fun theFirstCheckInAfterASlipIsAPrivateNewDayNote() {
+        // Slipped at 09:00 today (it is 10:00); today's 08:30 check-in has passed, so tomorrow's 08:30 is the note.
+        val slipAt = dayCalc.epochMillisOf(2026, 10, 20, 9, 0)
+        val checkIns = planner.plan(now, AppSettings(), "A", listOf(slipped(slipAt)), emptyList(), emptyList())
+            .filter { it.key.startsWith("daily:") }
+        val note = checkIns.first()
+        assertEquals(dayCalc.epochMillisOf(2026, 10, 21, 8, 30), note.triggerAtEpochMillis)
+        assertTrue(com.adhamelgendy.nixura.domain.relapse.SlipComfort.all.any { it.en.first == note.title && it.id.startsWith("m") }, "a morning note, not the usual check-in")
+        // Private: no habit name, no habit link, nothing about slipping.
+        listOf(note.title, note.body).forEach { text ->
+            assertTrue("Smoking" !in text && "slip" !in text.lowercase() && "relapse" !in text.lowercase(), text)
+        }
+        assertEquals(null, note.namedHabitId)
+        // Only one: the day after is the usual check-in again.
+        assertTrue(checkIns.drop(1).none { c -> com.adhamelgendy.nixura.domain.relapse.SlipComfort.all.any { it.en.first == c.title && it.id.startsWith("m") } })
+    }
+
+    @Test
+    fun aLateNightSlipGetsTheNoteThatSameMorning() {
+        val night = dayCalc.epochMillisOf(2026, 10, 20, 1, 0)
+        val early = night + 30 * 60_000L
+        val first = planner.plan(early, AppSettings(), "A", listOf(slipped(night)), emptyList(), emptyList())
+            .first { it.key.startsWith("daily:") && it.triggerAtEpochMillis > early }
+        assertEquals(dayCalc.epochMillisOf(2026, 10, 20, 8, 30), first.triggerAtEpochMillis)
+        assertTrue(com.adhamelgendy.nixura.domain.relapse.SlipComfort.all.any { it.en.first == first.title && it.id.startsWith("m") })
+    }
+
+    @Test
+    fun anOldSlipGetsNoNote() {
+        val slipAt = now - 3.days.inWholeMilliseconds
+        val checkIns = planner.plan(now, AppSettings(), "A", listOf(slipped(slipAt)), emptyList(), emptyList())
+            .filter { it.key.startsWith("daily:") }
+        assertTrue(checkIns.none { c -> com.adhamelgendy.nixura.domain.relapse.SlipComfort.all.any { it.en.first == c.title && it.id.startsWith("m") } })
+    }
+
     @Test
     fun disabledNotificationsPlanNothing() {
         val plan = planner.plan(now, AppSettings(notificationsEnabled = false), "A", listOf(bad(0)), emptyList(), listOf(event(1, 3, 3_600_000)))

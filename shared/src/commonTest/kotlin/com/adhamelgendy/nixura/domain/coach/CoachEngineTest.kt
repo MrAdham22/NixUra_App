@@ -95,6 +95,15 @@ class CoachEngineTest {
     }
 
     @Test
+    fun aSlipJustRecordedIsNotAskedToBeRecordedAgain() {
+        // "Talk it through" on the support sheet: the counter restarted minutes ago.
+        val s = CoachSnapshot(badHabits = listOf(BadHabitSnapshot(1, "Smoking", 10.minutes, 3.days, 1)), focusHabitId = 1)
+        val reply = engine.reply("I just slipped with Smoking. I feel ashamed. Can you help me?", s, 0)
+        assertTrue(reply.contains("not the end"))
+        assertTrue(!reply.contains("Record relapse"), reply)
+    }
+
+    @Test
     fun crisisMessagesGetSupportNotHabitAdvice() {
         val reply = engine.reply("I want to die", snapshot(), 0)
         assertTrue(reply.contains("emergency"))

@@ -18,6 +18,7 @@ import com.adhamelgendy.nixura.presentation.habits.HabitsViewModel
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
 import com.adhamelgendy.nixura.presentation.navigation.Route
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
+import com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 /** What a quit card can do from a list: its options sheet (with "Hide name outside the app") and the craving shortcut. */
@@ -36,6 +37,8 @@ fun rememberQuitCardActions(navigator: Navigator, deleteFlow: DeleteFlow): QuitC
     val habitsVm: HabitsViewModel = koinViewModel()
     // The same coach instance the Coach tab shows (one view model per activity).
     val coachVm: CoachViewModel = koinViewModel()
+    // The support sheet that follows a slip (SlipSupportHost, in the app shell) shares this instance.
+    val slipVm: SlipSupportViewModel = koinViewModel()
     var slipFor by remember { mutableStateOf<HabitCardUiModel?>(null) }
     var hideFor by remember { mutableStateOf<HabitCardUiModel?>(null) }
     val addToHome = rememberAddToHomeAction()
@@ -44,11 +47,10 @@ fun rememberQuitCardActions(navigator: Navigator, deleteFlow: DeleteFlow): QuitC
         ConfirmDialog(
             title = s.relapseConfirmTitle,
             message = s.relapseConfirmBody,
-            confirmText = s.recordRelapse,
+            confirmText = s.relapseConfirmAction,
             cancelText = s.cancel,
-            danger = true,
             onConfirm = {
-                habitsVm.onRecordRelapse(habit.habitId)
+                slipVm.onSlipConfirmed(habit.habitId)
                 slipFor = null
             },
             onDismiss = { slipFor = null },
