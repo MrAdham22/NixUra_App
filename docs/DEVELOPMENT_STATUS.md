@@ -366,6 +366,11 @@ Branch `claude/nixora-bugs-features-plan-9a1220`. Plan and ownership for all fou
 - **Verified:** `:shared:testAndroidHostTest` passes (475 tests, new `CoachActionRulesTest` and `ApplyCoachActionsUseCaseTest`) and `:androidApp:assembleDebug` builds.
 - **Not verified:** nothing was seen running. The only device attached was an emulator (not the owner's phone) that stopped answering adb, so `installDebug` could not finish. The owner checks on the phone: record a voice note, tap the pencil, change the count, the date and the category, keep, add, and see the corrected habit and event saved. iOS not compiled (no Mac; the code is all in `commonMain`).
 
+## README screenshots: milestones and current widgets (2026-11-29)
+
+- `docs/screenshots/widgets.png` retaken with the current widget designs (event countdown, quit counter, prayer, water) and `docs/screenshots/quit-milestones.png` added (recovery milestones of a quit habit, "10 of 13 reached"); the README's "Progress and countdowns" row now shows four screens.
+- Taken on the Pixel 9 emulator with the installed debug build of 2026-11-28 (master `fa2158b` era) and English demo data written into a **copy** of its Room v10 database. The emulator's own data was backed up first and restored afterwards (database files identical to the backup). No app code changed.
+
 ## README screenshots refresh (2026-11-20, branch `claude/nixura-readme-update-2f4f49`)
 
 - **Fixed:** the README gallery was broken: a changelog note had been pasted into the table's header row, so captions sat beside the pictures. The gallery is now HTML tables with each caption directly under its image, grouped into sections (day at a glance, progress and countdowns, coach and widgets, adding things, light theme, getting started) plus a new **Arabic (العربية)** section with six right-to-left screens.
