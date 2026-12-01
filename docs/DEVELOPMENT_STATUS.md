@@ -4,16 +4,20 @@
 
 ## Release readiness for Google Play (2026-12-01)
 
-Everything for the first Play release is ready except what needs the owner: the Play Console account, the upload key
-password (`tools\setup_upload_key.ps1`) and publishing the legal pages (`firebase deploy --only hosting`). The full
-list and order: `docs/PLAY_RELEASE.md`, "Where things stand".
+Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as
+adding the Play signing key's fingerprints to Firebase) is left. The full list and order: `docs/PLAY_RELEASE.md`,
+"Where things stand".
+
+- **Done by the owner (2026-12-01):** upload key created with `tools\setup_upload_key.ps1`; `bundleRelease` is signed
+  with it (checked with `keytool -printcert`, owner "CN=Adham Elgendy, O=NixUra, C=EG"). Legal pages deployed; checked
+  live (HTTP 200): https://nixura.web.app/privacy, /terms, /delete-account.
 
 - **Bug fixed:** the in-app Privacy Policy and Terms showed the owner note "Have this policy reviewed by a lawyer
   before release" to users. The notes are now `<!-- -->` comments in `docs/legal/*.md` (skipped by both generators).
   A lawyer review is still the owner's call; it does not block Play.
 - **Legal web pages:** `tools/gen_legal_pages.py` builds `hosting/public/privacy.html`, `terms.html`,
   `delete-account.html` from `docs/legal/*.md` (served as `/privacy`, `/terms`, `/delete-account`); the home page
-  links them. Checked in a local browser. **Not deployed yet** (deploy was not run in this session).
+  links them. Checked in a local browser and live after the owner's deploy.
 - **Store listing:** `docs/store/LISTING.md` (English + Arabic, Play limits checked by `tools/check_listing.py`),
   `docs/store/feature-graphic.png` (1024×500) and 1080×1920 screenshots (`docs/store/screenshots/en` 8,
   `ar` 6) made by `tools/make_store_graphics.py` from `docs/screenshots`.

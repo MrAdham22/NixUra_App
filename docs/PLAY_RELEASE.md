@@ -13,9 +13,10 @@ the debug key, which is fine for testing on a phone but refused by Play.
 | Step | State |
 |---|---|
 | Release build: R8, resource shrinking, upload-key signing config | Done, release APK tested on the owner's phone (starts, data, sign-in, AI coach reply, Settings) |
-| Upload key | Script ready: `tools\setup_upload_key.ps1` (you type the password; see A1) |
+| Upload key | Done 2026-12-01: `%USERPROFILE%
+ixura-upload.jks` (SHA-1 `CF:E3:2F:4B:CD:9C:27:37:BE:41:C2:22:86:50:ED:DA:4D:79:C2:19`); signed bundle checked with `keytool -printcert` |
 | In-app Privacy Policy / Terms | Done (owner notes no longer shown to users) |
-| Public Privacy Policy, Terms, Delete-account pages | Built in `hosting/public` (`/privacy`, `/terms`, `/delete-account`); **live once `firebase deploy --only hosting` runs** |
+| Public Privacy Policy, Terms, Delete-account pages | Live since 2026-12-01: https://nixura.web.app/privacy, /terms, /delete-account |
 | Data safety answers | Ready: `docs/legal/PLAY_DATA_SAFETY.md` |
 | Store listing text, English + Arabic | Ready: `docs/store/LISTING.md` (limits checked by `tools/check_listing.py`) |
 | Feature graphic and phone screenshots | Ready: `docs/store/feature-graphic.png`, `docs/store/screenshots/en` (8), `docs/store/screenshots/ar` (6), from the latest screenshots |
@@ -24,6 +25,9 @@ the debug key, which is fine for testing on a phone but refused by Play.
 | Firebase fingerprints of the Play signing key | **After the first upload** (A5) |
 
 ---
+
+**Note:** release builds are now signed with the upload key, so a release APK cannot be installed over a debug build
+on the same phone (different signatures): uninstall first, or keep testing with debug builds.
 
 ## Part A: in the code and on your PC
 
