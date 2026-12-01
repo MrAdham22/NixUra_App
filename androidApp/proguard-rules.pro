@@ -29,3 +29,16 @@
 -keepclasseswithmembers class com.adhamelgendy.nixura.** { kotlinx.serialization.KSerializer serializer(...); }
 -dontwarn org.slf4j.**
 -dontwarn io.ktor.**
+
+# --- Release with R8 (2026-12-01) ---
+# Readable crash stack traces in Play Console (upload the mapping.txt with each release; the bundle includes it).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# Room finds the generated <Database>_Impl by name on Android.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Widgets, receivers, workers and activities are kept through the manifest and the libraries' own rules.
+
+# Play review-ktx references an annotation that is not shipped (annotation only, no code needs it).
+-dontwarn com.google.android.gms.common.annotation.NoNullnessRewrite

@@ -28,6 +28,7 @@ googleServices = "4.5.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 facebookLogin = "19.0.1"
+playReview = "2.0.2"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -68,6 +69,8 @@ firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "credentials" }
 androidx-credentials-playServices = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "credentials" }
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
+# Google Play In-App Review (the store's rating card over the app).
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 facebook-login = { module = "com.facebook.android:facebook-login", version.ref = "facebookLogin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 

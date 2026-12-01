@@ -1,6 +1,6 @@
 # NixUra Privacy Policy
 
-*Have this policy reviewed by a lawyer before release, and publish it at a public URL (Google Play requires a link).*
+<!-- Owner note (not shown to users): a lawyer review is recommended. Published at https://nixura.web.app/privacy (tools/gen_legal_pages.py). -->
 
 **Last updated:** 24 November 2026  **Developer (data controller):** Adham Elgendy, individual developer, Egypt  **Contact:** adhamelgendydev@gmail.com
 
