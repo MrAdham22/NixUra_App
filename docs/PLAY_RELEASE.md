@@ -70,8 +70,11 @@ users see ("1.0.1").
 - R8 can break code that uses reflection (Room, kotlinx.serialization, Firebase, Facebook SDK): after a change in
   those areas, test the release build on the phone (`.\gradlew.bat :androidApp:assembleRelease`, then
   `adb install -r androidApp\build\outputs\apk\release\androidApp-release.apk`).
-- A baseline profile would make the first launch faster (module `:baselineprofile` + the Baseline Profile Gradle
-  plugin). Not needed to publish; a good first update.
+- **Compile it after an `adb install`**, or it runs uncompiled and feels laggy until Android compiles it overnight
+  (measured 2026-12-01 on the owner's phone: 46% janky frames before, 3.4% after):
+  `adb shell cmd package compile -m speed -f com.adhamelgendy.nixura`. Installs from Google Play do not need this.
+- A baseline profile would make the first launch faster, also for Play installs (module `:baselineprofile` + the
+  Baseline Profile Gradle plugin). Not needed to publish; a good first update.
 
 ### A4. Publish the legal pages
 
