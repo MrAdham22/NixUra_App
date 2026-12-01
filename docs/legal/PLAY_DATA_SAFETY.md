@@ -23,10 +23,10 @@ Approximate location (`ACCESS_COARSE_LOCATION`, UX phase C): read once on the de
 
 ## Account deletion
 - In-app path: Settings > Account > Delete account.
-- Web link: URL where `ACCOUNT_DELETION.md` is published (owner to host).
+- Web link: https://nixura.web.app/delete-account (built from `ACCOUNT_DELETION.md` by `tools/gen_legal_pages.py`).
 
 ## Other Play items for apps with accounts
-- Privacy policy URL (host `PRIVACY_POLICY.md`) in the store listing and inside the app.
+- Privacy policy URL: https://nixura.web.app/privacy (store listing); the app shows the same text in Settings > Account > Legal.
 - Provide a test account for app review (create one verified account; share its credentials in Play Console > App access).
 
 <!-- AGENT-4: user-generated chat content processed by Google Gemini via our server. -->

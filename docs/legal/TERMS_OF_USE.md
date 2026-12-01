@@ -1,6 +1,6 @@
 # NixUra Terms of Use
 
-*Have these terms reviewed by a lawyer before release.*
+<!-- Owner note (not shown to users): a lawyer review is recommended. Published at https://nixura.web.app/terms (tools/gen_legal_pages.py). -->
 
 **Last updated:** 24 November 2026  **Provider:** Adham Elgendy, individual developer, Egypt  **Contact:** adhamelgendydev@gmail.com
 

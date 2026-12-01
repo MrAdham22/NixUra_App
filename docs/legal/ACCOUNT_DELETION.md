@@ -1,7 +1,7 @@
 # Deleting your NixUra account and data
 
-This page is the **web-accessible deletion path** for Google Play's account-deletion requirement. Publish it at a public URL
-(for example on the NixUra site, nixura.web.app) and enter that URL in Play Console > App content > Data safety > Account deletion.
+<!-- Owner note (not shown to users): Google Play's account-deletion page. Published at https://nixura.web.app/delete-account (tools/gen_legal_pages.py); enter that URL in Play Console > App content > Data safety. -->
+NixUra is an app by Adham Elgendy. You can delete your NixUra account and the data linked to it in two ways.
 
 ## In the app (fastest)
 Settings > Account > **Delete account**, confirm (accounts with a password enter it again). This erases straight away:

@@ -2,6 +2,30 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Release readiness for Google Play (2026-12-01)
+
+Everything for the first Play release is ready except what needs the owner: the Play Console account, the upload key
+password (`tools\setup_upload_key.ps1`) and publishing the legal pages (`firebase deploy --only hosting`). The full
+list and order: `docs/PLAY_RELEASE.md`, "Where things stand".
+
+- **Bug fixed:** the in-app Privacy Policy and Terms showed the owner note "Have this policy reviewed by a lawyer
+  before release" to users. The notes are now `<!-- -->` comments in `docs/legal/*.md` (skipped by both generators).
+  A lawyer review is still the owner's call; it does not block Play.
+- **Legal web pages:** `tools/gen_legal_pages.py` builds `hosting/public/privacy.html`, `terms.html`,
+  `delete-account.html` from `docs/legal/*.md` (served as `/privacy`, `/terms`, `/delete-account`); the home page
+  links them. Checked in a local browser. **Not deployed yet** (deploy was not run in this session).
+- **Store listing:** `docs/store/LISTING.md` (English + Arabic, Play limits checked by `tools/check_listing.py`),
+  `docs/store/feature-graphic.png` (1024×500) and 1080×1920 screenshots (`docs/store/screenshots/en` 8,
+  `ar` 6) made by `tools/make_store_graphics.py` from `docs/screenshots`.
+- **Upload key:** `tools/setup_upload_key.ps1` creates `%USERPROFILE%\nixura-upload.jks` and writes the Gradle
+  settings; the owner types the password, it never goes into the repo.
+- **Checked on the phone with the R8 release build:** the AI coach answered a real signed-in message (so the AI reply
+  is no longer unverified); no errors in the log.
+- **Screenshots:** `docs/screenshots` now holds the latest set from the portfolio site (adham-portfolio,
+  `public/img/nixura`, 21 screens incl. the new widgets, milestones, slip support, event detail); the store slides are
+  built from them. `add-*`, `build-light`, `quit-light` and `sign-in` have no newer copy and are used only by the README.
+- **Known gaps (not blockers):** no baseline profile; the widgets slide shows Google's home-screen icons.
+
 ## Release build: R8 and upload-key signing (2026-12-01)
 
 - `release` now has R8 (`isMinifyEnabled`, `isShrinkResources`) and signs with the Play upload key from

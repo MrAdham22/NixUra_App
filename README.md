@@ -190,7 +190,7 @@ Notifications: event reminders, streak milestones, a daily check-in and good-hab
 
 ## Roadmap (what remains)
 
-Publishing on Google Play: step-by-step guide in [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md).
+Publishing on Google Play: step-by-step guide and status in [docs/PLAY_RELEASE.md](docs/PLAY_RELEASE.md); store listing text and graphics in `docs/store/`.
 
 
 Everything above is working on Android. The owner's remaining work, in no fixed order:
@@ -264,7 +264,7 @@ NixUra/
 │   ├── PHASE2_ARCHITECTURE.md     # original architecture (see addendum at the end)
 │   └── AI_COACH_UPGRADE.md        # how to make the coach a real AI (free options)
 ├── firebase.json, .firebaserc     # Firebase Hosting config (project nixura)
-├── hosting/public/                # nixura.web.app: the branded email-link page (auth/action), home and 404 pages
+├── hosting/public/                # nixura.web.app: email-link page (auth/action), home, 404, /privacy, /terms, /delete-account
 ├── iosApp/                        # iOS app: Xcode project + SwiftUI host that embeds the shared Compose UI
 ├── workers/notion/                # Cloudflare Worker: Notion link and the AI coach (free AI chain, daily limits); see its README
 ├── tools/room_migration_check.py  # validates the migrations + DAO SQL against the entities (python3, no deps)
