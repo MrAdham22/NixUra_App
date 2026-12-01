@@ -118,6 +118,12 @@ fun appModule() = module {
     }
     single { NotificationPlanner(get(), get(), get(), get()) }
     // Good-habit reminders (phase C): the words come from the app's Strings / ArabicStrings.
+    // Store rating card (the AppReviewGateway itself comes from each platform's module).
+    single<com.adhamelgendy.nixura.domain.review.ReviewPromptRepository> {
+        com.adhamelgendy.nixura.data.repository.ReviewPromptRepositoryImpl(get())
+    }
+    factory { com.adhamelgendy.nixura.domain.review.NoteGoalReachedUseCase(get(), get(), get()) }
+    factory { com.adhamelgendy.nixura.domain.review.OpenStoreListingUseCase(get(), get()) }
     single<com.adhamelgendy.nixura.domain.relapse.ComfortHistoryRepository> {
         com.adhamelgendy.nixura.data.repository.ComfortHistoryRepositoryImpl(get())
     }
@@ -204,11 +210,11 @@ fun appModule() = module {
     }
     viewModel { com.adhamelgendy.nixura.presentation.goodhabits.reminders.HabitRemindersViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.today.TodayViewModel(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get(), noteGoalReached = get(), appReview = get()) }
     viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
 }

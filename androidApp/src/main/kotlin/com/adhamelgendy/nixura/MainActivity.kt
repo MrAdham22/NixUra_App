@@ -52,6 +52,7 @@ class MainActivity : ComponentActivity() {
     private val anyNameHidden: ObserveAnyNameHiddenUseCase by inject()
     private val googleAuthorizer: AndroidGoogleAuthorizer by inject()
     private val socialSignIn: AndroidSocialSignIn by inject()
+    private val appReview: com.adhamelgendy.nixura.review.AndroidAppReview by inject()
 
     // Google's consent screen for calendar access; the authorizer suspends until it closes.
     private var consentResult: ((ActivityResult) -> Unit)? = null
@@ -88,6 +89,7 @@ class MainActivity : ComponentActivity() {
         }
 
         socialSignIn.activity = this
+        appReview.activity = this
 
         (application as NixUraApplication).voiceRecorder.launcher = {
             microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -136,6 +138,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         googleAuthorizer.consent = null
         if (socialSignIn.activity === this) socialSignIn.activity = null
+        if (appReview.activity === this) appReview.activity = null
         super.onDestroy()
     }
 

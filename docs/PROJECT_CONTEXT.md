@@ -225,3 +225,18 @@ both platform modules. No Room change. Details: `docs/ux-upgrade/A2-app-shortcut
 - **Drawing:** every text goes through `presentation/components/Text` (same API as Material's): digits as chosen (`Digits.localize`; emails, links and digits glued to Latin letters stay as typed) and, for Arabic, IBM Plex Sans Arabic, no letter spacing and at least 1.5× line height (`locale/LocaleTypography.kt`). Directional icons (`NixIcon.Back`, `Chevron`) mirror in RTL. Dates and times are put together by `Strings.dateText / clockText / dateTimeText / monthYear`.
 - **Widgets:** follow the resolved language, its direction (`setLayoutDirection` on the root) and the digit setting; the system Chronometer keeps the device's digits.
 
+
+## Store rating card (2026-12-01)
+
+- **What:** Google Play's In-App Review card (Android) or StoreKit's review request (iOS), shown by the store over the
+  app. No custom "Do you like NixUra?" dialog first: Google Play's policy forbids asking for an opinion before the card,
+  and the store decides by itself whether the card appears.
+- **When:** right after a good moment (a good habit reaches its goal for the day, counted once per habit per day),
+  1.5 s later so the goal animation plays. `ReviewPromptPolicy` (pure, tested): at least 7 days since the first counted
+  goal, at least 5 goals, no slip on any active quit habit in the last 3 days, at most 3 asks, 120 days apart, none after
+  the user tapped "Rate NixUra" in Settings.
+- **Where:** `domain/review` (port `AppReviewGateway`, policy, `NoteGoalReachedUseCase`, `OpenStoreListingUseCase`),
+  `data/repository/ReviewPromptRepositoryImpl` (`review.*` keys in the local `preferences` table, never synced),
+  `androidApp/.../review/AndroidAppReview.kt` (`com.google.android.play:review-ktx`, activity set by MainActivity),
+  `iosMain/.../data/review/IosAppReview.kt`. Settings → About → "Rate NixUra" opens the store page.
+- **Privacy:** nothing is sent by the app; the counters stay on the phone.

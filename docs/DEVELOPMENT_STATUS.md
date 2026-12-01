@@ -2,6 +2,55 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Release readiness for Google Play (2026-12-01)
+
+Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as
+adding the Play signing key's fingerprints to Firebase) is left. The full list and order: `docs/PLAY_RELEASE.md`,
+"Where things stand".
+
+- **Done by the owner (2026-12-01):** upload key created with `tools\setup_upload_key.ps1`; `bundleRelease` is signed
+  with it (checked with `keytool -printcert`, owner "CN=Adham Elgendy, O=NixUra, C=EG"). Legal pages deployed; checked
+  live (HTTP 200): https://nixura.web.app/privacy, /terms, /delete-account.
+
+- **Bug fixed:** the in-app Privacy Policy and Terms showed the owner note "Have this policy reviewed by a lawyer
+  before release" to users. The notes are now `<!-- -->` comments in `docs/legal/*.md` (skipped by both generators).
+  A lawyer review is still the owner's call; it does not block Play.
+- **Legal web pages:** `tools/gen_legal_pages.py` builds `hosting/public/privacy.html`, `terms.html`,
+  `delete-account.html` from `docs/legal/*.md` (served as `/privacy`, `/terms`, `/delete-account`); the home page
+  links them. Checked in a local browser and live after the owner's deploy.
+- **Store listing:** `docs/store/LISTING.md` (English + Arabic, Play limits checked by `tools/check_listing.py`),
+  `docs/store/feature-graphic.png` (1024×500) and 1080×1920 screenshots (`docs/store/screenshots/en` 8,
+  `ar` 6) made by `tools/make_store_graphics.py` from `docs/screenshots`.
+- **Upload key:** `tools/setup_upload_key.ps1` creates `%USERPROFILE%\nixura-upload.jks` and writes the Gradle
+  settings; the owner types the password, it never goes into the repo.
+- **Checked on the phone with the R8 release build:** the AI coach answered a real signed-in message (so the AI reply
+  is no longer unverified); no errors in the log.
+- **Screenshots:** `docs/screenshots` now holds the latest set from the portfolio site (adham-portfolio,
+  `public/img/nixura`, 21 screens incl. the new widgets, milestones, slip support, event detail); the store slides are
+  built from them. `add-*`, `build-light`, `quit-light` and `sign-in` have no newer copy and are used only by the README.
+- **Known gaps (not blockers):** no baseline profile; the widgets slide shows Google's home-screen icons.
+
+## Release build: R8 and upload-key signing (2026-12-01)
+
+- `release` now has R8 (`isMinifyEnabled`, `isShrinkResources`) and signs with the Play upload key from
+  `~/.gradle/gradle.properties` (`nixuraUpload*`), else the debug key. `*.jks` / `*.keystore` are git-ignored.
+- **Verified:** `:androidApp:bundleRelease` and `:androidApp:assembleRelease` pass (12.5 MB APK, 31.3 MB debug).
+  Release APK installed on the owner's phone (Oppo Reno 10 5G): starts, reads the data, signed in, Settings shows
+  "Rate NixUra". One R8 rule was needed for review-ktx (`-dontwarn ...NoNullnessRewrite`).
+
+## Store rating card (2026-12-01)
+
+- **What:** Google Play's rating card after a good moment, plus Settings → About → "Rate NixUra". Rules and files in
+  `docs/PROJECT_CONTEXT.md`, "Store rating card". New dependency `com.google.android.play:review-ktx` 2.0.2.
+- **Verified:** `:shared:testAndroidHostTest` passes (9 new tests in `ReviewPromptTest`) and `:androidApp:assembleDebug`
+  passes. **Not checked on a device** (none connected). The Play card itself only shows for an app installed from
+  Google Play, so it can only be seen through the internal testing track or internal app sharing; a debug build shows
+  nothing (expected). The "Rate NixUra" row will open a "not found" Play page until the app is published.
+- **iOS:** `IosAppReview` (StoreKit) is **unverified** (needs a Mac: `:shared:compileKotlinIosSimulatorArm64`). The
+  Settings row stays hidden on iOS until `APP_STORE_ID` is set in that file.
+- **Release guide:** `docs/PLAY_RELEASE.md` (signing, R8, Firebase SHA-1 for the Play signing key, Play Console forms,
+  closed testing with 12 testers for 14 days for new personal accounts).
+
 ## Support after a slip (2026-11-28)
 
 - **What:** after "I slipped", a warm support sheet (comfort line that fits the numbers and the picked feeling, the

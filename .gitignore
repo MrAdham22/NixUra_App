@@ -23,3 +23,7 @@ GoogleService-Info.plist
 # Firebase CLI cache and logs
 .firebase/
 firebase-debug.log
+
+# Signing keys (Play upload key): never in git.
+*.jks
+*.keystore

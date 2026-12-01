@@ -8,7 +8,6 @@ data class LegalBlock(val style: LegalBlockStyle, val text: String)
 object LegalContent {
     val privacy: List<LegalBlock> = listOf(
         LegalBlock(LegalBlockStyle.Title, "NixUra Privacy Policy"),
-        LegalBlock(LegalBlockStyle.Note, "Have this policy reviewed by a lawyer before release, and publish it at a public URL (Google Play requires a link)."),
         LegalBlock(LegalBlockStyle.Paragraph, "Last updated: 24 November 2026 Developer (data controller): Adham Elgendy, individual developer, Egypt Contact: adhamelgendydev@gmail.com"),
         LegalBlock(LegalBlockStyle.Heading, "1. What NixUra is"),
         LegalBlock(LegalBlockStyle.Paragraph, "NixUra helps you quit bad habits, build good habits and count down to events. The app works offline without an account. An account is optional and keeps your data in step on all your devices."),
@@ -58,7 +57,6 @@ object LegalContent {
 
     val terms: List<LegalBlock> = listOf(
         LegalBlock(LegalBlockStyle.Title, "NixUra Terms of Use"),
-        LegalBlock(LegalBlockStyle.Note, "Have these terms reviewed by a lawyer before release."),
         LegalBlock(LegalBlockStyle.Paragraph, "Last updated: 24 November 2026 Provider: Adham Elgendy, individual developer, Egypt Contact: adhamelgendydev@gmail.com"),
         LegalBlock(LegalBlockStyle.Paragraph, "1. Agreement. By using NixUra or creating an account you accept these terms and the Privacy Policy."),
         LegalBlock(LegalBlockStyle.Paragraph, "2. The service. NixUra is a habit-tracking and countdown app. It works offline; an account is optional."),
