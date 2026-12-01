@@ -65,7 +65,7 @@ def body(md):
         else:
             # A paragraph runs until a blank line or another block (the markdown is hard-wrapped).
             para = [ln]
-            while i + 1 < len(lines) and lines[i + 1].strip() and not re.match(r"(#|- |\||<!--)", lines[i + 1]):
+            while i + 1 < len(lines) and lines[i + 1].strip() and not re.match(r"(#|- |\||<!--|\d+\. )", lines[i + 1]):
                 i += 1
                 para.append(lines[i].strip())
             out.append(f"<p>{inline(' '.join(para))}</p>")
