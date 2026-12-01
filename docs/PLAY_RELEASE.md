@@ -5,7 +5,9 @@ different, the Play Console help page for that step is the source of truth.
 
 Facts this guide depends on (from the repo, 2026-12-01): `applicationId` `com.adhamelgendy.nixura` (never change it
 after publishing), `versionCode = 1`, `versionName = "1.0"`, `targetSdk 37`, release build has **no signing config**
-and **R8 off** (`isMinifyEnabled = false`).
+and, since 2026-12-01, **R8 on** with a signing config that reads the upload key from `~/.gradle/gradle.properties`
+(falls back to the debug key when those properties are missing, so a release build can be tested on a phone; Play
+refuses a debug-signed bundle).
 
 ---
 
@@ -32,15 +34,17 @@ nixuraUploadKeyAlias=nixura-upload
 nixuraUploadKeyPassword=...
 ```
 
-Then a `signingConfigs { create("release") { ... } }` block in `androidApp/build.gradle.kts` reads them, and
-`release { signingConfig = signingConfigs.getByName("release") }` uses it. (Not added yet: ask and it gets added.)
+`androidApp/build.gradle.kts` reads them (`signingConfigs.upload`). Check that the bundle is signed with it:
+`keytool -printcert -jarfile androidAppuild\outputsundle
+eleasendroidApp-release.aab` must show your
+upload key, not "Android Debug".
 
 ### A3. Turn on R8 and add a baseline profile
 
-- `isMinifyEnabled = true` and `isShrinkResources = true` in `release`. Smaller, faster app.
-- R8 can break code that uses reflection: Room, Koin, kotlinx.serialization, Firebase, Facebook SDK. Add keep rules
-  to `androidApp/proguard-rules.pro` as needed, then **test the release build on the phone** (sign-in, sync, AI coach,
-  widgets, notifications) before uploading.
+- Done: `isMinifyEnabled = true` and `isShrinkResources = true` in `release` (release APK 12.5 MB vs 31.3 MB debug).
+  Keep rules in `androidApp/proguard-rules.pro`.
+- R8 can break code that uses reflection (Room, kotlinx.serialization, Firebase, Facebook SDK): after a change in
+  those areas, **test the release build on the phone** (`assembleRelease`, then `adb install -r`).
 - A baseline profile makes the first launch noticeably faster (module `:baselineprofile` + the Baseline Profile
   Gradle plugin).
 

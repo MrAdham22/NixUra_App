@@ -2,6 +2,14 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Release build: R8 and upload-key signing (2026-12-01)
+
+- `release` now has R8 (`isMinifyEnabled`, `isShrinkResources`) and signs with the Play upload key from
+  `~/.gradle/gradle.properties` (`nixuraUpload*`), else the debug key. `*.jks` / `*.keystore` are git-ignored.
+- **Verified:** `:androidApp:bundleRelease` and `:androidApp:assembleRelease` pass (12.5 MB APK, 31.3 MB debug).
+  Release APK installed on the owner's phone (Oppo Reno 10 5G): starts, reads the data, signed in, Settings shows
+  "Rate NixUra". One R8 rule was needed for review-ktx (`-dontwarn ...NoNullnessRewrite`).
+
 ## Store rating card (2026-12-01)
 
 - **What:** Google Play's rating card after a good moment, plus Settings → About → "Rate NixUra". Rules and files in

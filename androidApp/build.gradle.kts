@@ -65,6 +65,20 @@ android {
         manifestPlaceholders["facebookClientToken"] = facebookClientToken
         buildConfigField("boolean", "FACEBOOK_ENABLED", facebookClientToken.isNotBlank().toString())
     }
+    // Play upload key. The paths and passwords live in ~/.gradle/gradle.properties (never in the repo):
+    // nixuraUploadStore, nixuraUploadStorePassword, nixuraUploadKeyAlias, nixuraUploadKeyPassword (docs/PLAY_RELEASE.md).
+    // Without them a release build is signed with the debug key: fine for testing R8 on a phone, refused by Play.
+    val uploadStore = project.findProperty("nixuraUploadStore") as String?
+    signingConfigs {
+        if (uploadStore != null) {
+            create("upload") {
+                storeFile = file(uploadStore)
+                storePassword = project.findProperty("nixuraUploadStorePassword") as String?
+                keyAlias = project.findProperty("nixuraUploadKeyAlias") as String?
+                keyPassword = project.findProperty("nixuraUploadKeyPassword") as String?
+            }
+        }
+    }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -77,7 +91,10 @@ android {
             isPseudoLocalesEnabled = true
         }
         release {
-            isMinifyEnabled = false
+            // R8: shrinks and optimizes code, removes unused resources. Keep rules in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
