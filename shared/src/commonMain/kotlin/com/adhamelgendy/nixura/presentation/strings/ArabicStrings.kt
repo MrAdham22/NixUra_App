@@ -451,6 +451,8 @@ object ArabicStrings : Strings() {
     override val digitsTitle: String = "الأرقام"
     override val digitsHint: String = "طريقة عرض الأرقام. بياناتك المحفوظة لا تتغيّر."
     override val guideReplayHint: String = "جولة في التطبيق خلال 30 ثانية."
+    override val rateAppTitle: String = "قيّم NixUra"
+    override val rateAppHint: String = "تقييم سريع في المتجر يساعد غيرك على إيجاد NixUra."
     override val privacyAndData: String = "الخصوصية والبيانات"
     override val quitScoreTitle: String = "التحرّر"
     override val quitScoreBody: String = "متوسط تقدّمك نحو 30 يومًا من الصمود"

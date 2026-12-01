@@ -2,6 +2,19 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Store rating card (2026-12-01)
+
+- **What:** Google Play's rating card after a good moment, plus Settings → About → "Rate NixUra". Rules and files in
+  `docs/PROJECT_CONTEXT.md`, "Store rating card". New dependency `com.google.android.play:review-ktx` 2.0.2.
+- **Verified:** `:shared:testAndroidHostTest` passes (9 new tests in `ReviewPromptTest`) and `:androidApp:assembleDebug`
+  passes. **Not checked on a device** (none connected). The Play card itself only shows for an app installed from
+  Google Play, so it can only be seen through the internal testing track or internal app sharing; a debug build shows
+  nothing (expected). The "Rate NixUra" row will open a "not found" Play page until the app is published.
+- **iOS:** `IosAppReview` (StoreKit) is **unverified** (needs a Mac: `:shared:compileKotlinIosSimulatorArm64`). The
+  Settings row stays hidden on iOS until `APP_STORE_ID` is set in that file.
+- **Release guide:** `docs/PLAY_RELEASE.md` (signing, R8, Firebase SHA-1 for the Play signing key, Play Console forms,
+  closed testing with 12 testers for 14 days for new personal accounts).
+
 ## Support after a slip (2026-11-28)
 
 - **What:** after "I slipped", a warm support sheet (comfort line that fits the numbers and the picked feeling, the

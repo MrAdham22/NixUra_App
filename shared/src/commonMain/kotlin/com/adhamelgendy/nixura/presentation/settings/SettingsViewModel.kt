@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.adhamelgendy.nixura.domain.analytics.UsageStats
 import com.adhamelgendy.nixura.domain.model.AppSettings
 import com.adhamelgendy.nixura.domain.model.DigitStyle
+import com.adhamelgendy.nixura.domain.review.OpenStoreListingUseCase
 import com.adhamelgendy.nixura.domain.usecase.ClearAllDataUseCase
 import com.adhamelgendy.nixura.domain.usecase.ObserveSettingsUseCase
 import com.adhamelgendy.nixura.domain.usecase.UpdateSettingsUseCase
@@ -28,6 +29,7 @@ class SettingsViewModel(
     private val updateSettings: UpdateSettingsUseCase,
     private val clearAllData: ClearAllDataUseCase,
     private val usageStats: UsageStats,
+    private val openStoreListing: OpenStoreListingUseCase,
 ) : ViewModel() {
 
     private val transient = MutableStateFlow<String?>(null)
@@ -58,6 +60,11 @@ class SettingsViewModel(
     fun onLanguage(code: String) = update { it.copy(languageCode = code) }
 
     fun onDigits(style: DigitStyle) = update { it.copy(digitStyle = style) }
+
+    /** "Rate NixUra": opens the store page; after that the app stops showing the rating card by itself. */
+    fun onRateApp() {
+        viewModelScope.launch { runCatching { openStoreListing() } }
+    }
 
     fun onGuideFinished() = update { it.copy(guideCompleted = true) }
 

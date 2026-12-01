@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.androidx.credentials.playServices)
     implementation(libs.googleid)
     implementation(libs.facebook.login)
+    implementation(libs.play.review.ktx)
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)

@@ -68,6 +68,7 @@ fun SettingsScreen(navigator: Navigator) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val notificationAsk = rememberNotificationAsk()
     val capabilities = koinInject<ReminderCapabilities>()
+    val appReview = koinInject<com.adhamelgendy.nixura.domain.review.AppReviewGateway>()
     var resumeTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ } // re-read after the system dialog or settings
     val notificationsAllowed = remember(resumeTick) { capabilities.notificationsAllowed() }
@@ -272,6 +273,21 @@ fun SettingsScreen(navigator: Navigator) {
                 }
                 Spacer(Modifier.width(8.dp))
                 NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
+            }
+        }
+        // Opens the store page; hidden where there is none yet (iOS until the App Store id exists).
+        if (appReview.storeAvailable) {
+            NixCard(onClick = vm::onRateApp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NixIconView(NixIcon.Heart, c.accent, size = 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(s.rateAppTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                        Text(s.rateAppHint, style = NixType.Small, color = c.textMuted)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
+                }
             }
         }
         NixCard {

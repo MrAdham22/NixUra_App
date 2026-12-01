@@ -76,6 +76,9 @@ fun platformModule() = module {
     // Home-screen quick-action screens (bug report email, Settings page). Unverified: needs a Mac.
     single<com.adhamelgendy.nixura.domain.support.SupportEnvironmentProvider> { com.adhamelgendy.nixura.data.support.IosSupportEnvironment() }
     single<com.adhamelgendy.nixura.domain.support.SupportActions> { com.adhamelgendy.nixura.data.support.IosSupportActions() }
+
+    // StoreKit's rating card; the "Rate NixUra" row stays hidden until the App Store id is set. Unverified: needs a Mac.
+    single<com.adhamelgendy.nixura.domain.review.AppReviewGateway> { com.adhamelgendy.nixura.data.review.IosAppReview() }
 }
 
 private object NotAvailableSocialSignIn : SocialSignIn {

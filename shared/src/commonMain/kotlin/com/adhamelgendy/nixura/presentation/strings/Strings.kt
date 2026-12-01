@@ -424,6 +424,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val digitsWestern: String = "123"
     open val digitsArabic: String = "١٢٣"
     open val guideReplayHint: String = "A 30-second tour of the app."
+    open val rateAppTitle: String = "Rate NixUra"
+    open val rateAppHint: String = "A quick rating in the store helps others find NixUra."
     open val privacyAndData: String = "Privacy and data"
     open val quitScoreTitle: String = "Breaking free"
     open val quitScoreBody: String = "How far you are toward 30 days clear, on average"
