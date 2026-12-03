@@ -25,6 +25,11 @@ the dark theme's solid navy background is replaced by a layered night sky. Code:
   offscreen buffers (the middle layer is two screens tall), +47 MB graphics memory. With
   `CompositingStrategy.ModulateAlpha` the sky's graphics memory is within noise of the sky switched off (129 MB on,
   140 MB off in the same session).
+- **Frosted glass made visible (owner feedback 2026-12-04, "I don't feel anything is frosted"):** the glass first
+  blurred only the far layer at 14dp, so the visible stars vanished at the card edge and the cards read as solid.
+  Now the glass shows the whole sky (stars as soft 9dp blooms, near stars at a still light so the glass does not
+  repaint 20 times a second, dawn glow and hills), blurred 6dp, tint 50% (was 58%), painted cards at 62% (was 74%),
+  plus a faint white sheen along the top. Checked by screenshot on the phone (Home and Settings).
 - **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
   `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
   `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards

@@ -145,7 +145,7 @@
       "frost": {
         "role": "neutral",
         "displayName": "Frost",
-        "canonical": "rgba(38, 34, 72, 0.58)"
+        "canonical": "rgba(38, 34, 72, 0.5)"
       },
       "frost-edge": {
         "role": "neutral",

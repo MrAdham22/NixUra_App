@@ -12,7 +12,7 @@ colors:
   surface-raised: "#312C5A"
   sky-top: "#151230"
   sky-bottom: "#241B42"
-  frost: "rgba(38, 34, 72, 0.58)"
+  frost: "rgba(38, 34, 72, 0.5)"
   frost-edge: "rgba(255, 255, 255, 0.14)"
   border: "rgba(255, 255, 255, 0.12)"
   text-primary: "#F6EFEE"
@@ -224,7 +224,7 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 ### Neutral
 - **Night Navy** (`navy`): the dark-theme base under the night sky (and the whole background when the sky is off), and primary text in light theme.
 - **Night Sky** (dark theme, 2026-12-04; `components/sky/NightSky.kt`): the app-wide background, from `sky-top` through navy to `sky-bottom`, with a plum nebula, three star layers, a faint dawn glow and hills at the bottom edge and a navy veil (85% to 0 over the top 120dp) so the status bar and titles read. See Elevation & Depth.
-- **Frost** (`frost`, Dusk Surface at 58% over the blurred sky, `frost-edge` hairline): plain cards, good-habit and event cards (their painting at 74%), the nav bar and the Coach input over the sky.
+- **Frost** (`frost`, Dusk Surface at 50% over the blurred sky, `frost-edge` hairline, a white sheen 9% to 0 over the top 45%): plain cards, good-habit and event cards (their painting at 62%), the nav bar and the Coach input over the sky.
 - **Dusk Surface** (`surface`): cards, icon buttons, the nav bar, sheets (solid wherever there is no sky: light theme, the setting off, sheets and dialogs).
 - **Raised Dusk** (`surface-raised`): fields, secondary buttons, unselected chips, progress tracks.
 - **Starlight Hairline** (`border`, white at 12%): the 1dp border on almost every surface.
@@ -319,7 +319,7 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 
 ### Cards / Containers
 - **Corner Style:** 22dp.
-- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape. Over the night sky, plain cards and the good-habit and event cards are **frosted** (`NixCard(frosted)`): the far sky layer blurred 14dp under them (Android 12+ and iOS; older Android shows it sharp), saturated 1.25, then Frost; the `frost-edge` hairline replaces the normal one and the lift shadow is dropped (it would show through). Quit cards stay opaque.
+- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape. Over the night sky, plain cards and the good-habit and event cards are **frosted** (`NixCard(frosted)`): the whole sky under them (nebula, stars drawn as soft 9dp blooms so they survive the blur, dawn glow and hills) blurred 6dp (Android 12+ and iOS; older Android shows it sharp), the nebula saturated 1.25, then Frost and its top sheen; stars slide by under the glass as the page scrolls; the `frost-edge` hairline replaces the normal one and the lift shadow is dropped (it would show through). Quit cards stay opaque.
 - **Shadow Strategy:** see Elevation & Depth.
 - **Border:** 1dp hairline.
 - **Internal Padding:** 18dp (habit cards 20dp). A tappable card scales to 0.98 on press, and a long press opens its options with a firm haptic.

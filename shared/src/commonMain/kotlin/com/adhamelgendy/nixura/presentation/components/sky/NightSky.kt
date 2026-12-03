@@ -78,15 +78,15 @@ import kotlin.random.Random
 val LocalNightSky = staticCompositionLocalOf<NightSkyState?> { null }
 
 /** How see-through a frosted surface is: its own colour at this opacity over the blurred sky (mock: 0.58). */
-const val FROST_TINT_ALPHA = 0.58f
+const val FROST_TINT_ALPHA = 0.5f
 
 /** A frosted card's own painting (good-habit fill, event gradient) at this opacity, so its colour still leads. */
-const val FROST_PAINT_ALPHA = 0.74f
+const val FROST_PAINT_ALPHA = 0.62f
 
 /** The thin light edge of a frosted surface (mock: white at 14%). */
 val FrostEdge = Color.White.copy(alpha = 0.14f)
 
-private val FrostBlur = 14.dp
+private val FrostBlur = 6.dp
 
 /**
  * What the sky shows and where its layers are. One per app window, made by [NightSkyHost]. Layer pictures are drawn
@@ -346,8 +346,9 @@ private fun Modifier.overscan(g: SkyGeometry, height: Int): Modifier = layout { 
 }
 
 /**
- * The sky under a frosted surface: the far layer at this spot, blurred (Android 12+ and iOS; older Android shows it
- * sharp), then [tint]. Where there is no sky here (light theme, setting off, inside a sheet or dialog window) it is
+ * The sky under a frosted surface: the whole sky at this spot (nebula, stars as soft blooms, the dawn glow), blurred
+ * (Android 12+ and iOS; older Android shows it sharp), then [tint] and a faint sheen along the top edge, so stars
+ * slide by under the glass as the page scrolls. Where there is no sky here (light theme, setting off, inside a sheet or dialog window) it is
  * [solid]. Put it first in a Box, with `Modifier.matchParentSize()`.
  */
 @Composable
@@ -372,8 +373,9 @@ fun FrostedBackdrop(shape: Shape, solid: Color, modifier: Modifier = Modifier, t
                 if (p == null) {
                     drawRect(solid)
                 } else {
-                    drawFar(sky, p, Frosted)
+                    drawSkyAt(sky, p, frosted = true)
                     drawRect(tint)
+                    drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0f)), 0f, size.height * 0.45f))
                 }
             },
     )
@@ -393,22 +395,32 @@ fun SkyCopy(modifier: Modifier = Modifier) {
             .graphicsLayer { clip = true }
             .drawBehind {
                 val p = position.value ?: return@drawBehind
-                val g = sky.geometry ?: return@drawBehind
                 drawRect(NixUraPalette.Navy)
-                drawFar(sky, p)
-                val origin = Offset(-g.bleedX - p.x, -g.bleedTop - p.y)
-                translate(origin.x + sky.midOffset(g).x, origin.y + sky.midOffset(g).y) {
-                    drawMid(sky.mid, g, 0 until SkyParams.Quiet.midStars, 1f)
-                    drawMid(sky.mid, g, SkyParams.Quiet.midStars until sky.mid.size, sky.balance)
-                }
-                translate(origin.x, origin.y) {
-                    drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, sky.balance))
-                    drawHills(g, SkyMotion.lerp(SkyParams.Quiet.hills, SkyParams.Balanced.hills, sky.balance))
-                }
-                translate(origin.x + sky.nearOffset(g).x, origin.y + sky.nearOffset(g).y) { drawNear(sky, g) }
-                translate(-p.x, -p.y) { drawVeil(g) }
+                drawSkyAt(sky, p, frosted = false)
             },
     )
+}
+
+/**
+ * The whole sky as seen from [p], a point of the sky. Frosted: the stars bloom into soft lights (as a bright point
+ * does behind real frosted glass) and the near stars hold a still light, so the glass repaints only when it moves.
+ */
+private fun DrawScope.drawSkyAt(sky: NightSkyState, p: Offset, frosted: Boolean) {
+    val g = sky.geometry ?: return
+    drawFar(sky, p, if (frosted) Frosted else null)
+    val origin = Offset(-g.bleedX - p.x, -g.bleedTop - p.y)
+    val mid = sky.midOffset(g)
+    translate(origin.x + mid.x, origin.y + mid.y) {
+        drawMid(sky.mid, g, 0 until SkyParams.Quiet.midStars, 1f, bloom = frosted)
+        drawMid(sky.mid, g, SkyParams.Quiet.midStars until sky.mid.size, sky.balance, bloom = frosted)
+    }
+    translate(origin.x, origin.y) {
+        drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, sky.balance))
+        drawHills(g, SkyMotion.lerp(SkyParams.Quiet.hills, SkyParams.Balanced.hills, sky.balance))
+    }
+    val near = sky.nearOffset(g)
+    translate(origin.x + near.x, origin.y + near.y) { drawNear(sky, g, twinkle = !frosted) }
+    if (!frosted) translate(-p.x, -p.y) { drawVeil(g) }
 }
 
 // ---- drawing -------------------------------------------------------------------------------------------------------
@@ -467,13 +479,20 @@ private val MidWarm = Color(0xFFFFD6BE)
 private val Blush = NixUraPalette.Blush
 
 /** The middle stars [range], twice (one copy under the other, for wrapping), at [alpha]. Layer coordinates. */
-private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRange, alpha: Float) {
+private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRange, alpha: Float, bloom: Boolean = false) {
     if (alpha <= 0f) return
     val h = g.layerH.toFloat()
     for (copy in 0..1) for (i in range) {
         val s = stars[i]
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val r = g.px(s.radiusDp)
+        if (bloom) {
+            // Behind frosted glass a star spreads into a soft light: big enough to survive the blur.
+            val glow = g.px(9f)
+            val color = if (s.warm) MidWarm else MidCool
+            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = s.alpha * 0.55f * alpha), color.copy(alpha = 0f)), center, glow), glow, center)
+            continue
+        }
         if (s.glow) {
             drawCircle(Brush.radialGradient(listOf(Blush.copy(alpha = s.alpha * 0.3f * alpha), Blush.copy(alpha = 0f)), center, r * 5f), r * 5f, center)
         }
@@ -484,13 +503,13 @@ private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRa
 private val NearGlow = Color(0xFFFFECE2)
 
 /** The near stars, each at its twinkle light; the Balanced extras fade with the strength. Layer coordinates. */
-private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry) {
+private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry, twinkle: Boolean = true) {
     val h = g.layerH.toFloat()
     val quietCount = SkyParams.Quiet.nearStars
     for (copy in 0..1) state.near.forEachIndexed { i, s ->
         val strength = if (i < quietCount) 1f else state.balance
         if (strength <= 0f) return@forEachIndexed
-        val light = (if (state.still) SkyMotion.STILL_TWINKLE else SkyMotion.twinkle(s, state.timeMillis)) * strength
+        val light = (if (state.still || !twinkle) SkyMotion.STILL_TWINKLE else SkyMotion.twinkle(s, state.timeMillis)) * strength
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val core = g.px(s.sizeDp / 2f)
         val inner = core + g.px(7f)
