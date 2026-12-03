@@ -1212,7 +1212,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val todayChannelOff: String = "Turned off in system settings."
     open val todayStreakTitle: String = "Show quit streaks on Today"
     open val todayStreakHint: String = "Your longest current streak, never the habit's name."
-    open fun todaySheetRow(on: Boolean): String = "$todaySettingTitle: ${if (on) "On" else "Off"}"
+    /** A good habit's sheet row: is this habit in the Today notification? */
+    open fun todaySheetRow(on: Boolean): String = "Show in Today notification: ${if (on) "On" else "Off"}"
     open val todayOfferTitle: String = "Show today's progress on the lock screen?"
     open val todayOfferBody: String =
         "One silent notification with your good habits and what's next. Never a quit habit's or an event's name. " +

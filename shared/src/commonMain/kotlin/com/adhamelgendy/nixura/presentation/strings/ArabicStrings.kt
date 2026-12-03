@@ -1232,7 +1232,7 @@ object ArabicStrings : Strings() {
     override val todayChannelOff: String = "متوقف في إعدادات النظام."
     override val todayStreakTitle: String = "أظهر سلسلة الإقلاع في «اليوم»"
     override val todayStreakHint: String = "أطول سلسلة حالية، دون اسم العادة أبدًا."
-    override fun todaySheetRow(on: Boolean): String = "$todaySettingTitle: ${if (on) "مفعّل" else "متوقف"}"
+    override fun todaySheetRow(on: Boolean): String = "إظهارها في إشعار «اليوم»: ${if (on) "مفعّل" else "متوقف"}"
     override val todayOfferTitle: String = "هل تُظهر تقدّم اليوم على شاشة القفل؟"
     override val todayOfferBody: String =
         "إشعار صامت واحد بعاداتك الجيدة وما يلي. لا يذكر أبدًا اسم عادة تقلع عنها أو اسم مناسبة. " +

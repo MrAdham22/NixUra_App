@@ -143,6 +143,19 @@ class TodaySummaryTest {
         assertEquals("ش", initialOf("شامبو"))
     }
 
+    @Test fun aHabitTakenOutFromItsSheetLeavesNoTrace() {
+        val device = ReminderDeviceState(location = cairo, todayExcluded = setOf(3L))
+        val s = summary(build(at(8), listOf(water(2), reading()), device = device))
+        assertEquals(listOf("Drink water"), s.rings.map { it.label })
+        assertEquals("Today: 0 of 1 done", s.title)
+        assertTrue(s.lines.none { "Reading" in it } && s.details.none { "Reading" in it.text }, s.toString())
+        assertTrue(s.countdown?.label != "Reading", s.countdown.toString())
+    }
+
+    @Test fun takingOutTheOnlyHabitWithNothingElseToSayHidesToday() {
+        assertEquals(TodayState.Off, build(at(8), listOf(reading()), device = ReminderDeviceState(location = cairo, todayExcluded = setOf(3L))))
+    }
+
     @Test fun eightHabitsFillTwoRowsAndANinthBecomesPlusN() {
         fun habits(n: Int) = (10L until 10L + n).map { logged(GoodHabit(it, "Habit $it", 1, createdAtEpochMillis = 0), 0) }
         val eight = summary(build(at(10), habits(8)))

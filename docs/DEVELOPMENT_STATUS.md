@@ -28,6 +28,13 @@ The owner found the ongoing "Today" notification messy ("a pile of text upon eac
   NixUra mark in every notification that shows it is the app icon's violet (`#A66BEA` dark, `#7E36C9` light,
   `NixNotificationStyle.accentRes`). Verified: 862 tests, 0 failures; `assembleDebug`; on the Oppo (dark shade) with
   7 habits: green rings, "D" initial, violet mark, two rows of rings (4 + 3) when expanded.
+- **Per-habit choice (2026-12-04, owner):** the good-habit sheet row was "Today on the lock screen: On/Off" and
+  switched the whole notification. It is now "Show in Today notification: On/Off" (Arabic «إظهارها في إشعار
+  «اليوم»») and leaves only that habit out: no ring, line, "next" or button for it. Stored on this phone
+  (`ReminderDeviceRepository.setShownInToday`, preferences keys `device.today.excluded.<id>`, never synced, no Room
+  change). Showing a habit while Today is off turns Today on. Settings keeps the switch for the whole notification.
+  Verified: 865 tests, 0 failures; `assembleDebug`; on the Oppo: Workout off → "0 of 6 done" without its ring, back
+  on → "0 of 7 done".
 
 ## Release readiness for Google Play (2026-12-01)
 

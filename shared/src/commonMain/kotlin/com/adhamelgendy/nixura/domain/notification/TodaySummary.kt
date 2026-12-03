@@ -180,7 +180,8 @@ class TodaySummaryBuilder(
         if (device.todayHiddenDay == today) return TodayState.Hidden(midnight)
 
         val copy = copies.forLanguage(language)
-        val rows = goodHabits.map {
+        // The habit sheet's "Show in Today notification": a habit taken out leaves no ring, line, next or button.
+        val rows = goodHabits.filter { it.habit.id !in device.todayExcluded }.map {
             Row(
                 habit = it.habit,
                 stats = GoodHabitStatsCalculator.compute(it, today, days.dayIndexOf(it.habit.createdAtEpochMillis)),
@@ -195,7 +196,7 @@ class TodaySummaryBuilder(
         if (rows.isEmpty() && event == null && streakStart == null) return TodayState.Off
 
         val next = reminders
-            .filter { it.kind == NotificationKind.GOOD_HABIT && it.triggerAtEpochMillis > nowMillis }
+            .filter { it.kind == NotificationKind.GOOD_HABIT && it.triggerAtEpochMillis > nowMillis && it.targetId !in device.todayExcluded }
             .minByOrNull { it.triggerAtEpochMillis }
         val countdown = next?.let { item ->
             val prayer = item.actions.firstNotNullOfOrNull { it.prayerIndex }?.let(Prayer::ofIndex)
