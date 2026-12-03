@@ -218,31 +218,9 @@ fun SettingsScreen(navigator: Navigator) {
             }
         }
 
+        // The AI coach comes with an account and the usage-stats opt-out sits under Account > Privacy Policy
+        // (owner decision 2026-12-03), so this section holds only the data card.
         SectionLabel(s.privacyAndData)
-        NixCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                NixIconView(NixIcon.Sparkle, c.accent, size = 22.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s.aiSettingTitle, style = NixType.BodyStrong, color = c.textPrimary)
-                    Text(s.aiSettingHint, style = NixType.Small, color = c.textMuted)
-                }
-                Spacer(Modifier.width(8.dp))
-                NixSwitch(settings.aiCoachConsent == true, vm::onAiCoach)
-            }
-        }
-        NixCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                NixIconView(NixIcon.Shield, c.accent, size = 22.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s.usageStatsToggle, style = NixType.BodyStrong, color = c.textPrimary)
-                    Text(s.usageStatsHint, style = NixType.Small, color = c.textMuted)
-                }
-                Spacer(Modifier.width(8.dp))
-                NixSwitch(settings.usageStatsEnabled, vm::onUsageStats)
-            }
-        }
         NixCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NixIconView(NixIcon.Archive, c.accent, size = 22.dp)
@@ -264,7 +242,7 @@ fun SettingsScreen(navigator: Navigator) {
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Info, not Sparkle: Sparkle already marks the AI coach row above.
+                // Info, not Sparkle: Sparkle is the AI coach's mark elsewhere in the app.
                 NixIconView(NixIcon.Info, c.accent, size = 22.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {

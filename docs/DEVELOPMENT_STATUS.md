@@ -2,6 +2,29 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Settings: AI coach switch removed, usage stats moved (2026-12-03)
+
+Owner decisions (2026-12-03):
+
+- **AI coach:** signed-in users always get the real AI coach; there is no on/off switch. The consent is part of the
+  terms accepted at sign-up and sign-in: `AuthTermsNote` (`presentation/auth/AuthScreens.kt`) shows the agree line,
+  the Terms / Privacy links and `authAiNote` (what is sent to the AI) on both screens (Google or Facebook sign-in
+  can make an account from the sign-in screen). `AiMode` is now only Guest / On, read from the session;
+  `AppSettings.aiCoachConsent`, `SetAiConsentUseCase`, the consent sheet (`AiConsentContent`), `VoiceStage.NeedsConsent`
+  and their strings are gone. The old `settings.ai_coach` row is deleted on the next settings save. Users who had
+  turned the AI off now get it (owner accepted; the terms and privacy policy say so). Guests keep the offline coach
+  and see a "Get the AI coach" card on the coach welcome that opens sign-in.
+- **Usage stats:** the "Share anonymous usage stats" card left the Settings list. One quiet line with a switch sits
+  under Settings > Account > Legal > Privacy Policy (`UsageStatsOptOut` in `AccountScreens.kt`), because Play and EU
+  rules expect a way to turn analytics off. Still on by default.
+- **Legal text:** `docs/legal/TERMS_OF_USE.md` has a new item 4 "The AI coach" (later items renumbered),
+  `PRIVACY_POLICY.md` and `PLAY_DATA_SAFETY.md` give the new paths; both dated 3 December 2026. `LegalContent.kt` and
+  `hosting/public/*.html` regenerated. **The live pages at nixura.web.app still show the old text** until the owner
+  runs `firebase deploy --only hosting` (not done; needs the owner's OK).
+- **Verification:** `:shared:testAndroidHostTest` (858 tests, 0 failures) and `:androidApp:assembleDebug` passed on
+  Windows. **Not checked on a phone yet** (no device was connected for `installDebug`). iOS not compiled (needs a Mac;
+  the change is in `commonMain` only).
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as

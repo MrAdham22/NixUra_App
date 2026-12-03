@@ -386,7 +386,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val coachTitleOffline: String = "Coach"
     open val coachInputHint: String = "Ask for help, a plan or motivation…"
     open val coachOfflineNote: String = "Replies are generated on your device. Private, but not a substitute for professional care."
-    open val coachModeOfflineShort: String = "Offline · private, on your device"
     open val coachPickHabit: String = "Choose a habit to talk about"
 
     // ---- Agent 4: what happens if I stop for ... ----
@@ -524,6 +523,9 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val authShowPassword: String = "Show password"
     open val authHidePassword: String = "Hide password"
     open val authAgreeText: String = "By creating an account you agree to the"
+    open val authSignInAgreeText: String = "By signing in you agree to the"
+    // The AI coach comes with every account (owner decision 2026-12-03): this is where the user agrees to it.
+    open val authAiNote: String = "Your account includes the AI coach: your coach messages, voice notes, habit names with their numbers, and event titles and dates are sent to online AI services to write replies. Never your name, email or account. AI can be wrong, and it is not a doctor."
     open val authTermsLink: String = "Terms of Use"
     open val authPrivacyLink: String = "Privacy Policy"
     open val authAnd: String = "and"
@@ -572,7 +574,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val errEmailInUse: String = "This email already has a NixUra account. Sign in instead, with your password or with Google or Facebook if you used one."
     open val errRecentLogin: String = "For your safety, sign out, sign back in, then try again."
     open val usageStatsToggle: String = "Share anonymous usage stats"
-    open val usageStatsHint: String = "Things like which screens are opened and how often, to help improve NixUra. Never your habits, notes or chats. You can turn it off anytime."
     open fun errLocked(seconds: Int?): String =
         if (seconds == null) "Too many attempts. Try again later." else "Too many attempts. Try again in ${(seconds + 59) / 60} min."
     open val errRateLimited: String = "Too many requests. Please wait a moment."
@@ -813,20 +814,12 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open fun agoDays(n: Long): String = "$n d ago"
 
     // --- AI coach, progress cards and voice notes
-    open val aiConsentTitle: String = "Turn on the AI coach?"
-    open val aiConsentPoints: List<String> = listOf(
-        "Your messages, voice notes, habit names with their numbers, and event titles and dates are sent to online AI services to write the reply.",
-        "Your name, email and account are never sent. Voice recordings are not kept on your phone.",
-        "AI can be wrong, and it is not a doctor. You can switch it off in Settings at any time; the offline coach always works.",
-    )
-    open val aiConsentAgree: String = "Turn on AI coach"
-    open val aiConsentDecline: String = "Keep the offline coach"
-    open val aiSettingTitle: String = "AI coach"
-    open val aiSettingHint: String = "Real AI replies and voice notes. Sends your messages and habit data to online AI services. Needs an account."
     // The header already says "AI Coach"; the line under it says only what is new.
     open val coachModeAi: String = "Online"
     open fun coachModeAiLeft(left: Int): String = if (left == 1) "1 message left today" else "$left messages left today"
     open val coachModeGuest: String = "Offline · sign in for real AI replies"
+    open val coachGuestAiTitle: String = "Get the AI coach"
+    open val coachGuestAiBody: String = "Sign in for real AI replies and voice notes. The offline coach stays here for you either way."
     open val coachNoticeLimit: String = "You've used today's AI messages. The offline coach answers until tomorrow."
     open val coachNoticeResting: String = "The AI coach is resting right now, so the offline coach answered."
     open val coachNoticeOffline: String = "No internet, so the offline coach answered."
