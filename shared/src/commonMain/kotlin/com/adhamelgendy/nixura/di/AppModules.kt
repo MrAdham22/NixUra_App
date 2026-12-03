@@ -137,9 +137,12 @@ fun appModule() = module {
     }
     single { com.adhamelgendy.nixura.domain.reminder.HabitReminderPlanner(get(), get(), get()) }
     single {
-        com.adhamelgendy.nixura.domain.notification.TodaySummaryBuilder(get()) { language ->
-            com.adhamelgendy.nixura.presentation.strings.stringsFor(language)
-        }
+        val topics: HabitTopicDetector = get()
+        com.adhamelgendy.nixura.domain.notification.TodaySummaryBuilder(
+            days = get(),
+            topicOf = topics::buildTopic,
+            copies = { language -> com.adhamelgendy.nixura.presentation.strings.stringsFor(language) },
+        )
     }
     single {
         NotificationSyncService(

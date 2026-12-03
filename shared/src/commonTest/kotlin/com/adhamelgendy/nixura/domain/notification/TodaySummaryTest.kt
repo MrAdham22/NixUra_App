@@ -122,6 +122,42 @@ class TodaySummaryTest {
         assertTrue("+6 more" in lines, lines.toString())
     }
 
+    // ---- rings ----
+
+    @Test fun ringsPutUnfinishedHabitsFirstWithCapitalisedNames() {
+        val shampoo = logged(GoodHabit(9, "dandruff shampoo", 3, createdAtEpochMillis = 0), 1)
+        val s = summary(build(at(10), listOf(prayer(5), shampoo, water(2))))
+        assertEquals(listOf("Dandruff shampoo", "Drink water", "Pray"), s.rings.map { it.label })
+        assertEquals(listOf(false, false, true), s.rings.map { it.done })
+        assertEquals(listOf(1 to 3, 2 to 8, 5 to 5), s.rings.map { it.count to it.target })
+        assertEquals("Dandruff shampoo: 1 of 3", s.rings.first().description)
+        assertEquals(HabitTheme.WATER, s.rings[1].theme)
+        assertEquals(0, s.moreRings)
+    }
+
+    @Test fun eightHabitsFillTwoRowsAndANinthBecomesPlusN() {
+        fun habits(n: Int) = (10L until 10L + n).map { logged(GoodHabit(it, "Habit $it", 1, createdAtEpochMillis = 0), 0) }
+        val eight = summary(build(at(10), habits(8)))
+        assertEquals(8, eight.rings.size)
+        assertEquals(0, eight.moreRings)
+        val ten = summary(build(at(10), habits(10)))
+        assertEquals(7, ten.rings.size)
+        assertEquals(3, ten.moreRings)
+        assertEquals("more", ten.moreLabel)
+    }
+
+    @Test fun theCollapsedLineGivesTheNextTimeAndTheDetailsStayNameless() {
+        val now = at(8)
+        val party = Event(1, "Secret party", EventCategory.PERSONAL, now + 3 * day, emptyList(), 0)
+        val s = summary(
+            build(now, listOf(reading()), bad = listOf(quit("Smoking", 4, now)), events = listOf(party), settings = on.copy(todayShowStreak = true)),
+        )
+        assertEquals("Next 9:00 PM", s.nextShort)
+        assertEquals(listOf("Next: Reading 9:00 PM", "Event in 3 days", "Quit streak: 4 days"), s.details.map { it.text })
+        val everything = s.rings.flatMap { listOf(it.label, it.description) } + s.details.map { it.text } + s.title + s.text + s.lines
+        assertTrue(everything.none { "Smoking" in it || "Secret party" in it }, everything.toString())
+    }
+
     @Test fun theNextReminderHasACountdownTheSystemDraws() {
         val s = summary(build(at(8), listOf(reading())))
         assertEquals(at(21), s.countdown?.atEpochMillis)

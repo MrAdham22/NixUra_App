@@ -2,6 +2,28 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## "Today" notification: rings (2026-12-03)
+
+The owner found the ongoing "Today" notification messy ("a pile of text upon each other") and chose option C of
+`docs/TODAY_NOTIFICATION_REDESIGN.md` (mockups in `docs/mockups/today-notification.html`).
+
+- **Built:** a progress ring per good habit in its card colour inside `DecoratedCustomViewStyle` (`TodayRemoteViews`,
+  `res/layout/notification_today_*`). Collapsed: title, "Next 8:40 PM" on the end side, small rings with the habit's
+  glyph. Expanded: up to two rows of four rings (count inside, name under; a ninth habit and beyond = one "+N" ring),
+  then next reminder, event and streak lines with small icons. Unfinished habits first, names with a capital first
+  letter. Removed: the ticking header countdown and the Android 17 `MetricStyle` path (`TodayMetricStyle.kt`,
+  `TodayMetric`, `TodayClock`), so every version has one look. New strings `todayRingMore`, `todayNextShort` (+ Arabic).
+- **Bug found and fixed while testing:** the first install showed no notification at all: the shade refused it
+  ("Error inflating class android.view.View") because the divider was a plain `View`, which `RemoteViews` does not
+  allow. It is a `FrameLayout` now.
+- **Verified:** `:shared:testAndroidHostTest` 861 tests, 0 failures (3 new in `TodaySummaryTest`: ring order and
+  names, "+N" after 8, no event or quit-habit name anywhere); `:androidApp:assembleDebug`; installed on the owner's
+  Oppo (ColorOS, Android 15, dark shade): collapsed and expanded both draw correctly, buttons kept.
+- **Unverified:** light shade, Arabic (right to left) and 5-8 habits on a real phone; other skins (One UI, MIUI).
+  ColorOS still shows "Just now" in the header (its own choice; `setShowWhen(false)` is set). Glyph bitmaps keep the
+  old shade's colour after a dark/light switch until the next refresh.
+- **iOS:** no change (iOS has no ongoing notification; `NoOpTodayPresenter`).
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as

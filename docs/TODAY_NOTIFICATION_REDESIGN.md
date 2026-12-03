@@ -1,6 +1,7 @@
 # "Today" notification redesign (plan, waiting for owner approval)
 
-Status: **design only, no app code changed.** Mockups: `docs/mockups/today-notification.html`
+Status: **owner chose option C (rings), 2026-12-03, with two rows of four for more than 4 habits. Built** (see
+"What was built" at the end). Mockups: `docs/mockups/today-notification.html`
 (also published as a private page for the owner: https://claude.ai/artifact/838T3pw5zgqApdvXoxjRJq).
 
 ## The problem (owner, 2026-12-03, Oppo Reno 10 5G, Android 15, ColorOS)
@@ -128,3 +129,24 @@ tasks, like Android's Live Updates.
 1. Approve option B (or pick A or C)?
 2. On Android 17 phones: keep the native `MetricStyle` there, or use B everywhere for one look? (Suggest: B everywhere.)
 3. Keep the countdown anywhere (for example only in the last 15 minutes before a reminder)? (Suggest: no.)
+
+## What was built (2026-12-03)
+
+- **Owner decisions:** option C. A notification cannot scroll sideways (the shade uses that swipe to dismiss, and
+  `RemoteViews` has no horizontal scroller), so more than 4 habits fill a second row of 4; a ninth habit and beyond
+  become one "+N" ring ("+N" with "more" under it). Paging arrows and an auto-flipping `ViewFlipper` were offered and
+  not chosen.
+- **Shared:** `TodaySummary` gained `rings` (`TodayRing`: label, count, target, theme, topic, done, description),
+  `moreRings`, `moreLabel`, `nextShort` and typed `details` (`TodayDetail`: NEXT, EVENT, STREAK).
+  `TodaySummaryBuilder` sorts unfinished first, capitalises names (Today only) and takes the glyph topic from
+  `HabitTopicDetector`. New strings `todayRingMore`, `todayNextShort` (English + Arabic). The Android 17 metric fields
+  (`TodayMetric`, `TodayClock`, `todayMetric*`) were removed.
+- **Android:** `TodayRemoteViews.kt` + `res/layout/notification_today_{collapsed,expanded,ring,ring_small}.xml`,
+  `res/drawable/today_ring_{water,prayer,other}.xml` (ring `ProgressBar`, one drawable per colour because
+  `RemoteViews` cannot tint a progress bar below Android 12), `res/values{,-night}/colors_today.xml`.
+  `NixNotifications.post` uses `DecoratedCustomViewStyle` when a request carries views. The header countdown
+  (`setUsesChronometer`) and `TodayMetricStyle.kt` (Android 17 `MetricStyle`) are gone: one look on every version.
+- **Known limits:** the glyph bitmaps are painted for the current shade, so after switching dark/light they keep the
+  old colour until the next refresh (the rings themselves switch at once). How ColorOS and other skins crop the custom
+  area must be checked on the phone.
+

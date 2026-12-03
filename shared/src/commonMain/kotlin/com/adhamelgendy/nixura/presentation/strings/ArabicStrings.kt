@@ -1221,8 +1221,8 @@ object ArabicStrings : Strings() {
     }
     override fun todayStreak(days: Long): String =
         if (days == 0L) "سلسلة الإقلاع: أقل من يوم" else "سلسلة الإقلاع: ${arDays(days)}"
-    override fun todayMetricDone(): String = "أُنجز"
-    override fun todayMetricNext(label: String): String = "التالي: $label"
+    override fun todayRingMore(): String = "غيرها"
+    override fun todayNextShort(minutesOfDay: Int): String = "التالي ‏${formatClockMinutes(minutesOfDay, this)}"
     override fun todayHide(): String = "أخفِ لليوم"
     override fun todayActionPrayed(prayer: Prayer): String = "صلّيت ${prayerName(prayer)} ✓"
 

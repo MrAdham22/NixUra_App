@@ -10,7 +10,6 @@ import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.notification.LockScreenCopy
 import com.adhamelgendy.nixura.domain.notification.TodayCopy
 import com.adhamelgendy.nixura.presentation.util.formatClockMinutes
-import com.adhamelgendy.nixura.domain.notification.TodayClock
 
 /**
  * All user-visible UI text. Defaults are English. To add a language, subclass it and override only
@@ -1201,13 +1200,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
         1L -> "Quit streak: 1 day"
         else -> "Quit streak: $days days"
     }
-    override fun todayMetricDone(): String = "Done"
-    override fun todayMetricNext(label: String): String = "Next: $label"
-    override fun todayMetricClock(minutesOfDay: Int): TodayClock {
-        val hour = minutesOfDay / 60
-        val minute = (minutesOfDay % 60).toString().padStart(2, '0')
-        return TodayClock("${if (hour % 12 == 0) 12 else hour % 12}:$minute", if (hour < 12) am else pm)
-    }
+    override fun todayRingMore(): String = "more"
+    override fun todayNextShort(minutesOfDay: Int): String = "Next ${formatClockMinutes(minutesOfDay, this)}"
     override fun todayHide(): String = "Hide today"
     override fun todayActionPrayed(prayer: Prayer): String = "${prayerName(prayer)} prayed ✓"
 

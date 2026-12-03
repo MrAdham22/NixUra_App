@@ -8,6 +8,7 @@ import com.adhamelgendy.nixura.domain.model.Event
 import com.adhamelgendy.nixura.domain.model.GoodHabit
 import com.adhamelgendy.nixura.domain.model.GoodHabitWithLogs
 import com.adhamelgendy.nixura.domain.model.HabitTracking
+import com.adhamelgendy.nixura.domain.recognition.HabitTopic
 import com.adhamelgendy.nixura.domain.reminder.HabitReminderRules
 import com.adhamelgendy.nixura.domain.reminder.Prayer
 import com.adhamelgendy.nixura.domain.reminder.PrayerTimeCalculator
@@ -17,21 +18,42 @@ import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.theme.WaterGoal
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 
-/** One value of the metric layout (Android 17 `MetricStyle`): "Drink water", "3/8". */
-data class TodayMetric(val label: String, val value: String)
+/**
+ * One ring of "Today": a good habit's progress so far today.
+ *
+ * @param label the habit's name, first letter capitalised (the stored name is not changed).
+ * @param description what a screen reader says: "Drink water: 2 of 4".
+ * @param done settled for today (its target reached, or a weekly habit with nothing left to do today).
+ */
+data class TodayRing(
+    val label: String,
+    val count: Int,
+    val target: Int,
+    val theme: HabitTheme,
+    val topic: HabitTopic,
+    val done: Boolean,
+    val description: String,
+)
 
-/** The next reminder. The system draws the countdown, so nothing wakes up to tick. */
-data class TodayCountdown(val label: String, val atEpochMillis: Long, val metricLabel: String, val clock: TodayClock)
+/** A quiet line under the rings; [kind] picks its small icon. */
+data class TodayDetail(val kind: Kind, val text: String) {
+    enum class Kind { NEXT, EVENT, STREAK }
+}
 
-/** A time of day in two parts ("8:50", "PM"), so a narrow column keeps the hour and minute whole. */
-data class TodayClock(val time: String, val suffix: String)
+/** The next reminder: what and when. */
+data class TodayCountdown(val label: String, val atEpochMillis: Long)
 
 /**
  * Everything the "Today" notification shows. Shown to anyone on a locked screen, so it is written to be safe: it
  * never holds an event's name or a quit habit's name. Holds no "now", so equal data gives an equal summary and is
  * not posted again.
  *
- * @param lines the expanded text, at most [TodaySummaryBuilder.MAX_LINES].
+ * @param text the one-line plain text (a screen reader, and a phone that cannot draw [rings]).
+ * @param lines the expanded plain text, at most [TodaySummaryBuilder.MAX_LINES].
+ * @param rings unfinished habits first, at most [TodaySummaryBuilder.MAX_RINGS] (one less when [moreRings] > 0).
+ * @param moreRings habits that did not fit, shown as one "+N" ring; 0 = all fit.
+ * @param nextShort beside the title when collapsed: "Next 8:40 PM"; `null` = no reminder left today.
+ * @param details the quiet lines under the rings: next reminder, event, streak.
  * @param action "+1 glass" or "Asr prayed", for what is next; `null` = nothing to log right now.
  * @param day the local day it is about: a button pressed on an older one must not log on the new day.
  * @param refreshAtEpochMillis midnight, or sooner when something shown stops being true.
@@ -40,7 +62,11 @@ data class TodaySummary(
     val title: String,
     val text: String,
     val lines: List<String>,
-    val metrics: List<TodayMetric>,
+    val rings: List<TodayRing>,
+    val moreRings: Int,
+    val moreLabel: String,
+    val nextShort: String?,
+    val details: List<TodayDetail>,
     val countdown: TodayCountdown?,
     val action: NotificationAction?,
     val hideLabel: String,
@@ -89,19 +115,18 @@ interface TodayCopy {
 
     fun todayMore(count: Int): String
 
+    /** Under the "+N" ring, for the habits that did not fit. */
+    fun todayRingMore(): String
+
+    /** Beside the title when collapsed: "Next 8:40 PM". */
+    fun todayNextShort(minutesOfDay: Int): String
+
     fun todayNext(label: String, minutesOfDay: Int): String
 
     /** Timing only. [minutesOfDay] is set only for a timed event today. */
     fun todayEvent(daysAway: Long, minutesOfDay: Int?): String
 
     fun todayStreak(days: Long): String
-
-    fun todayMetricDone(): String
-
-    /** Beside the next reminder's time in the metric layout, where a habit's own progress has the same name. */
-    fun todayMetricNext(label: String): String
-
-    fun todayMetricClock(minutesOfDay: Int): TodayClock
 
     fun todayHide(): String
 
@@ -125,9 +150,16 @@ fun interface TodayCopyProvider {
  * only once it has started, and by name, because marking prayer N also marks the ones before it. So the first
  * unmarked prayer is the one offered.
  */
-class TodaySummaryBuilder(private val days: DayCalculator, private val copies: TodayCopyProvider) {
+class TodaySummaryBuilder(
+    private val days: DayCalculator,
+    /** The card's glyph for a ring (`HabitTopicDetector.buildTopic`). */
+    private val topicOf: (String) -> HabitTopic = { HabitTopic.OTHER_BUILD },
+    private val copies: TodayCopyProvider,
+) {
 
-    private class Row(val habit: GoodHabit, val stats: GoodHabitStats, val strategy: ReminderStrategy)
+    private class Row(val habit: GoodHabit, val stats: GoodHabitStats, val strategy: ReminderStrategy) {
+        val name: String = displayName(habit.name)
+    }
 
     fun build(
         nowMillis: Long,
@@ -164,11 +196,8 @@ class TodaySummaryBuilder(private val days: DayCalculator, private val copies: T
             .minByOrNull { it.triggerAtEpochMillis }
         val countdown = next?.let { item ->
             val prayer = item.actions.firstNotNullOfOrNull { it.prayerIndex }?.let(Prayer::ofIndex)
-            val label = prayer?.let(copy::prayerName) ?: rows.firstOrNull { it.habit.id == item.targetId }?.habit?.name
-            label?.let {
-                val at = item.triggerAtEpochMillis
-                TodayCountdown(it, at, copy.todayMetricNext(it), copy.todayMetricClock(minutesOfDay(at)))
-            }
+            val label = prayer?.let(copy::prayerName) ?: rows.firstOrNull { it.habit.id == item.targetId }?.name
+            label?.let { TodayCountdown(it, item.triggerAtEpochMillis) }
         }
 
         val water = rows.firstOrNull { it.strategy == ReminderStrategy.WATER }
@@ -177,7 +206,7 @@ class TodaySummaryBuilder(private val days: DayCalculator, private val copies: T
         val highlights = listOfNotNull(
             water?.let { copy.todayWater(it.stats.progressCount, it.stats.progressTarget) },
             prayers?.let { copy.todayPrayers(it.stats.progressCount, it.stats.progressTarget) },
-        ).ifEmpty { rows.take(2).map { copy.todayHabit(it.habit.name, it.stats.progressCount, it.stats.progressTarget) } }
+        ).ifEmpty { rows.take(2).map { copy.todayHabit(it.name, it.stats.progressCount, it.stats.progressTarget) } }
         val nextLine = countdown?.let { copy.todayNext(it.label, minutesOfDay(it.atEpochMillis)) }
         val eventLine = event?.let {
             val away = days.dayIndexOf(it.targetAtEpochMillis) - today
@@ -210,24 +239,42 @@ class TodaySummaryBuilder(private val days: DayCalculator, private val copies: T
         ).min()
 
         val shownRows = rows.take(MAX_HABIT_LINES)
-        val lines = shownRows.map { copy.todayHabit(it.habit.name, it.stats.progressCount, it.stats.progressTarget) } +
+        val lines = shownRows.map { copy.todayHabit(it.name, it.stats.progressCount, it.stats.progressTarget) } +
             listOfNotNull(
                 (rows.size - shownRows.size).takeIf { it > 0 }?.let(copy::todayMore),
                 nextLine,
                 eventLine,
                 streakLine,
             )
-        val doneMetric = TodayMetric(copy.todayMetricDone(), "$settled/${rows.size}").takeIf { rows.isNotEmpty() }
-        val metrics = listOfNotNull(water, prayers)
-            .map { TodayMetric(it.habit.name, "${it.stats.progressCount}/${it.stats.progressTarget}") }
-            .let { if (it.size < 2) it + listOfNotNull(doneMetric) else it }
+        // Unfinished first, so the eye lands on what is left; past MAX_RINGS the last ring says "+N".
+        val ringRows = rows.sortedBy { it.stats.settledToday }
+        val ringCount = if (ringRows.size > MAX_RINGS) MAX_RINGS - 1 else ringRows.size
+        val rings = ringRows.take(ringCount).map {
+            TodayRing(
+                label = it.name,
+                count = it.stats.progressCount,
+                target = it.stats.progressTarget,
+                theme = it.habit.theme,
+                topic = topicOf(it.habit.name),
+                done = it.stats.settledToday,
+                description = copy.todayHabit(it.name, it.stats.progressCount, it.stats.progressTarget),
+            )
+        }
 
         return TodayState.Showing(
             TodaySummary(
                 title = if (rows.isEmpty()) copy.todayTitleNoHabits() else copy.todayTitle(settled, rows.size),
                 text = (highlights + listOfNotNull(nextLine, eventLine, streakLine)).joinToString(" · "),
                 lines = lines,
-                metrics = metrics,
+                rings = rings,
+                moreRings = ringRows.size - ringCount,
+                moreLabel = copy.todayRingMore(),
+                nextShort = countdown?.let { copy.todayNextShort(minutesOfDay(it.atEpochMillis)) },
+                details = listOfNotNull(
+                    nextLine?.let { TodayDetail(TodayDetail.Kind.NEXT, it) },
+                    eventLine?.let { TodayDetail(TodayDetail.Kind.EVENT, it) },
+                    streakLine?.let { TodayDetail(TodayDetail.Kind.STREAK, it) },
+                ),
                 countdown = countdown,
                 action = action,
                 hideLabel = copy.todayHide(),
@@ -243,9 +290,19 @@ class TodaySummaryBuilder(private val days: DayCalculator, private val copies: T
     companion object {
         private const val MAX_HABIT_LINES = 4
 
+        /** Two rows of four (owner decision 2026-12-03): a notification cannot scroll sideways. */
+        const val MAX_RINGS = 8
+
         /** Habits, "+N more", next, event, streak: what still fits an expanded notification. */
         const val MAX_LINES = MAX_HABIT_LINES + 4
 
         private const val COUNTDOWN_GRACE_MILLIS = 60_000L
     }
 }
+
+/**
+ * A name as "Today" shows it: trimmed, first letter capitalised ("dandruff shampoo" → "Dandruff shampoo"), the same
+ * rule as the cards' `forDisplay` (which lives in presentation, out of the domain's reach).
+ */
+internal fun displayName(name: String): String =
+    name.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }

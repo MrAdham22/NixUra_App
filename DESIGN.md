@@ -350,7 +350,7 @@ Each category has its own colour (`eventCategoryColor`): Personal rose, Travel w
 - **Small icon:** one colour, white on transparent, 24dp with 2-unit round lines (Android tints it). A good habit shows its card's glyph (`HabitTopic.icon()`, drawn by the same code). Water and prayer keep the drop and the arch with a star. A quit habit always shows the broken chain, never its category.
 - **NixUra mark (`ic_notification`, owner's choice 2026-11-22):** the logo's broken N with the spark "i", simplified for one colour. Used for Today, app messages, a bundle of several habits and a habit that is not recognised. No notification shows the leaf (cards keep it).
 - **Accent:** event wine, quit rose, coach and app amber, water blue, prayer gold, other good habits and Today blush.
-- **Today:** one silent row. Never an event's or a quit habit's name, never promoted.
+- **Today:** one silent row. Never an event's or a quit habit's name, never promoted. Its middle is ours (`DecoratedCustomViewStyle`, the phone keeps the header and buttons): a progress ring per good habit in its card colour (water `#5BB6EC` / `#2E78C4`, prayer `#F1B451` / `#B5761A`, others blush `#E8BCB9` / rose `#AE445A`, dark / light shade, `res/values*/colors_today.xml`), unfinished habits first, names with a capital first letter. Collapsed: small rings with the glyph and "Next 8:40 PM" on the end side. Expanded: at most two rows of four (a notification cannot scroll sideways; owner decision 2026-12-03), then quiet lines with small icons for next, event and streak. No ticking countdown in the header.
 
 ## Calendars and time
 

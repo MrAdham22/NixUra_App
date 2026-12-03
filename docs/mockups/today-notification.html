@@ -59,7 +59,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 .top .tx{flex:none}
 .rings{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
 .rg{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;font-size:13px;color:var(--t2)}
-.rg .nm{max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg{overflow:hidden}.rg .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar{font-family:"Noto Sans Arabic",Roboto,sans-serif}
 .note{font-size:14px;color:var(--soft);margin-top:6px}
 table{border-collapse:collapse;width:100%;max-width:900px;font-size:15px}
@@ -135,7 +135,15 @@ const frames=(o,id)=>[
  ['lt','Light · collapsed / lock screen',o.col(1)],['lt','Light · expanded',o.exp(1)],
  ...(id==='b'?[['dk','Arabic · dark',o.col(0,1)+o.exp(0,1)],['lt','Arabic · light',o.exp(1,1)]]:[])];
 
-document.getElementById('opts').innerHTML=O.map(x=>`<section class="band" id="option-${x.id}"><hr style="margin-bottom:24px"><h2>${x.name}${x.pick?'<span class="pick">Recommended</span>':''}</h2><p>${x.d}</p><div class="pc"><p><b>Good:</b> ${x.pro}</p><p><b>Weak:</b> ${x.con}</p></div><div class="strip" id="s-${x.id}">${frames(x.o,x.id).map(f=>`<div class="col ${f[0]}"><div class="cap">${f[1]}</div>${f[2]}</div>`).join('')}</div><div class="nav"><button data-s="${x.id}" data-d="-1" aria-label="Previous">‹</button><button data-s="${x.id}" data-d="1" aria-label="Next">›</button></div></section>`).join('');
+// More than 4 habits in C: Android cannot scroll sideways in a notification, so two ways instead
+const H6=[H[0],H[1],H[2],{n:'Read 20 pages',ar:'',c:0,t:1,k:'o'},H[3],{n:'Stretch',ar:'',c:2,t:2,k:'o'}];
+const ringsOf=(list,lt,s)=>list.map(h=>`<div class="rg">${ring(h,lt,s,1)}<span class="nm">${h.n}</span></div>`).join('');
+const C6={
+ rows:lt=>`<div class="n">${hd(1)}<div class="tt">2 of 6 done</div><div class="rings" style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:10px">${ringsOf(H6,lt,48)}</div><div class="sep"></div><div class="meta">${clock}<span>Next: Drink water · 8:40 PM</span></div>${acts()}</div>`,
+ page:(lt,p)=>`<div class="n">${hd(1)}<div class="top"><span class="tt">2 of 6 done</span><span class="tx">${p+1} / 2</span></div><div class="rings" style="align-items:center">${`<span class="acts" style="margin:0"><span style="padding:8px 12px;opacity:${p?1:.35}">‹</span></span>`}${ringsOf(H6.slice(p*4,p*4+4),lt,50)}${`<span class="acts" style="margin:0"><span style="padding:8px 12px;opacity:${p?.35:1}">›</span></span>`}</div><div class="sep"></div><div class="meta">${clock}<span>Next: Drink water · 8:40 PM</span></div>${acts()}</div>`};
+const over=`<section class="band" id="more-habits"><hr style="margin-bottom:24px"><h2>C with 6 habits: two ways</h2><p><b>1 · Two rows.</b> Up to 8 rings in two rows of 4, a little smaller; past 8, the last ring becomes “+N”. Everything is visible at once, no taps.</p><p><b>2 · Pages with arrows.</b> 4 rings per page; tapping ‹ or › redraws the notification with the next 4. It feels close to swiping, but each tap is a small redraw and the system may still reset it to page 1 when it refreshes.</p><div class="strip" id="s-m">${[['dk','1 · Two rows · dark',C6.rows(0)],['lt','1 · Two rows · light',C6.rows(1)],['dk','2 · Pages · page 1',C6.page(0,0)],['dk','2 · Pages · page 2',C6.page(0,1)],['lt','2 · Pages · light',C6.page(1,0)]].map(f=>`<div class="col ${f[0]}"><div class="cap">${f[1]}</div>${f[2]}</div>`).join('')}</div><div class="nav"><button data-s="m" data-d="-1" aria-label="Previous">‹</button><button data-s="m" data-d="1" aria-label="Next">›</button></div></section>`;
+
+document.getElementById('opts').innerHTML=over+O.map(x=>`<section class="band" id="option-${x.id}"><hr style="margin-bottom:24px"><h2>${x.name}${x.pick?'<span class="pick">Recommended</span>':''}</h2><p>${x.d}</p><div class="pc"><p><b>Good:</b> ${x.pro}</p><p><b>Weak:</b> ${x.con}</p></div><div class="strip" id="s-${x.id}">${frames(x.o,x.id).map(f=>`<div class="col ${f[0]}"><div class="cap">${f[1]}</div>${f[2]}</div>`).join('')}</div><div class="nav"><button data-s="${x.id}" data-d="-1" aria-label="Previous">‹</button><button data-s="${x.id}" data-d="1" aria-label="Next">›</button></div></section>`).join('');
 
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const s=document.getElementById('s-'+b.dataset.s);s.scrollBy({left:(+b.dataset.d)*(s.firstElementChild.offsetWidth+20),behavior:'smooth'})});
 }

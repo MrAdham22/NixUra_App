@@ -17,6 +17,7 @@ import com.adhamelgendy.nixura.presentation.locale.Digits
 
 /**
  * The opt-in "Today" notification (phase D): ongoing, silent, no foreground service and no Live Update request.
+ * It shows a ring per good habit ([TodayRemoteViews]); the next reminder is a time, not a ticking countdown.
  *
  * It is not pinned: since Android 14 the user can swipe it away while unlocked, and then it stays away for the day
  * ([TodayReceiver.ACTION_DISMISSED]). It is posted again only when what it shows changed or when it is missing
@@ -79,10 +80,8 @@ class AndroidTodayNotification(context: Context) : TodayPresenter {
                 actions = listOfNotNull(log, hide),
                 onlyAlertOnce = true,
                 ongoing = true,
-                countdownTo = summary.countdown?.atEpochMillis,
-                countdownLabel = summary.countdown?.metricLabel,
-                countdownClock = summary.countdown?.clock?.let { it.copy(time = digits(it.time)) },
-                metrics = summary.metrics.map { it.copy(value = digits(it.value)) },
+                collapsedView = TodayRemoteViews.collapsed(appContext, summary, ::digits),
+                expandedView = TodayRemoteViews.expanded(appContext, summary, ::digits),
                 deleteIntent = dayIntent(TodayReceiver.ACTION_DISMISSED, "dismissed"),
             ),
         )
