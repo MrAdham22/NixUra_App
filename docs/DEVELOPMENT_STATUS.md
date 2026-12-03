@@ -22,7 +22,9 @@ Owner decisions (2026-12-03):
   `hosting/public/*.html` regenerated. **The live pages at nixura.web.app still show the old text** until the owner
   runs `firebase deploy --only hosting` (not done; needs the owner's OK).
 - **Verification:** `:shared:testAndroidHostTest` (858 tests, 0 failures) and `:androidApp:assembleDebug` passed on
-  Windows. **Not checked on a phone yet** (no device was connected for `installDebug`). iOS not compiled (needs a Mac;
+  Windows. **Checked on the owner's phone (2026-12-04, debug build via `installDebug`):** Settings no longer shows the
+  AI coach or usage-stats switches, the quiet usage-stats switch sits under Settings > Account > Privacy Policy, and
+  the AI note shows on the sign-up and sign-in screens (owner-confirmed). iOS not compiled (needs a Mac;
   the change is in `commonMain` only).
 
 ## Release readiness for Google Play (2026-12-01)
