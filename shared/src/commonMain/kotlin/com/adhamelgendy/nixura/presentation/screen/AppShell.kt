@@ -102,7 +102,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
@@ -111,7 +110,6 @@ import com.adhamelgendy.nixura.presentation.components.Avatar
 import com.adhamelgendy.nixura.presentation.components.DropletNavBar
 import com.adhamelgendy.nixura.presentation.components.DropletNavItem
 import com.adhamelgendy.nixura.presentation.components.NixIcon
-import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.navigation.MainTabs
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
@@ -499,7 +497,6 @@ private fun RouteContent(route: Route, navigator: Navigator) {
 @Composable
 private fun TopBar(navigator: Navigator) {
     val c = Nix.colors
-    val helpLabel = LocalStrings.current.helpTitle
     val profileVm: ProfileViewModel = koinViewModel()
     val profile by profileVm.uiState.collectAsStateWithLifecycle()
     var accountSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -527,13 +524,6 @@ private fun TopBar(navigator: Navigator) {
         Spacer(Modifier.width(10.dp))
         Text("NixUra", style = NixType.Heading, color = c.textPrimary)
         Spacer(Modifier.weight(1f))
-        // "How NixUra works", one tap from every tab.
-        NixIconButton(
-            NixIcon.Help, { navigator.push(Route.Help) },
-            Modifier.semantics { contentDescription = helpLabel },
-            tint = c.textSecondary, background = c.surface.copy(alpha = 0.6f), size = 40.dp, bordered = false,
-        )
-        Spacer(Modifier.width(10.dp))
         Avatar(
             initial = profile.name.ifBlank { profile.accountEmail ?: "N" },
             size = 40.dp,

@@ -711,7 +711,7 @@ object ArabicStrings : Strings() {
     override val guideNext: String = "التالي"
     override val guideExplore: String = "سأتجوّل أولًا"
     override val introQuitTitle: String = "اترك ما يستنزفك"
-    override val introQuitBody: String = "أضف عادة تريد تركها. يبدأ عدّاد مباشر، وتصبح بطاقتها أفتح عند يوم و3 و7 و14 و30 يومًا. التعثّر يعيد العدّاد من الصفر، لكنه لا يمحو سجلّك."
+    override val introQuitBody: String = "أضف عادة تريد تركها فيبدأ عدّاد مباشر. تبدأ بطاقتها داكنة كالليل، وتزداد إشراقًا كلما طال ابتعادك عنها، حتى تبلغ النور وتتحرّر منها. التعثّر يعيد العدّاد من الصفر، لكنه لا يمحو سجلّك."
     override val introBuildTitle: String = "ابنِ ما يرفعك"
     override val introBuildBody: String = "تمتلئ العادات الجيدة كلما لمست +: كل يوم، أو بضعة أيام في الأسبوع. والمناسبات تعدّ الوقت تنازليًا وتذكّرك قبل موعدها."
     override val introCoachTitle: String = "سند في اللحظة الصعبة"

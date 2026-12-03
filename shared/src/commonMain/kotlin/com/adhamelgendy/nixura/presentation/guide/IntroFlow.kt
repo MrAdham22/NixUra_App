@@ -1,5 +1,12 @@
 package com.adhamelgendy.nixura.presentation.guide
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import com.adhamelgendy.nixura.presentation.components.CravingChip
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -241,6 +248,7 @@ private fun CoachArt(signedIn: Boolean) {
     val s = LocalStrings.current
     val c = Nix.colors
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SampleCravingCard()
         NixCard(Modifier.fillMaxWidth(), color = c.surfaceRaised, padding = androidx.compose.foundation.layout.PaddingValues(14.dp), shapeRadius = 20.dp) {
             Row {
                 NixIconView(NixIcon.Sparkle, c.accentWarm, size = 18.dp)
@@ -251,6 +259,42 @@ private fun CoachArt(signedIn: Boolean) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ModeCard(NixIcon.Lock, s.introGuestTitle, s.introGuestBody, highlighted = !signedIn, Modifier.weight(1f))
             ModeCard(NixIcon.Sparkle, s.introSignedTitle, s.introSignedBody, highlighted = signedIn, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * A quit card as it looks on the Quit tab, with its real Craving? button ringed, so the user knows where to tap when
+ * a craving hits. A picture only: it takes no taps and is read out as one line.
+ */
+@Composable
+private fun SampleCravingCard() {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val base = remember { StreakColorMapper().cardBackgroundForActiveStreak(9.days) }
+    val ink = if (base.luminance() > 0.45f) Color(0xFF1D1A39) else Color(0xFFFFF7F5)
+    val pulse by rememberInfiniteTransition(label = "cravingRing").animateFloat(
+        0.45f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "cravingRingAlpha",
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics { contentDescription = s.introSampleQuit + ", " + s.daysCount(9) + ", " + s.cravingAction }
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(base, lerp(base, Color.White, 0.18f))))
+            .padding(start = 16.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(s.introSampleQuit, style = NixType.Small, color = ink.copy(alpha = 0.8f))
+            Text(s.daysCount(9), style = NixType.counter(24), color = ink)
+        }
+        Box(
+            Modifier
+                .border(2.dp, c.accentWarm.copy(alpha = pulse), RoundedCornerShape(50))
+                .padding(4.dp),
+        ) {
+            CravingChip(ink) {}
         }
     }
 }

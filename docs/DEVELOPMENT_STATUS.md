@@ -14,15 +14,19 @@ The 8-stop spotlight tour is replaced by a guide that teaches by doing:
 - **First-visit tips** (`ScreenTips.kt`): one spotlight per screen element, at most 2 per screen, shown once, only
   when the element is on screen and the voice sheet is closed. Form tips (`FirstTimeTip.kt`) on the three add forms.
 - **"How NixUra works"** (`presentation/support/HelpScreens.kt`): searchable help (Arabic letter folding), 10 topics
-  with "Show me", quick answers, replay intro / show tips again / show checklist. Reached from a "?" in the top bar,
-  the account sheet, Settings > About and the launcher shortcut.
+  with "Show me", quick answers, replay intro / show tips again / show checklist. Reached from the account sheet
+  (profile picture), Settings > About and the launcher shortcut.
+- **Owner changes after the first phone check (2026-12-03):** the quit intro page tells the dark-night-to-light
+  story instead of listing days; the coach page shows a sample quit card with its Craving? button ringed; the "?" in
+  the top bar is gone (Help stays in the account sheet); a tip closes only from its own button (stray taps and
+  scrolls are ignored).
 - Stored in the `preferences` table (`guide.tips_seen`, `guide.steps_done`, `guide.checklist_hidden`): no Room
   migration. Full English and Arabic text.
 
 **Verified:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass (867 tests, 0 failures; new
 `GuideRulesTest`, `ScreenTipsTest`, `ArabicCoverageTest` sample). **Checked on the Oppo (debug build, 2026-12-03):** the Home
 score and "Just say it" tips land on the right elements, the Getting started card shows 3 of 7 ticked from existing
-data, and "How NixUra works" opens from the top-bar "?". **Unverified:** the intro pages (the phone had already
+data, and "How NixUra works" opens. **Unverified:** the intro pages (the phone had already
 finished the old guide; replay them from Help > Replay the intro), tips on the other screens, the voice step from the
 intro, Arabic layout on a device; iOS not compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
 

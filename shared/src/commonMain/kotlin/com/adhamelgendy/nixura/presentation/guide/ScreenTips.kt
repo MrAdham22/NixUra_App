@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -120,7 +119,7 @@ fun TipHost(
     val tip = TipQueue.next(screenTips.filter { it.on(route) }, { it.id }, seen) { holeOf(it.target) != null } ?: return
     val hole = holeOf(tip.target) ?: return
     val (title, body) = tip.text(s, signedIn)
-    Spotlight(hole, size, onTapHole = { onSeen(tip.id) }, key = tip.id) {
+    Spotlight(hole, size, key = tip.id) {
         Text(title, style = NixType.Heading, color = Nix.colors.textPrimary)
         Spacer(Modifier.height(4.dp))
         Text(body, style = NixType.Body, color = Nix.colors.textSecondary)
@@ -142,7 +141,7 @@ fun TipHost(
  * because the hole comes from real layout bounds.
  */
 @Composable
-internal fun Spotlight(hole: Rect, size: IntSize, onTapHole: () -> Unit, key: Any, content: @Composable () -> Unit) {
+internal fun Spotlight(hole: Rect, size: IntSize, key: Any, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val c = Nix.colors
     val margin = with(density) { 8.dp.toPx() }
@@ -159,7 +158,10 @@ internal fun Spotlight(hole: Rect, size: IntSize, onTapHole: () -> Unit, key: An
                 drawRoundRect(Color.Black, animated.topLeft, animated.size, CornerRadius(radius), blendMode = BlendMode.Clear)
                 drawRoundRect(ring, animated.topLeft, animated.size, CornerRadius(radius), style = Stroke(2.dp.toPx()))
             }
-            .pointerInput(shown) { detectTapGestures { tap -> if (shown.contains(tap)) onTapHole() } },
+            // Only the card's own button closes a tip: a stray tap or scroll anywhere else is swallowed, so the
+            // tip never vanishes before it is read (owner request 2026-12-03). The card's button sees the touch
+            // first, because this box takes events only after its children in the main pass.
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } },
     ) {
         val pad = 16.dp
         val minRoom = with(density) { 220.dp.toPx() }

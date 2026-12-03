@@ -416,7 +416,7 @@ fun QuitHabitRow(
 
 /** Small "Craving?" button on a quit card; read out as the full "Craving? Talk it through". */
 @Composable
-private fun CravingChip(ink: Color, onClick: () -> Unit) {
+internal fun CravingChip(ink: Color, onClick: () -> Unit) {
     val s = LocalStrings.current
     val pill = RoundedCornerShape(50)
     Row(

@@ -686,7 +686,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val guideNext: String = "Next"
     open val guideExplore: String = "I'll look around first"
     open val introQuitTitle: String = "Quit what drains you"
-    open val introQuitBody: String = "Add a habit you want to stop. A live counter starts, and its card gets lighter at 1, 3, 7, 14 and 30 days. A slip restarts the counter, never your record."
+    open val introQuitBody: String = "Add a habit you want to stop and a live counter starts. Its card begins dark as night and grows lighter the longer you stay clear, until it reaches the light and you are free of it. A slip restarts the counter, never your record."
     open val introBuildTitle: String = "Build what lifts you"
     open val introBuildBody: String = "Good habits fill up as you tap +: every day, or a few days a week. Events count down and remind you before they happen."
     open val introCoachTitle: String = "Help in the hard moment"
