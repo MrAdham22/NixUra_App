@@ -20,9 +20,11 @@ The 8-stop spotlight tour is replaced by a guide that teaches by doing:
   migration. Full English and Arabic text.
 
 **Verified:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass (867 tests, 0 failures; new
-`GuideRulesTest`, `ScreenTipsTest`, `ArabicCoverageTest` sample). **Unverified:** not run on a phone yet (no device
-was connected), so the spotlight positions, the intro look and the voice step need a check on the Oppo; iOS not
-compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
+`GuideRulesTest`, `ScreenTipsTest`, `ArabicCoverageTest` sample). **Checked on the Oppo (debug build, 2026-12-03):** the Home
+score and "Just say it" tips land on the right elements, the Getting started card shows 3 of 7 ticked from existing
+data, and "How NixUra works" opens from the top-bar "?". **Unverified:** the intro pages (the phone had already
+finished the old guide; replay them from Help > Replay the intro), tips on the other screens, the voice step from the
+intro, Arabic layout on a device; iOS not compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
 
 ## Release readiness for Google Play (2026-12-01)
 
