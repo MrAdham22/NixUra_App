@@ -19,8 +19,8 @@ Owner decisions (2026-12-03):
   rules expect a way to turn analytics off. Still on by default.
 - **Legal text:** `docs/legal/TERMS_OF_USE.md` has a new item 4 "The AI coach" (later items renumbered),
   `PRIVACY_POLICY.md` and `PLAY_DATA_SAFETY.md` give the new paths; both dated 3 December 2026. `LegalContent.kt` and
-  `hosting/public/*.html` regenerated. **The live pages at nixura.web.app still show the old text** until the owner
-  runs `firebase deploy --only hosting` (not done; needs the owner's OK).
+  `hosting/public/*.html` regenerated. **Deployed 2026-12-04** with the owner's OK (`firebase deploy --only hosting
+  --project nixura`, after PR #39 merged); nixura.web.app/terms and /privacy now show the 3 December 2026 text.
 - **Verification:** `:shared:testAndroidHostTest` (858 tests, 0 failures) and `:androidApp:assembleDebug` passed on
   Windows. **Checked on the owner's phone (2026-12-04, debug build via `installDebug`):** Settings no longer shows the
   AI coach or usage-stats switches, the quiet usage-stats switch sits under Settings > Account > Privacy Policy, and
