@@ -2,6 +2,24 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Google sign-in button missing in release builds (2026-12-03, fixed)
+
+- **Bug:** after the R8 release work (#36) the sign-in screen showed only Facebook. The phone had the release APK.
+- **Cause:** release resource shrinking (`isShrinkResources = true`) removed the string `default_web_client_id`,
+  because `AndroidFirebaseConfig` reads it by name (`getIdentifier`) and the shrinker cannot see that. With an empty
+  web client id, `AndroidSocialSignIn.isAvailable(Google)` is false, so the button is hidden. Checked with
+  `aapt2 dump resources` on the installed APK: `google_api_key` and `project_id` were there, `default_web_client_id`
+  was not. Debug builds do not shrink, so they never had the bug. No Firebase or Google Cloud change was needed.
+- **Fix:** `androidApp/src/main/res/raw/keep.xml` keeps every string `AndroidFirebaseConfig` reads by name.
+  No unit test: the bug is in the build's resource shrinking, not in testable logic; the check is the resource dump of
+  the release APK below.
+- **Verification:** `:shared:testAndroidHostTest`, `:androidApp:assembleDebug` and `:androidApp:assembleRelease`
+  pass; `aapt2 dump resources` shows `default_web_client_id` in both the debug and the release APK. Debug build
+  installed on the owner's phone (data kept: the old release APK was signed with the same debug key). **Not yet
+  confirmed by the owner on the phone** that the Google button shows and sign-in completes.
+- iOS: not affected (no resource shrinking); Google and Facebook sign-in are not built on iOS yet
+  (`isAvailable` returns false in `PlatformModule.ios.kt`), unchanged.
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release builds shrink resources (R8). AndroidFirebaseConfig reads the Firebase strings by name (getIdentifier),
+  which the shrinker cannot see, so it removed default_web_client_id and the Google sign-in button disappeared
+  (2026-12-03). Keep every string AndroidFirebaseConfig looks up.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/default_web_client_id,@string/google_api_key,@string/project_id" />
