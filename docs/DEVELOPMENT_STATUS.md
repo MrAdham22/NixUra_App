@@ -2,6 +2,10 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Streak rewards: design only (2026-12-03)
+
+Research and four reward directions (Dawn Tokens, Your Sky, Dawn Box, Milestone Moments) plus a recommended blend are in `docs/STREAK_REWARDS_DESIGN.md`, with an interactive prototype in `docs/design/streak-rewards-prototype.html`. **No app code yet:** waiting for the owner to choose a direction and answer the questions at the end of the doc.
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as
