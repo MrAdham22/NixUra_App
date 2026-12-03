@@ -15,8 +15,8 @@
   the release APK below.
 - **Verification:** `:shared:testAndroidHostTest`, `:androidApp:assembleDebug` and `:androidApp:assembleRelease`
   pass; `aapt2 dump resources` shows `default_web_client_id` in both the debug and the release APK. Debug build
-  installed on the owner's phone (data kept: the old release APK was signed with the same debug key). **Not yet
-  confirmed by the owner on the phone** that the Google button shows and sign-in completes.
+  installed on the owner's phone (data kept: the old release APK was signed with the same debug key). The owner
+  confirmed on the phone (2026-12-03) that the Google button shows and sign-in works.
 - iOS: not affected (no resource shrinking); Google and Facebook sign-in are not built on iOS yet
   (`isAvailable` returns false in `PlatformModule.ios.kt`), unchanged.
 
