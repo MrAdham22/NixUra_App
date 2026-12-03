@@ -1,6 +1,11 @@
 # Streak rewards: research and directions
 
-Status: **design phase, waiting for the owner's choice** (2026-12-03). No app code has been written.
+Status: **design phase** (2026-12-03). No app code has been written.
+
+**Owner decision (2026-12-04): the blend (section 4).** Next design steps the owner asked for:
+1. A mock of a night-sky app background instead of solid navy, to judge noise and depth: `docs/design/night-sky-background-mock.html` (sky strength Solid/Quiet/Balanced/Rich, solid or frosted cards, parallax on scroll and tilt). Waiting for the owner's verdict before the next steps.
+2. More token design options and names, at a senior graphic-design level.
+3. Replace the made-up constellation shapes (key, bird) with real constellations whose stories mean resilience, hope, freedom, strength, wisdom, change and healing. A finished constellation shows its full shape, an illustrated figure over the stars, and a short text on what it represents and how it connects to the user's journey.
 Interactive prototype: `docs/design/streak-rewards-prototype.html` (open it in a browser; it was also shared with the owner as a private page). Each direction has four phone screens: Home, the collection, the milestone moment (with Replay) and after a slip. A switch shows the phones in Arabic.
 
 ## 1. Where NixUra starts from
