@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
@@ -87,6 +88,8 @@ fun LoginScreen(navigator: Navigator, onGuest: (() -> Unit)? = null) {
         AuthErrorText(state.error)
         AuthPrimaryButton(s.authSignIn, submit, Modifier.fillMaxWidth(), loading = state.loading, enabled = !socialState.loading)
         SocialSignInButtons(social, formBusy = state.loading, onStart = vm::dismissError)
+        // Google or Facebook can make a new account from here too, so the same terms apply.
+        AuthTermsNote(s.authSignInAgreeText, navigator)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
             Text(s.authNewHere, style = NixType.Body, color = Nix.colors.textSecondary)
             AuthLink(s.authCreateAccount, { navigator.switchTo(Route.Auth.Register) })
@@ -94,6 +97,25 @@ fun LoginScreen(navigator: Navigator, onGuest: (() -> Unit)? = null) {
         if (onGuest != null) {
             AuthLink(s.authContinueOffline, onGuest, Modifier.align(Alignment.CenterHorizontally), color = Nix.colors.textSecondary)
         }
+    }
+}
+
+/**
+ * "By ... you agree to the Terms and Privacy Policy", then what the account includes. Signed-in users always get
+ * the AI coach, so agreeing here is the consent to it (owner decision 2026-12-03).
+ */
+@Composable
+private fun AuthTermsNote(agreeText: String, navigator: Navigator) {
+    val s = LocalStrings.current
+    Column {
+        Text(agreeText, style = NixType.Small, color = Nix.colors.textMuted)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            AuthLink(s.authTermsLink, { navigator.push(Route.Legal(LegalDocument.Terms)) })
+            Text(s.authAnd, style = NixType.Small, color = Nix.colors.textMuted)
+            AuthLink(s.authPrivacyLink, { navigator.push(Route.Legal(LegalDocument.Privacy)) })
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(s.authAiNote, style = NixType.Small, color = Nix.colors.textMuted)
     }
 }
 
@@ -135,14 +157,7 @@ fun RegisterScreen(navigator: Navigator, onGuest: (() -> Unit)? = null) {
         AuthErrorText(state.error)
         AuthPrimaryButton(s.authCreateAccount, submit, Modifier.fillMaxWidth(), loading = state.loading, enabled = !socialState.loading)
         SocialSignInButtons(social, formBusy = state.loading, onStart = vm::dismissError)
-        Column {
-            Text(s.authAgreeText, style = NixType.Small, color = Nix.colors.textMuted)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                AuthLink(s.authTermsLink, { navigator.push(Route.Legal(LegalDocument.Terms)) })
-                Text(s.authAnd, style = NixType.Small, color = Nix.colors.textMuted)
-                AuthLink(s.authPrivacyLink, { navigator.push(Route.Legal(LegalDocument.Privacy)) })
-            }
-        }
+        AuthTermsNote(s.authAgreeText, navigator)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(s.authHaveAccount, style = NixType.Body, color = Nix.colors.textSecondary)
             AuthLink(s.authSignIn, { navigator.switchTo(Route.Auth.Login) })

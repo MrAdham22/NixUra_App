@@ -105,17 +105,14 @@ interface AiCoachGateway {
     suspend fun quota(): AiResult<AiQuota>
 }
 
-/** Whether this user gets the real AI or the offline coach. */
+/**
+ * Whether this user gets the real AI or the offline coach. Signed-in users always get the AI: they agreed to it in
+ * the terms when the account was made (owner decision 2026-12-03, no on/off switch).
+ */
 enum class AiMode {
     /** Not signed in: offline coach, AI needs an account. */
     Guest,
-
-    /** Signed in, not asked yet: show the consent question first. */
-    NeedsConsent,
     On,
-
-    /** Signed in but said no: offline coach. Can be changed in Settings. */
-    Declined,
 }
 
 /** Microphone recording, per platform. */

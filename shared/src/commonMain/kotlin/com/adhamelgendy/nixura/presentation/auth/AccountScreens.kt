@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,6 +37,7 @@ import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
 import com.adhamelgendy.nixura.presentation.components.NixCard
 import com.adhamelgendy.nixura.presentation.components.NixIcon
 import com.adhamelgendy.nixura.presentation.components.NixIconView
+import com.adhamelgendy.nixura.presentation.components.NixSwitch
 import com.adhamelgendy.nixura.presentation.components.SectionLabel
 import com.adhamelgendy.nixura.presentation.components.SubScreen
 import com.adhamelgendy.nixura.presentation.legal.LegalBlockStyle
@@ -162,6 +164,7 @@ fun AccountScreen(navigator: Navigator) {
                 NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
             }
         }
+        UsageStatsOptOut()
         NixCard(onClick = { navigator.push(Route.Legal(LegalDocument.Terms)) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NixIconView(NixIcon.Info, c.accent, size = 22.dp)
@@ -193,6 +196,23 @@ fun AccountScreen(navigator: Navigator) {
         }
     }
     SignOutDialogs(vm, confirmSignOut, onCloseConfirm = { confirmSignOut = false })
+}
+
+/**
+ * The one quiet way to turn the anonymous usage stats off, next to the Privacy Policy that describes them. On by
+ * default; Google Play and EU rules expect users to be able to stop it later (owner decision 2026-12-03).
+ */
+@Composable
+private fun UsageStatsOptOut() {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val vm: com.adhamelgendy.nixura.presentation.settings.SettingsViewModel = koinViewModel()
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(s.usageStatsToggle, style = NixType.Small, color = c.textMuted, modifier = Modifier.weight(1f))
+        Spacer(Modifier.width(8.dp))
+        NixSwitch(state.settings.usageStatsEnabled, vm::onUsageStats)
+    }
 }
 
 /** The sign-out confirmation and the "some changes aren't saved" warning, shared by the account sheet and screen. */

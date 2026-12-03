@@ -14,7 +14,6 @@ import com.adhamelgendy.nixura.domain.coach.ai.CoachActionRules
 import com.adhamelgendy.nixura.domain.coach.ai.VoiceRecorder
 import com.adhamelgendy.nixura.domain.usecase.ApplyCoachActionsUseCase
 import com.adhamelgendy.nixura.domain.usecase.ObserveAiModeUseCase
-import com.adhamelgendy.nixura.domain.usecase.SetAiConsentUseCase
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 import com.adhamelgendy.nixura.domain.usecase.UnderstandVoiceNoteUseCase
 import kotlinx.coroutines.Job
@@ -35,7 +34,6 @@ sealed interface VoiceStage {
     /** The sheet is closed. */
     data object Idle : VoiceStage
     data object NeedsSignIn : VoiceStage
-    data object NeedsConsent : VoiceStage
     data object NeedsPermission : VoiceStage
     data class Recording(val seconds: Int, val level: Float) : VoiceStage
     data object Understanding : VoiceStage
@@ -58,7 +56,6 @@ class VoiceNoteViewModel(
     private val understand: UnderstandVoiceNoteUseCase,
     private val apply: ApplyCoachActionsUseCase,
     private val aiMode: ObserveAiModeUseCase,
-    private val setConsent: SetAiConsentUseCase,
     private val clock: Clock,
     private val days: DayCalculator,
     /** Anonymous usage stats (fixed action names only). */
@@ -78,7 +75,6 @@ class VoiceNoteViewModel(
         viewModelScope.launch {
             _stage.value = when (aiMode().first()) {
                 AiMode.Guest -> VoiceStage.NeedsSignIn
-                AiMode.NeedsConsent, AiMode.Declined -> VoiceStage.NeedsConsent
                 AiMode.On -> if (recorder.hasPermission()) return@launch startRecording() else VoiceStage.NeedsPermission
             }
         }
@@ -88,13 +84,6 @@ class VoiceNoteViewModel(
     fun review(actions: List<CoachAction>) {
         if (actions.isEmpty() || _stage.value != VoiceStage.Idle) return
         _stage.value = VoiceStage.Review("", actions.map(::itemOf))
-    }
-
-    fun onConsent() {
-        viewModelScope.launch {
-            setConsent(true)
-            if (recorder.hasPermission()) startRecording() else _stage.value = VoiceStage.NeedsPermission
-        }
     }
 
     fun onAskPermission() = recorder.requestPermission()
