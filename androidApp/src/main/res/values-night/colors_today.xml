@@ -3,7 +3,7 @@
 <resources>
     <color name="today_ring_water">#FF5BB6EC</color>
     <color name="today_ring_prayer">#FFF1B451</color>
-    <color name="today_ring_other">#FFE8BCB9</color>
+    <color name="today_ring_other">#FF4CC38A</color>
     <color name="today_ring_track">#33FFFFFF</color>
     <color name="today_meta">#FFC8C6CC</color>
 </resources>

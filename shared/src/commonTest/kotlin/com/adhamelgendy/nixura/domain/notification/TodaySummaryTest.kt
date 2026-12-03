@@ -135,6 +135,14 @@ class TodaySummaryTest {
         assertEquals(0, s.moreRings)
     }
 
+    @Test fun anUnrecognisedHabitGetsItsFirstLetterAndAGlyphHabitGetsNone() {
+        val shampoo = logged(GoodHabit(9, "dandruff shampoo", 3, createdAtEpochMillis = 0), 1)
+        val star = logged(GoodHabit(10, "⭐ stars", 1, createdAtEpochMillis = 0), 0)
+        val s = summary(build(at(10), listOf(water(2), shampoo, star)))
+        assertEquals(mapOf("Drink water" to null, "Dandruff shampoo" to "D", "⭐ stars" to null), s.rings.associate { it.label to it.initial })
+        assertEquals("ش", initialOf("شامبو"))
+    }
+
     @Test fun eightHabitsFillTwoRowsAndANinthBecomesPlusN() {
         fun habits(n: Int) = (10L until 10L + n).map { logged(GoodHabit(it, "Habit $it", 1, createdAtEpochMillis = 0), 0) }
         val eight = summary(build(at(10), habits(8)))

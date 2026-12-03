@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One small ring of the collapsed "Today" notification: the habit's glyph inside, or "+N". -->
+<!-- One small ring of the collapsed "Today" notification: the habit's glyph, its first letter, or "+N". -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ring_root"
     android:layout_width="22dp"
@@ -48,6 +48,18 @@
             android:layout_height="11dp"
             android:layout_gravity="center"
             android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/ring_initial"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:textColor="@color/today_ring_other"
+            android:textSize="10sp"
+            android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView

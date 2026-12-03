@@ -23,6 +23,11 @@ The owner found the ongoing "Today" notification messy ("a pile of text upon eac
   ColorOS still shows "Just now" in the header (its own choice; `setShowWhen(false)` is set). Glyph bitmaps keep the
   old shade's colour after a dark/light switch until the next refresh.
 - **iOS:** no change (iOS has no ongoing notification; `NoOpTodayPresenter`).
+- **Follow-up (2026-12-04, owner):** other-habit rings are Done Green like the app (`#4CC38A` / `#2F9E6B`); an
+  unrecognised habit shows its first letter in the collapsed ring (`TodayRing.initial`, `null` for an emoji); the
+  NixUra mark in every notification that shows it is the app icon's violet (`#A66BEA` dark, `#7E36C9` light,
+  `NixNotificationStyle.accentRes`). Verified: 862 tests, 0 failures; `assembleDebug`; on the Oppo (dark shade) with
+  7 habits: green rings, "D" initial, violet mark, two rows of rings (4 + 3) when expanded.
 
 ## Release readiness for Google Play (2026-12-01)
 

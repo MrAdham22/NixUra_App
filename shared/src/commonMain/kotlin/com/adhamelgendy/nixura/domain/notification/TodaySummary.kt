@@ -24,6 +24,8 @@ import com.adhamelgendy.nixura.domain.time.DayCalculator
  * @param label the habit's name, first letter capitalised (the stored name is not changed).
  * @param description what a screen reader says: "Drink water: 2 of 4".
  * @param done settled for today (its target reached, or a weekly habit with nothing left to do today).
+ * @param initial drawn in the small ring when [topic] has no glyph (an unrecognised habit): "D" for "dandruff
+ *   shampoo", "ش" for "شامبو"; `null` when it has a glyph or the name starts with no letter or digit (an emoji).
  */
 data class TodayRing(
     val label: String,
@@ -33,6 +35,7 @@ data class TodayRing(
     val topic: HabitTopic,
     val done: Boolean,
     val description: String,
+    val initial: String? = null,
 )
 
 /** A quiet line under the rings; [kind] picks its small icon. */
@@ -258,7 +261,7 @@ class TodaySummaryBuilder(
                 topic = topicOf(it.habit.name),
                 done = it.stats.settledToday,
                 description = copy.todayHabit(it.name, it.stats.progressCount, it.stats.progressTarget),
-            )
+            ).let { ring -> if (hasGlyph(ring)) ring else ring.copy(initial = initialOf(ring.label)) }
         }
 
         return TodayState.Showing(
@@ -304,5 +307,14 @@ class TodaySummaryBuilder(
  * A name as "Today" shows it: trimmed, first letter capitalised ("dandruff shampoo" → "Dandruff shampoo"), the same
  * rule as the cards' `forDisplay` (which lives in presentation, out of the domain's reach).
  */
+/** Water and prayer have their own glyph; so does every recognised topic. Mirrors the Android ring's glyph choice. */
+internal fun hasGlyph(ring: TodayRing): Boolean =
+    ring.theme == HabitTheme.WATER || ring.theme == HabitTheme.PRAYER ||
+        (ring.topic != HabitTopic.OTHER_BUILD && ring.topic != HabitTopic.OTHER_QUIT)
+
+/** The first character when it is a letter or digit, capitalised; `null` for an emoji or symbol. */
+internal fun initialOf(label: String): String? =
+    label.firstOrNull()?.takeIf { it.isLetterOrDigit() }?.titlecase()
+
 internal fun displayName(name: String): String =
     name.trim().replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }

@@ -117,7 +117,7 @@ object NixNotifications {
         val group = NotificationChannels.groupKeyFor(request.kind)
         val notification = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(NotificationIconPainter.smallIcon(context, style))
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(request.title)
             .setContentText(request.body)
@@ -228,7 +228,7 @@ object NixNotifications {
         val style = NixNotificationStyles.of(kind) // the bundle stands for several: the NixUra mark, not the newest one's glyph
         val summary = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(style.smallIcon)
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(context.getString(NixNotificationStyles.nameOf(channel)))
             .setGroup(group)
@@ -260,7 +260,7 @@ object NixNotifications {
         if (publicTitle == null) return this
         val neutral = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(style.smallIcon) // the type's own icon, never a habit's
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(publicTitle)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

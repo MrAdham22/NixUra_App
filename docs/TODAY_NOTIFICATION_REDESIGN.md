@@ -146,6 +146,8 @@ tasks, like Android's Live Updates.
   `RemoteViews` cannot tint a progress bar below Android 12), `res/values{,-night}/colors_today.xml`.
   `NixNotifications.post` uses `DecoratedCustomViewStyle` when a request carries views. The header countdown
   (`setUsesChronometer`) and `TodayMetricStyle.kt` (Android 17 `MetricStyle`) are gone: one look on every version.
+- **Follow-up (2026-12-04, owner):** other-habit rings in Done Green like the app; an unrecognised habit's first
+  letter in the collapsed ring; the NixUra mark in the app icon's violet (`#A66BEA` dark, `#7E36C9` light).
 - **Known limits:** the glyph bitmaps are painted for the current shade, so after switching dark/light they keep the
   old colour until the next refresh (the rings themselves switch at once). How ColorOS and other skins crop the custom
   area must be checked on the phone.

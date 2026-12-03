@@ -24,8 +24,9 @@ import kotlin.math.roundToInt
  * The "Today" rings (owner decision 2026-12-03, option C): the middle of a `DecoratedCustomViewStyle` notification,
  * so the system keeps drawing the header and the buttons in the phone's own style.
  *
- * Collapsed: the title, "Next 8:40 PM" on the end side, and a small ring per habit with its glyph. Expanded: up to two
- * rows of four rings (count inside, name under), then the next reminder, the event and the streak on quiet lines.
+ * Collapsed: the title, "Next 8:40 PM" on the end side, and a small ring per habit with its glyph (or first
+ * letter). Expanded: up to two rows of four rings (count inside, name under), then the next reminder, the event
+ * and the streak on quiet lines.
  * A notification cannot scroll sideways, so a ninth habit and beyond become one "+N" ring.
  */
 internal object TodayRemoteViews {
@@ -83,6 +84,9 @@ internal object TodayRemoteViews {
             if (glyph != null) {
                 setImageViewBitmap(R.id.ring_glyph, glyphBitmap(context, glyph, colorOf(ring.theme)))
                 setViewVisibility(R.id.ring_glyph, View.VISIBLE)
+            } else if (ring.initial != null) {
+                setTextViewText(R.id.ring_initial, ring.initial) // owner decision 2026-12-04: a letter, not an empty ring
+                setViewVisibility(R.id.ring_initial, View.VISIBLE)
             }
         }
 
@@ -132,7 +136,7 @@ internal object TodayRemoteViews {
         setProgressBar(bar, FULL, degrees, false)
     }
 
-    /** The card's glyph; an unrecognised habit shows an empty ring (no leaf in notifications, owner decision 2026-11-22). */
+    /** The card's glyph; an unrecognised habit shows its first letter instead (no leaf in notifications, 2026-11-22). */
     private fun glyphOf(ring: TodayRing): NixIcon? = when (ring.theme) {
         HabitTheme.WATER -> HabitTopic.WATER.icon()
         HabitTheme.PRAYER -> HabitTopic.PRAYER.icon()
