@@ -91,6 +91,7 @@ fun AccountSheet(displayName: String, navigator: Navigator, onDismiss: () -> Uni
         // Profile and Settings come back here: pressing Back on them shows this sheet again. Account lives in Settings.
         SheetRow(NixIcon.Leaf, s.profileTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Profile) }
         SheetRow(NixIcon.Gear, s.settingsTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Settings) }
+        SheetRow(NixIcon.Help, s.helpTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Help) }
         if (u != null) {
             // An action, not a place to go: only the leading icon, no trailing chevron.
             SheetRow(NixIcon.Back, s.accountSignOut, color = c.danger, showChevron = false) { confirmSignOut = true }

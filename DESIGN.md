@@ -334,6 +334,14 @@ The card fills with liquid as today's target is reached: green for plain habits,
 ### Prayer card (signature)
 A night-sky card with an eight-pointed star tiling, a golden dawn, a mosque and a crescent, edged with a double gold frame. A diagonal band of light slides across it. Each counted prayer sends a burst of gold stars, and the card turns solid gold when every prayer of the day is done. Star-shaped buttons: gold and slowly turning for "+", a quiet outline for "-".
 
+### Guide (intro, tips, Getting started)
+
+- **Intro pages:** navy ground with a soft accent glow at the top, one picture made of real components (quit cards in the real streak colours, sample good-habit and event cards, a coach bubble), Title + Body under it, page dots (the current one a short orange bar), one full-width primary button. Skip is a ghost button at the top end corner.
+- **First-step options:** surface rows (radius 18) with a tinted icon tile, title + hint, and a round check at the end; the chosen row is surface-raised with a 1.5 dp orange edge.
+- **Spotlight tip:** the screen dims to `#100E24` at 88%, the target shows through a rounded hole (radius 22) with a 2 dp warm ring; the tip is a surface-raised card (Heading, Body, one primary "Got it") above or below the target, wherever there is more room. One tip at a time, at most two per screen.
+- **Form tip:** a surface-raised strip (radius 16) with a 3 dp warm edge on the start side and an Info icon; Small text. Shown once.
+- **Getting started card:** surface-raised card, Heading + "n of m", a thin progress bar, rows with a round tick (green when done, muted label), a chevron on open rows, and an accent "Hide" link at the end.
+
 ## Event cards
 
 Each category has its own colour (`eventCategoryColor`): Personal rose, Travel water blue, Work indigo `#7C74E8`, Health green, Celebration orange, Birthday pink `#E77FA8`, Holiday teal `#2AA198`, Task slate `#8B93B8`, Event berry `#C25B8C`, Other lavender. The card is a diagonal tint of it over the surface, stronger as the event comes closer (14 days out → on the day; lighter in light theme so navy text keeps 4.5:1), with a corner glow, a category icon badge and a category-coloured label. On the last day the glow breathes slowly. Past events stay plain. Prayer gold is never an event colour.

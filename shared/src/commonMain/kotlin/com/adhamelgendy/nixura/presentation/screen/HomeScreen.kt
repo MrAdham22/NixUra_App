@@ -145,7 +145,11 @@ fun HomeScreen(navigator: Navigator) {
 
         if (session is SessionState.SignedOut) GuestBanner { navigator.push(Route.Auth.Login) }
 
-        if (voiceVm.supported) com.adhamelgendy.nixura.presentation.voice.VoiceCard(onClick = voiceVm::open)
+        if (voiceVm.supported) {
+            Box(Modifier.guideTarget(GuideTarget.Voice)) {
+                com.adhamelgendy.nixura.presentation.voice.VoiceCard(onClick = voiceVm::open)
+            }
+        }
 
         // Loading, empty or ready, from the ViewModels' own state. A skeleton only after 300 ms, then a crossfade.
         val phase = homePhase(habits.isLoading, good.isLoading, events.isLoading, hasAnything = !nothingYet)
@@ -159,6 +163,18 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
                         ProgressCard(stats, onOpen = { scoreSheet = it })
+
+                        com.adhamelgendy.nixura.presentation.guide.GettingStartedCard(
+                            navigator,
+                            com.adhamelgendy.nixura.presentation.guide.GettingStartedData(
+                                firstQuitHabitId = habits.habits.firstOrNull()?.habitId,
+                                firstGoodHabitId = good.habits.firstOrNull()?.id,
+                                anyGoodHabitLogged = good.habits.any { h -> h.countsByDay.values.any { it > 0 } },
+                                hasEvent = events.events.isNotEmpty(),
+                            ),
+                            voiceAvailable = voiceVm.supported,
+                            onSayIt = voiceVm::open,
+                        )
 
                         if (good.habits.isNotEmpty()) {
                             SectionLabel(s.homeToday) {
@@ -255,7 +271,7 @@ private fun GuestBanner(onSignIn: () -> Unit) {
 private fun StartCard(navigator: Navigator) {
     val s = LocalStrings.current
     val c = Nix.colors
-    NixCard(Modifier.fillMaxWidth().guideTarget(GuideTarget.StartHere)) {
+    NixCard(Modifier.fillMaxWidth()) {
         Text(s.homeStartTitle, style = NixType.Heading, color = c.textPrimary)
         Spacer(Modifier.height(10.dp))
         StartRow(NixIcon.Shield, s.homeStartQuit, c.accent) { navigator.push(Route.BadHabitForm()) }

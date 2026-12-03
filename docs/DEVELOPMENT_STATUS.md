@@ -2,6 +2,28 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## First-run guide (2026-12-03, option A of `docs/ONBOARDING_GUIDE_PLAN.md`)
+
+The 8-stop spotlight tour is replaced by a guide that teaches by doing:
+
+- **Intro** (`presentation/guide/IntroFlow.kt`): 4 swipeable pages (quit, build, coach, choose a first step) with Skip.
+  The first step is Quit / Build / Event / **Just say it** (opens the voice sheet so the AI adds what the user says;
+  guests are offered sign-in) / Look around. The name field shows only when no name is saved.
+- **Getting started card** on Home (`GettingStartedCard.kt`): up to 7 real actions with ticks; ticks come from the
+  user's data or from doing the thing, are saved, and the card leaves when all are done or hidden.
+- **First-visit tips** (`ScreenTips.kt`): one spotlight per screen element, at most 2 per screen, shown once, only
+  when the element is on screen and the voice sheet is closed. Form tips (`FirstTimeTip.kt`) on the three add forms.
+- **"How NixUra works"** (`presentation/support/HelpScreens.kt`): searchable help (Arabic letter folding), 10 topics
+  with "Show me", quick answers, replay intro / show tips again / show checklist. Reached from a "?" in the top bar,
+  the account sheet, Settings > About and the launcher shortcut.
+- Stored in the `preferences` table (`guide.tips_seen`, `guide.steps_done`, `guide.checklist_hidden`): no Room
+  migration. Full English and Arabic text.
+
+**Verified:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass (867 tests, 0 failures; new
+`GuideRulesTest`, `ScreenTipsTest`, `ArabicCoverageTest` sample). **Unverified:** not run on a phone yet (no device
+was connected), so the spotlight positions, the intro look and the voice step need a check on the Oppo; iOS not
+compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as

@@ -167,6 +167,7 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
     ProvideNixColors(if (prayer) base.copy(accent = PrayerPalette.Gold, onAccent = PrayerPalette.Night) else base) {
     SubScreen(title = if (editing) s.editHabit else s.newGoodHabit, onBack = { navigator.back() }) {
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
+        com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.GOOD, s.formTipGood, show = !editing)
 
         NixTextField(
             value = name,

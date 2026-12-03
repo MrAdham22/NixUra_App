@@ -1,5 +1,6 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import androidx.compose.foundation.layout.Box
 import com.adhamelgendy.nixura.presentation.components.GlowIconButton
 import com.adhamelgendy.nixura.presentation.deletion.SheetAction
 import com.adhamelgendy.nixura.domain.widget.WidgetKind
@@ -66,7 +67,6 @@ fun GoodHabitsScreen(navigator: Navigator) {
                 GlowIconButton(
                     NixIcon.Plus,
                     { navigator.push(Route.GoodHabitForm()) },
-                    modifier = Modifier.guideTarget(GuideTarget.AddGood),
                     label = s.goodAdd,
                 )
             },
@@ -97,15 +97,17 @@ fun GoodHabitsScreen(navigator: Navigator) {
                 NixProgressBar(progress.toFloat(), color = c.positive)
             }
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                state.habits.forEach { habit ->
-                    GoodHabitCard(
-                        habit = habit,
-                        todayIndex = state.todayIndex,
-                        onClick = { navigator.push(Route.GoodHabitDetail(habit.id)) },
-                        onPlus = { vm.onChangeToday(habit.id, +1) },
-                        onMinus = { vm.onChangeToday(habit.id, -1) },
-                        onLongClick = { deleteFlow.open(DeletableItem.GoodHabit(habit.id), habit.name, goodHabitSheetActions(habit.id)) },
-                    )
+                state.habits.forEachIndexed { index, habit ->
+                    Box(if (index == 0) Modifier.guideTarget(GuideTarget.GoodCard) else Modifier) {
+                        GoodHabitCard(
+                            habit = habit,
+                            todayIndex = state.todayIndex,
+                            onClick = { navigator.push(Route.GoodHabitDetail(habit.id)) },
+                            onPlus = { vm.onChangeToday(habit.id, +1) },
+                            onMinus = { vm.onChangeToday(habit.id, -1) },
+                            onLongClick = { deleteFlow.open(DeletableItem.GoodHabit(habit.id), habit.name, goodHabitSheetActions(habit.id)) },
+                        )
+                    }
                 }
             }
         }

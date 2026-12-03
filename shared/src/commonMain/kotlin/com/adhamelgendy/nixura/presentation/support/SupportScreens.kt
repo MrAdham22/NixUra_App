@@ -205,32 +205,8 @@ private fun problemText(problem: BugReportProblem, s: Strings): String = when (p
     BugReportProblem.TOO_LONG -> s.bugTooLong(BugReportRules.MAX_MESSAGE)
 }
 
-/** Launcher shortcut "Need help?": offline FAQ, one question open at a time, and a way to report a problem. */
 @Composable
-fun HelpScreen(navigator: Navigator) {
-    val s = LocalStrings.current
-    val c = Nix.colors
-    var open by rememberSaveable { mutableStateOf(-1) }
-
-    SubScreen(title = s.helpTitle, onBack = { navigator.back() }) {
-        Text(s.helpIntro, style = NixType.Body, color = c.textSecondary)
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            s.helpFaq.forEachIndexed { index, item ->
-                FaqCard(item, expanded = open == index, onToggle = { open = if (open == index) -1 else index })
-            }
-        }
-        NixCard(Modifier.fillMaxWidth()) {
-            Text(s.helpStillStuck, style = NixType.Heading, color = c.textPrimary)
-            Spacer(Modifier.height(4.dp))
-            Text(s.helpStillStuckBody, style = NixType.Body, color = c.textSecondary)
-            Spacer(Modifier.height(14.dp))
-            NixButton(s.helpReport, { navigator.push(Route.ReportBug) }, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mail)
-        }
-    }
-}
-
-@Composable
-private fun FaqCard(item: FaqItem, expanded: Boolean, onToggle: () -> Unit) {
+internal fun FaqCard(item: FaqItem, expanded: Boolean, onToggle: () -> Unit) {
     val c = Nix.colors
     NixCard(Modifier.fillMaxWidth(), onClick = onToggle, padding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {

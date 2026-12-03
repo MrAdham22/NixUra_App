@@ -1,5 +1,9 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.guideTarget
+import com.adhamelgendy.nixura.presentation.guide.MarkGettingStarted
+import com.adhamelgendy.nixura.domain.guide.GettingStartedStep
 import com.adhamelgendy.nixura.presentation.util.forDisplay
 import com.adhamelgendy.nixura.domain.recognition.GoodHabitFillStyle
 import com.adhamelgendy.nixura.domain.recognition.PrayerHabitDetector
@@ -55,6 +59,7 @@ import com.adhamelgendy.nixura.presentation.goodhabits.water.dayProgress
 
 @Composable
 fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
+    MarkGettingStarted(GettingStartedStep.TIMELINE)
     val vm: GoodHabitsViewModel = koinViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val s = LocalStrings.current
@@ -170,7 +175,7 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
         // Calendar
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionLabel(s.calendarTitle)
-            NixCard {
+            NixCard(Modifier.guideTarget(GuideTarget.Calendar)) {
                 MonthCalendar(
                     year = shownYear,
                     month = shownMonth,

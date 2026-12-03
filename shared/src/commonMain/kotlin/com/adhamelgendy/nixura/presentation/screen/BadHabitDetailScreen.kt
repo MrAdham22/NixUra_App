@@ -1,5 +1,9 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.guideTarget
+import com.adhamelgendy.nixura.presentation.guide.MarkGettingStarted
+import com.adhamelgendy.nixura.domain.guide.GettingStartedStep
 import com.adhamelgendy.nixura.presentation.components.rememberLoop
 import com.adhamelgendy.nixura.presentation.util.forDisplay
 import com.adhamelgendy.nixura.presentation.components.habitCardEdge
@@ -92,6 +96,7 @@ import kotlin.time.Duration
 
 @Composable
 fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
+    MarkGettingStarted(GettingStartedStep.TIMELINE)
     val vm: HabitsViewModel = koinViewModel()
     val slipVm: com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel = koinViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
@@ -193,7 +198,7 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
 
         // Body & mind timeline
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionLabel(s.timelineTitle)
+            SectionLabel(s.timelineTitle, Modifier.guideTarget(GuideTarget.Timeline))
             if (category.milestones.isNotEmpty()) {
                 RecoveryTimeline(category.milestones, model.activeElapsed, insight.next, insight.progressToNext)
             }

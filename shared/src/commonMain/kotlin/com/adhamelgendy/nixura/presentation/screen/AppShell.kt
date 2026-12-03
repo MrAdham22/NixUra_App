@@ -37,11 +37,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.adhamelgendy.nixura.presentation.auth.AccountSheet
 import com.adhamelgendy.nixura.presentation.auth.AuthGate
 import com.adhamelgendy.nixura.presentation.components.pressable
-import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.FirstStep
 import com.adhamelgendy.nixura.presentation.guide.GuideTargets
+import com.adhamelgendy.nixura.presentation.guide.GuideViewModel
+import com.adhamelgendy.nixura.presentation.guide.IntroFlow
 import com.adhamelgendy.nixura.presentation.guide.LocalGuideTargets
-import com.adhamelgendy.nixura.presentation.guide.StarterGuide
-import com.adhamelgendy.nixura.presentation.guide.guideTarget
+import com.adhamelgendy.nixura.presentation.guide.TipHost
+import com.adhamelgendy.nixura.presentation.guide.tipsPending
 import com.adhamelgendy.nixura.presentation.navigation.NavEntry
 import com.adhamelgendy.nixura.presentation.navigation.navTransition
 import androidx.compose.foundation.layout.Column
@@ -100,6 +102,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
@@ -219,10 +222,17 @@ fun AppRoot() {
         // Looping animations stop while the app is in the background (battery), and resume where they were.
         com.adhamelgendy.nixura.presentation.components.AnimationsWhileVisible {
         CompositionLocalProvider(LocalStrings provides stringsFor(language)) {
-            // The starter guide runs once per device, over the real app. It covers the whole window, bars included.
+            // The intro runs once per device, over the whole window, bars included. After it, each screen shows its
+            // first-visit tips; their targets are only tracked while some tip is still waiting to be seen.
             val inMainApp = state.loaded && session !is SessionState.Loading && authPromptSeen != null && !inGate
             val guideActive = inMainApp && !state.settings.guideCompleted
             val guideTargets = remember { GuideTargets() }
+            val guideVm: GuideViewModel = koinViewModel()
+            val guideProgress by guideVm.progress.collectAsStateWithLifecycle()
+            val voiceVm: com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel = koinViewModel()
+            val voiceStage by voiceVm.stage.collectAsStateWithLifecycle()
+            val seenTips = guideProgress?.seenTips
+            val tracking = inMainApp && !guideActive && seenTips != null && tipsPending(seenTips)
             Box(Modifier.fillMaxSize().background(Nix.colors.background)) {
                 Box(
                     Modifier
@@ -242,21 +252,42 @@ fun AppRoot() {
                                 scope.launch { sessionManager.markAuthPromptSeen(); authPromptSeen = true }
                             },
                         ) }
-                        else -> CompositionLocalProvider(LocalGuideTargets provides guideTargets.takeIf { guideActive }) {
+                        else -> CompositionLocalProvider(LocalGuideTargets provides guideTargets.takeIf { tracking }) {
                             MainContent(navigator)
                         }
                     }
                 }
                 if (inMainApp && !guideActive) com.adhamelgendy.nixura.presentation.today.TodayOffer()
+                // Tips wait while the voice sheet is open, so they never cover it.
+                if (tracking && seenTips != null && voiceStage == com.adhamelgendy.nixura.presentation.voice.VoiceStage.Idle) {
+                    TipHost(
+                        route = navigator.current,
+                        targets = guideTargets,
+                        seen = seenTips,
+                        signedIn = session is SessionState.SignedIn,
+                        onSeen = guideVm::onTipSeen,
+                        onSignIn = { navigator.push(Route.Auth.Login) },
+                    )
+                }
                 if (guideActive) {
                     val profileVm: ProfileViewModel = koinViewModel()
                     val profile by profileVm.uiState.collectAsStateWithLifecycle()
-                    StarterGuide(
-                        navigator,
+                    IntroFlow(
                         currentName = profile.name,
-                        targets = guideTargets,
-                        onSaveName = { profileVm.onSave(it, profile.email, profile.age?.toString().orEmpty()) {} },
-                        onFinish = settingsVm::onGuideFinished,
+                        signedIn = session is SessionState.SignedIn,
+                        voiceAvailable = voiceVm.supported,
+                        onFinish = { name, step ->
+                            if (name.isNotBlank()) profileVm.onSave(name, profile.email, profile.age?.toString().orEmpty()) {}
+                            settingsVm.onGuideFinished()
+                            navigator.selectTab(Route.Home)
+                            when (step) {
+                                FirstStep.Quit -> navigator.push(Route.BadHabitForm())
+                                FirstStep.Build -> navigator.push(Route.GoodHabitForm())
+                                FirstStep.Event -> navigator.push(Route.EventForm())
+                                FirstStep.SayIt -> voiceVm.open()
+                                FirstStep.LookAround -> Unit
+                            }
+                        },
                     )
                 }
             }
@@ -421,7 +452,6 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
             ) {
         DropletNavBar(
             items = items,
-            modifier = Modifier.guideTarget(GuideTarget.NavBar),
             position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
             reducedMotion = reducedMotion,
             onSelect = { index ->
@@ -462,12 +492,14 @@ private fun RouteContent(route: Route, navigator: Navigator) {
         Route.KeepNixUra -> com.adhamelgendy.nixura.presentation.support.KeepNixUraScreen(navigator)
         Route.ReportBug -> com.adhamelgendy.nixura.presentation.support.ReportBugScreen(navigator)
         Route.Help -> com.adhamelgendy.nixura.presentation.support.HelpScreen(navigator)
+        is Route.HelpTopic -> com.adhamelgendy.nixura.presentation.support.HelpTopicScreen(route.topic, navigator)
     }
 }
 
 @Composable
 private fun TopBar(navigator: Navigator) {
     val c = Nix.colors
+    val helpLabel = LocalStrings.current.helpTitle
     val profileVm: ProfileViewModel = koinViewModel()
     val profile by profileVm.uiState.collectAsStateWithLifecycle()
     var accountSheetOpen by rememberSaveable { mutableStateOf(false) }
@@ -495,10 +527,17 @@ private fun TopBar(navigator: Navigator) {
         Spacer(Modifier.width(10.dp))
         Text("NixUra", style = NixType.Heading, color = c.textPrimary)
         Spacer(Modifier.weight(1f))
+        // "How NixUra works", one tap from every tab.
+        NixIconButton(
+            NixIcon.Help, { navigator.push(Route.Help) },
+            Modifier.semantics { contentDescription = helpLabel },
+            tint = c.textSecondary, background = c.surface.copy(alpha = 0.6f), size = 40.dp, bordered = false,
+        )
+        Spacer(Modifier.width(10.dp))
         Avatar(
             initial = profile.name.ifBlank { profile.accountEmail ?: "N" },
             size = 40.dp,
-            modifier = Modifier.guideTarget(GuideTarget.Avatar).pressable(pressedScale = 0.9f, haptic = true) { accountSheetOpen = true },
+            modifier = Modifier.pressable(pressedScale = 0.9f, haptic = true) { accountSheetOpen = true },
         )
     }
 }

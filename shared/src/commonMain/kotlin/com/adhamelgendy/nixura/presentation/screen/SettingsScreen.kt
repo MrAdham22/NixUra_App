@@ -257,19 +257,14 @@ fun SettingsScreen(navigator: Navigator) {
         }
 
         SectionLabel(s.about)
-        NixCard(
-            onClick = {
-                navigator.selectTab(Route.Home)
-                vm.onReplayGuide()
-            },
-        ) {
+        // "How NixUra works": every part of the app explained; the intro and the screen tips can be replayed there.
+        NixCard(onClick = { navigator.push(Route.Help) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Info, not Sparkle: Sparkle already marks the AI coach row above.
-                NixIconView(NixIcon.Info, c.accent, size = 22.dp)
+                NixIconView(NixIcon.Help, c.accent, size = 22.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(s.guideReplay, style = NixType.BodyStrong, color = c.textPrimary)
-                    Text(s.guideReplayHint, style = NixType.Small, color = c.textMuted)
+                    Text(s.helpTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                    Text(s.helpSettingsHint, style = NixType.Small, color = c.textMuted)
                 }
                 Spacer(Modifier.width(8.dp))
                 NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)

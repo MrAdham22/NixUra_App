@@ -1,5 +1,9 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.guideTarget
+import com.adhamelgendy.nixura.presentation.guide.MarkGettingStarted
+import com.adhamelgendy.nixura.domain.guide.GettingStartedStep
 import androidx.compose.ui.graphics.graphicsLayer
 import com.adhamelgendy.nixura.presentation.components.rememberLoop
 import com.adhamelgendy.nixura.presentation.components.GlowIconButton
@@ -90,6 +94,7 @@ private val QuickActionIcons = listOf(NixIcon.Flame, NixIcon.Sparkle, NixIcon.Re
 
 @Composable
 fun CoachScreen(navigator: Navigator) {
+    MarkGettingStarted(GettingStartedStep.COACH)
     val vm: CoachViewModel = koinViewModel()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val s = LocalStrings.current
@@ -442,7 +447,7 @@ private fun CoachHeader(title: String, onBack: () -> Unit, onHistory: () -> Unit
     ) {
         NixIconButton(NixIcon.Back, onBack, size = 40.dp, background = c.surface.copy(alpha = 0.6f), bordered = false)
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).guideTarget(GuideTarget.CoachHeader)) {
             Text(title, style = NixType.Heading, color = c.textPrimary, maxLines = 1)
             CoachModeLine(subtitle)
         }

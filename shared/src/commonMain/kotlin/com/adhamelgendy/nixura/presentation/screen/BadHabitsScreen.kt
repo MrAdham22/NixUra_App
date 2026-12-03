@@ -1,5 +1,6 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import androidx.compose.foundation.layout.Box
 import com.adhamelgendy.nixura.presentation.components.GlowIconButton
 import com.adhamelgendy.nixura.presentation.util.forDisplay
 import com.adhamelgendy.nixura.domain.usecase.DeletableItem
@@ -62,7 +63,6 @@ fun BadHabitsScreen(navigator: Navigator) {
                 GlowIconButton(
                     NixIcon.Plus,
                     { navigator.push(Route.BadHabitForm()) },
-                    modifier = Modifier.guideTarget(GuideTarget.AddQuit),
                 )
             },
         )
@@ -121,13 +121,16 @@ fun BadHabitsScreen(navigator: Navigator) {
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                state.habits.forEach { habit ->
-                    BadHabitCard(
-                        habit,
-                        onClick = { navigator.push(Route.BadHabitDetail(habit.habitId)) },
-                        onLongClick = { quitActions.openOptions(habit) },
-                        onCraving = { quitActions.craving(habit) },
-                    )
+                state.habits.forEachIndexed { index, habit ->
+                    // The first card carries the first-visit tip about quit cards.
+                    Box(if (index == 0) Modifier.guideTarget(GuideTarget.QuitCard) else Modifier) {
+                        BadHabitCard(
+                            habit,
+                            onClick = { navigator.push(Route.BadHabitDetail(habit.habitId)) },
+                            onLongClick = { quitActions.openOptions(habit) },
+                            onCraving = { quitActions.craving(habit) },
+                        )
+                    }
                 }
             }
         }

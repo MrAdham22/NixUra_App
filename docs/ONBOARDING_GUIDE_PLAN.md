@@ -1,6 +1,6 @@
 # Onboarding guide plan
 
-Written 2026-12-03. **Status: plan only, waiting for the owner's approval. No app code has changed.**
+Written 2026-12-03. **Status: option A approved by the owner on 2026-12-03 and built** (see `docs/DEVELOPMENT_STATUS.md`, "First-run guide (2026-12-03)"). One addition to the plan: a "Just say it" first step and checklist row that opens the existing voice sheet, so the AI adds the habits and events the user says (signed-in users; guests are offered sign-in). Help search matches the app's language plus each topic's keywords.
 Mockups (private page, opens on a phone): https://claude.ai/artifact/GpGCS9etQxV3CCPzr5iX3n
 
 The owner's ask: the guide shown on first launch does not really explain how to use NixUra. A new user should understand every part of the app from the start, without a 15-screen wall.
