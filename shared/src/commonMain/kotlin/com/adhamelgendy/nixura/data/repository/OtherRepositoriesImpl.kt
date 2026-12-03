@@ -232,7 +232,6 @@ class PreferencesRepositoryImpl(
             dailyCheckInMinutes = map[KEY_CHECKIN]?.toIntOrNull() ?: defaults.dailyCheckInMinutes,
             guideCompleted = map[KEY_GUIDE_DONE]?.let { it == "1" } ?: defaults.guideCompleted,
             usageStatsEnabled = map[KEY_USAGE_STATS]?.let { it == "1" } ?: defaults.usageStatsEnabled,
-            aiCoachConsent = map[KEY_AI_COACH]?.let { it == "1" },
             followSystemTheme = map[KEY_FOLLOW_SYSTEM_THEME]?.let { it == "1" } ?: defaults.followSystemTheme,
             todayNotification = map[KEY_TODAY]?.let { it == "1" } ?: defaults.todayNotification,
             todayShowStreak = map[KEY_TODAY_STREAK]?.let { it == "1" } ?: defaults.todayShowStreak,
@@ -275,8 +274,10 @@ class PreferencesRepositoryImpl(
             PreferenceEntity(KEY_TODAY, if (settings.todayNotification) "1" else "0"),
             PreferenceEntity(KEY_TODAY_STREAK, if (settings.todayShowStreak) "1" else "0"),
             PreferenceEntity(KEY_TODAY_OFFER, if (settings.todayOfferSeen) "1" else "0"),
-        ) + listOfNotNull(settings.aiCoachConsent?.let { PreferenceEntity(KEY_AI_COACH, if (it) "1" else "0") })
+        )
         dao.upsertAll(synced + local + marks)
+        // The AI coach switch was removed (2026-12-03): signed-in users always get the AI. Drop its old answer.
+        if (LEGACY_KEY_AI_COACH in before) dao.delete(LEGACY_KEY_AI_COACH)
     }
 
     internal companion object {
@@ -292,7 +293,7 @@ class PreferencesRepositoryImpl(
         const val KEY_CHECKIN = "settings.checkin_minutes"
         const val KEY_GUIDE_DONE = "settings.guide_done"
         const val KEY_USAGE_STATS = "settings.usage_stats"
-        const val KEY_AI_COACH = "settings.ai_coach"
+        const val LEGACY_KEY_AI_COACH = "settings.ai_coach"
         const val KEY_DIGITS = "settings.digits"
         const val KEY_TODAY = "settings.today"
         const val KEY_TODAY_STREAK = "settings.today_streak"
