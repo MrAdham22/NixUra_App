@@ -23,11 +23,10 @@ import com.adhamelgendy.nixura.domain.money.MoneySavedCalculator
 import com.adhamelgendy.nixura.domain.repository.EventRepository
 import com.adhamelgendy.nixura.domain.repository.GoodHabitRepository
 import com.adhamelgendy.nixura.domain.repository.HabitTrackingRepository
-import com.adhamelgendy.nixura.domain.repository.PreferencesRepository
 import com.adhamelgendy.nixura.domain.time.CivilCalendar
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
@@ -121,25 +120,11 @@ class BuildAiContextUseCase(
     }
 }
 
-/** AI or offline coach for this user, live: it changes when they sign in or out, or answer the consent question. */
-class ObserveAiModeUseCase(
-    private val sessions: SessionManager,
-    private val preferences: PreferencesRepository,
-) {
-    operator fun invoke(): Flow<AiMode> = combine(sessions.state, preferences.observeSettings()) { session, settings ->
-        when {
-            session !is SessionState.SignedIn -> AiMode.Guest
-            settings.aiCoachConsent == null -> AiMode.NeedsConsent
-            settings.aiCoachConsent -> AiMode.On
-            else -> AiMode.Declined
-        }
-    }.distinctUntilChanged()
-}
-
-class SetAiConsentUseCase(private val preferences: PreferencesRepository) {
-    suspend operator fun invoke(agreed: Boolean) {
-        preferences.saveSettings(preferences.observeSettings().first().copy(aiCoachConsent = agreed))
-    }
+/** AI or offline coach for this user, live: the AI while signed in, the offline coach for guests. */
+class ObserveAiModeUseCase(private val sessions: SessionManager) {
+    operator fun invoke(): Flow<AiMode> = sessions.state
+        .map { if (it is SessionState.SignedIn) AiMode.On else AiMode.Guest }
+        .distinctUntilChanged()
 }
 
 class GetAiQuotaUseCase(private val gateway: AiCoachGateway) {

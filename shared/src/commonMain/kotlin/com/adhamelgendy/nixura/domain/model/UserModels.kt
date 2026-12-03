@@ -21,11 +21,6 @@ data class AppSettings(
     val guideCompleted: Boolean = false,
     /** Anonymous usage stats (Firebase Analytics). On by default (owner decision 2026-11-23); per device, never synced. */
     val usageStatsEnabled: Boolean = true,
-    /**
-     * The real AI coach: `null` = not asked yet, `true` = the user agreed that messages and habit data go to online AI
-     * services, `false` = declined (offline coach only). Per device, never synced.
-     */
-    val aiCoachConsent: Boolean? = null,
     /** The opt-in "Today" notification on the lock screen. Per device, never synced. */
     val todayNotification: Boolean = false,
     /** Today also shows the longest quit streak, without a name. Off until the user asks for it. Per device. */

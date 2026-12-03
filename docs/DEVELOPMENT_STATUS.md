@@ -36,6 +36,31 @@ The owner found the ongoing "Today" notification messy ("a pile of text upon eac
   Verified: 865 tests, 0 failures; `assembleDebug`; on the Oppo: Workout off → "0 of 6 done" without its ring, back
   on → "0 of 7 done".
 
+## Settings: AI coach switch removed, usage stats moved (2026-12-03)
+
+Owner decisions (2026-12-03):
+
+- **AI coach:** signed-in users always get the real AI coach; there is no on/off switch. The consent is part of the
+  terms accepted at sign-up and sign-in: `AuthTermsNote` (`presentation/auth/AuthScreens.kt`) shows the agree line,
+  the Terms / Privacy links and `authAiNote` (what is sent to the AI) on both screens (Google or Facebook sign-in
+  can make an account from the sign-in screen). `AiMode` is now only Guest / On, read from the session;
+  `AppSettings.aiCoachConsent`, `SetAiConsentUseCase`, the consent sheet (`AiConsentContent`), `VoiceStage.NeedsConsent`
+  and their strings are gone. The old `settings.ai_coach` row is deleted on the next settings save. Users who had
+  turned the AI off now get it (owner accepted; the terms and privacy policy say so). Guests keep the offline coach
+  and see a "Get the AI coach" card on the coach welcome that opens sign-in.
+- **Usage stats:** the "Share anonymous usage stats" card left the Settings list. One quiet line with a switch sits
+  under Settings > Account > Legal > Privacy Policy (`UsageStatsOptOut` in `AccountScreens.kt`), because Play and EU
+  rules expect a way to turn analytics off. Still on by default.
+- **Legal text:** `docs/legal/TERMS_OF_USE.md` has a new item 4 "The AI coach" (later items renumbered),
+  `PRIVACY_POLICY.md` and `PLAY_DATA_SAFETY.md` give the new paths; both dated 3 December 2026. `LegalContent.kt` and
+  `hosting/public/*.html` regenerated. **Deployed 2026-12-04** with the owner's OK (`firebase deploy --only hosting
+  --project nixura`, after PR #39 merged); nixura.web.app/terms and /privacy now show the 3 December 2026 text.
+- **Verification:** `:shared:testAndroidHostTest` (858 tests, 0 failures) and `:androidApp:assembleDebug` passed on
+  Windows. **Checked on the owner's phone (2026-12-04, debug build via `installDebug`):** Settings no longer shows the
+  AI coach or usage-stats switches, the quiet usage-stats switch sits under Settings > Account > Privacy Policy, and
+  the AI note shows on the sign-up and sign-in screens (owner-confirmed). iOS not compiled (needs a Mac;
+  the change is in `commonMain` only).
+
 ## Release readiness for Google Play (2026-12-01)
 
 Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as

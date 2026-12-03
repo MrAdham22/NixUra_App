@@ -415,7 +415,6 @@ object ArabicStrings : Strings() {
     override val coachTitleOffline: String = "المدرّب"
     override val coachInputHint: String = "اطلب مساعدة أو خطة أو دفعة حماس…"
     override val coachOfflineNote: String = "تُكتب الردود على جهازك. خاصة بك، لكنها لا تغني عن الرعاية المتخصصة."
-    override val coachModeOfflineShort: String = "دون اتصال · خاص، على جهازك"
     override val coachPickHabit: String = "اختر عادة تتحدث عنها"
 
     // What happens if I stop for ...
@@ -551,6 +550,8 @@ object ArabicStrings : Strings() {
     override val authShowPassword: String = "أظهر كلمة المرور"
     override val authHidePassword: String = "أخفِ كلمة المرور"
     override val authAgreeText: String = "بإنشاء حساب فأنت توافق على"
+    override val authSignInAgreeText: String = "بتسجيل الدخول فأنت توافق على"
+    override val authAiNote: String = "يشمل حسابك مدرّب الذكاء الاصطناعي: تُرسل رسائلك إلى المدرّب وملاحظاتك الصوتية وأسماء عاداتك وأرقامها وعناوين مناسباتك وتواريخها إلى خدمات ذكاء اصطناعي على الإنترنت لكتابة الردود. لا يُرسل اسمك ولا بريدك ولا حسابك أبدًا. قد يخطئ الذكاء الاصطناعي، وهو ليس طبيبًا."
     override val authTermsLink: String = "شروط الاستخدام"
     override val authPrivacyLink: String = "سياسة الخصوصية"
     override val authAnd: String = "و"
@@ -599,7 +600,6 @@ object ArabicStrings : Strings() {
     override val errEmailInUse: String = "لهذا البريد حساب في NixUra بالفعل. سجّل الدخول بدلًا من ذلك، بكلمة المرور أو عبر Google أو Facebook إن كنت استخدمت أحدهما."
     override val errRecentLogin: String = "حفاظًا على أمانك، سجّل الخروج ثم الدخول مجددًا، وحاول بعدها."
     override val usageStatsToggle: String = "شارك إحصاءات استخدام مجهولة"
-    override val usageStatsHint: String = "مثل الشاشات التي تُفتح وعدد المرات، لتحسين NixUra. لا تشمل عاداتك أو ملاحظاتك أو محادثاتك أبدًا. يمكنك إيقافها في أي وقت."
     override fun errLocked(seconds: Int?): String =
         if (seconds == null) "محاولات كثيرة. حاول لاحقًا." else "محاولات كثيرة. حاول بعد ${nMinutes(((seconds + 59) / 60).toLong())}."
     override val errRateLimited: String = "طلبات كثيرة. انتظر قليلًا."
@@ -849,19 +849,11 @@ object ArabicStrings : Strings() {
     override fun agoDays(n: Long): String = "قبل ${nDays(n)}"
 
     // AI coach, progress cards and voice notes
-    override val aiConsentTitle: String = "تشغيل مدرّب الذكاء الاصطناعي؟"
-    override val aiConsentPoints: List<String> = listOf(
-        "تُرسل رسائلك وملاحظاتك الصوتية وأسماء عاداتك وأرقامها وعناوين مناسباتك وتواريخها إلى خدمات ذكاء اصطناعي على الإنترنت لكتابة الرد.",
-        "لا يُرسل اسمك ولا بريدك ولا حسابك أبدًا. ولا تُحفظ التسجيلات الصوتية على هاتفك.",
-        "قد يخطئ الذكاء الاصطناعي، وهو ليس طبيبًا. يمكنك إيقافه من الإعدادات في أي وقت، والمدرّب دون اتصال يعمل دائمًا.",
-    )
-    override val aiConsentAgree: String = "شغّل مدرّب الذكاء الاصطناعي"
-    override val aiConsentDecline: String = "أبقِ المدرّب دون اتصال"
-    override val aiSettingTitle: String = "مدرّب الذكاء الاصطناعي"
-    override val aiSettingHint: String = "ردود حقيقية وملاحظات صوتية. يرسل رسائلك وبيانات عاداتك إلى خدمات ذكاء اصطناعي على الإنترنت. يحتاج إلى حساب."
     override val coachModeAi: String = "متصل"
     override fun coachModeAiLeft(left: Int): String = "بقيت ${messages(left.toLong())} اليوم"
     override val coachModeGuest: String = "دون اتصال · سجّل الدخول لردود الذكاء الاصطناعي"
+    override val coachGuestAiTitle: String = "احصل على مدرّب الذكاء الاصطناعي"
+    override val coachGuestAiBody: String = "سجّل الدخول لتحصل على ردود حقيقية من الذكاء الاصطناعي وملاحظات صوتية. ويبقى المدرّب دون اتصال معك في كل الأحوال."
     override val coachNoticeLimit: String = "استخدمت رسائل الذكاء الاصطناعي لهذا اليوم. سيرد المدرّب دون اتصال حتى الغد."
     override val coachNoticeResting: String = "مدرّب الذكاء الاصطناعي يستريح الآن، فردّ المدرّب دون اتصال."
     override val coachNoticeOffline: String = "لا يوجد اتصال بالإنترنت، فردّ المدرّب دون اتصال."
