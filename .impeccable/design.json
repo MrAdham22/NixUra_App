@@ -132,6 +132,26 @@
           "#F1F0F4"
         ]
       },
+      "sky-top": {
+        "role": "neutral",
+        "displayName": "Night Sky Top",
+        "canonical": "#151230"
+      },
+      "sky-bottom": {
+        "role": "neutral",
+        "displayName": "Night Sky Bottom",
+        "canonical": "#241B42"
+      },
+      "frost": {
+        "role": "neutral",
+        "displayName": "Frost",
+        "canonical": "rgba(38, 34, 72, 0.58)"
+      },
+      "frost-edge": {
+        "role": "neutral",
+        "displayName": "Frost Edge",
+        "canonical": "rgba(255, 255, 255, 0.14)"
+      },
       "text-primary": {
         "role": "neutral",
         "displayName": "Moon White",

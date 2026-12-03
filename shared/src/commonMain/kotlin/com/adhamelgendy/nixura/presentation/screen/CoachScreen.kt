@@ -243,6 +243,7 @@ fun CoachScreen(navigator: Navigator) {
                 placeholder = s.coachInputHint,
                 maxLength = 500,
                 modifier = Modifier.weight(1f),
+                frosted = true,
             )
             // Only Send here: the voice note (say habits to add) lives on Home, not in the chat.
             NixIconButton(

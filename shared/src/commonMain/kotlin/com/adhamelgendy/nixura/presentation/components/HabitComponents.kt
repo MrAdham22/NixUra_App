@@ -655,6 +655,7 @@ fun GoodHabitCard(
         onLongClick = onLongClick,
         paint = look.paint,
         lift = look.background,
+        frosted = true,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (habit.fillStyle == GoodHabitFillStyle.PRAYER) {
@@ -783,6 +784,7 @@ fun EventCard(
         onLongClick = onLongClick,
         borderColor = look.edge,
         lift = if (passed) Color.Black else look.glow,
+        frosted = true,
         paint = Modifier.clip(shape).drawWithCache {
             val fill = Brush.linearGradient(listOf(look.start, look.end), Offset.Zero, Offset(size.width, size.height))
             val glow = Brush.radialGradient(

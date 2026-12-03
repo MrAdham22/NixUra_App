@@ -162,6 +162,18 @@ fun SettingsScreen(navigator: Navigator) {
                 }
             }
         }
+        NixCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NixIconView(NixIcon.Sparkle, c.accent, size = 22.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(s.nightSkyTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                    Text(s.nightSkyHint, style = NixType.Small, color = c.textMuted)
+                }
+                Spacer(Modifier.width(8.dp))
+                NixSwitch(settings.nightSkyEnabled, vm::onNightSky)
+            }
+        }
 
         SectionLabel(s.notifications)
         NixCard {

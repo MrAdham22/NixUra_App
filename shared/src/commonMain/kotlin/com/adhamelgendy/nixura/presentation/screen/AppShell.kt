@@ -1,6 +1,10 @@
 package com.adhamelgendy.nixura.presentation.screen
 
 import com.adhamelgendy.nixura.presentation.components.LocalAnimationsRunning
+import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
+import com.adhamelgendy.nixura.presentation.components.sky.NightSkyHost
+import com.adhamelgendy.nixura.presentation.components.sky.SkyCopy
+import com.adhamelgendy.nixura.presentation.navigation.skyStrength
 import androidx.compose.runtime.derivedStateOf
 import kotlin.math.abs
 import androidx.compose.foundation.interaction.DragInteraction
@@ -223,7 +227,8 @@ fun AppRoot() {
             val inMainApp = state.loaded && session !is SessionState.Loading && authPromptSeen != null && !inGate
             val guideActive = inMainApp && !state.settings.guideCompleted
             val guideTargets = remember { GuideTargets() }
-            Box(Modifier.fillMaxSize().background(Nix.colors.background)) {
+            // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
+            NightSkyHost(enabled = state.settings.nightSkyEnabled) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -277,13 +282,19 @@ private fun MainContent(navigator: Navigator) {
     // All pager tabs share one state (Route.Home stands for "the tab host"), so swiping/tapping between them never
     // animates the whole screen; only entering/leaving the host (detail screens, Profile, Settings, the Coach) does.
     val host: Route = if (MainTabs.isPagerTab(route)) Route.Home else route
+    val sky = LocalNightSky.current
+    androidx.compose.runtime.SideEffect { sky?.show(host.skyStrength()) }
+    LaunchedEffect(host, sky) { sky?.settleScroll() }
     AnimatedContent(
         targetState = NavEntry(host, navigator.stack.size),
         contentKey = { it.route },
         transitionSpec = { navTransition(reducedMotion) },
         label = "route",
     ) { entry ->
-        Box(Modifier.fillMaxSize().background(Nix.colors.background)) {
+        // Over the sky the screens are see-through; while one slides over another, each carries a still copy of the
+        // sky so the two never show through each other (as the solid background did).
+        Box(Modifier.fillMaxSize().then(if (sky == null) Modifier.background(Nix.colors.background) else Modifier)) {
+            if (sky != null && transition.isRunning) SkyCopy(Modifier.matchParentSize())
             if (entry.route == Route.Home) {
                 TabsHost(navigator, initialTab = if (MainTabs.isPagerTab(navigator.current)) navigator.current else Route.Home)
             } else {

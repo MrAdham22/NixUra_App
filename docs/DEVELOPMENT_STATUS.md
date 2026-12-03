@@ -2,6 +2,40 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Night sky background (2026-12-04)
+
+Owner-approved design (mock `docs/design/night-sky-background-mock.html` on `claude/streak-rewards-design-c06aaa`):
+the dark theme's solid navy background is replaced by a layered night sky. Code: `presentation/components/sky`
+(`NightSkyHost`, `FrostedBackdrop`, `SkyCopy`, pure math in `SkyMath.kt`), `navigation/RouteSky.kt`, platform ports
+`rememberDeviceTilt2D` (`DeviceTilt.*`) and `rememberPowerSaveMode` (`PowerSave.*`).
+
+- **Owner decisions (2026-12-04):** Balanced on Home and the tab pages, Quiet on text-heavy screens (Coach, Settings,
+  forms, details) and while a sheet is open, with the mock's numbers. Meteors every 9 to 20 s at random, at a random
+  place fully on screen, **on Quiet screens too** (owner answer in this session), never under reduced motion or
+  battery saver. Frosted plain cards, good-habit and event cards, the nav bar and the Coach input; quit cards stay
+  opaque. Depth from scroll (0.04 / 0.11 / 0.22) and tilt; still under reduced motion. Settings > Appearance >
+  "Night sky background", on by default, per device (`settings.night_sky` in `preferences`; no Room change).
+- **Choices made here (owner may change):** the four tab pages (Home, Quit, Build, Events) are Balanced, every other
+  route Quiet. The light theme has no sky. The sign-in screens keep their own solid background. Coach chat bubbles
+  and quick-action tiles stay solid (not in the frosted list). Battery saver also stops twinkles and tilt, not only
+  meteors. The middle and near star layers are recorded drawing layers moved by `graphicsLayer`, not bitmaps: a
+  full-resolution star bitmap would cost ~10 MB per layer; only the soft far layer is a cached bitmap (~3 MB per
+  strength at 1.25 px per dp).
+- **Bug found and fixed while checking on the phone:** fading layers with `graphicsLayer { alpha }` made Android keep
+  offscreen buffers (the middle layer is two screens tall), +47 MB graphics memory. With
+  `CompositingStrategy.ModulateAlpha` the sky's graphics memory is within noise of the sky switched off (129 MB on,
+  140 MB off in the same session).
+- **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
+  `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
+  `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards
+  and nav bar, quit cards opaque), Coach (Quiet, frosted input, text reads), Settings (Quiet, frosted groups, the new
+  switch; off gives plain navy and keeps the scroll place, on brings the sky back), the account sheet stays solid.
+  Jank in a Home scroll test was not worse than with the sky off (35% vs 52% on this loaded debug build).
+  **Not checked on a device:** a meteor passing (random, 1.1 s), tilt depth, the slide copy mid-transition, blur on
+  Android below 12 (should show the sky sharp), Arabic/RTL screens. **iOS unverified** (not built; needs a Mac):
+  run `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` and the Xcode app; check Core Motion
+  tilt direction and Low Power Mode.
+
 ## Settings: AI coach switch removed, usage stats moved (2026-12-03)
 
 Owner decisions (2026-12-03):
