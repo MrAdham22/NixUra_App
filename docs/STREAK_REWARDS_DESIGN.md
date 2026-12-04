@@ -234,3 +234,17 @@ Why the prototype figures look poor: each one is about 30 points typed by hand a
 Proposed split for item 4 (to finalise after the art direction):
 - **Quit habits:** Little Bear (Direction), Northern Crown (Healing), Eagle (Rising), Swan (Change), Andromeda (Freedom), Perseus (Wisdom), the Healer (Health), Hercules (Strength), Orion (Endurance); Phoenix (Rebirth) after a comeback.
 - **Good habits:** Lyre (Calm), Arrow (Focus), Dove (Hope), Pleiades (Togetherness), Lion (Courage), Pegasus (Lightness), Dolphin (Joy), Boötes, the herdsman (Patience).
+
+### Owner's painted art and the record token (2026-12-04, sample for review)
+The owner made a painted picture for every constellation in the list (19 pictures, kept outside the repo in `D:\Career_development\Claude_app_dev\Constellations`). Sample: `docs/design/constellation-art-and-record-token.html` (published at https://claude.ai/artifact/G1HMzwPZ5EHJinThZAgv2P), using Phoenix and Little Bear.
+- **How the art works in the app:** the painting is the bottom layer, as an image. The stars, lines and motion are drawn in code on top, at the star positions in the painting. Unfinished figure: only the lit stars and lines, plus a faint shadow of the painting that grows each day. Last star: a flash, the full painting fades in, and the story card slides up. This replaces options A–D above if the owner approves.
+- **Stars follow the painting, not the real sky.** The pictures place stars where they look good. Recommended: follow the paintings, so the art always matches the lit stars.
+- **What the final pictures need:** no title or banner text (removed by hand in the sample), square format, about 100 KB each as WebP (about 2 MB for all 19). A separate faint version of each would improve the in-between days.
+- **Open points for the owner:** two pictures are named "Arrow" (one is an arrow, one is an archer, Sagittarius, not in the list); many pictures use Greek temple ruins, while the other rewards are Arabic; if an image tool made them, check its terms allow use in a paid app.
+
+**Further Than Ever / أبعد من أي وقت (owner idea, 2026-12-04).** A coin earned when, after a slip, a streak passes the best streak ever reached on that habit.
+- The old best must be at least 3 days. It can be earned again with each new record after another slip; each record is higher than the last, so it cannot be farmed.
+- The back shows both numbers ("12 → 13 days") and the date. Quit habits: Night Journey style with a star; good habits: Moon Dinar style with a crescent.
+- The Phoenix marks coming back; this coin marks going further than before.
+- Quote: "You fell, got up, and went further than you had ever gone. The old record was never your limit." / «السقوط لم يكن النهاية. الطريق امتد هذه المرة أبعد من أي مرة سابقة، والرقم القديم لم يكن الحد.»
+- Needs the best streak and the slip count per habit in the reward state (part of the planned Room migration).
