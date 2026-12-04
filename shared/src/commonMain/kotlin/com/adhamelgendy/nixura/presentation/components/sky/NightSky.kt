@@ -35,13 +35,11 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
@@ -84,8 +82,9 @@ import kotlin.random.Random
 val LocalNightSky = staticCompositionLocalOf<NightSkyState?> { null }
 
 /**
- * Whether the floating nav bar is frosted glass that blurs the page under it: always over the night sky, and with the
- * sky off too while the "Glass nav bar" setting is on (owner decision 2026-12-04; dark theme, where a live blur works).
+ * Whether the floating nav bar is frosted glass that blurs the page under it: only while the "Glass nav bar" setting
+ * is on, with the night sky on or off (owner decision 2026-12-04; dark theme). Without the sky it needs a live blur
+ * (Android 12+ and iOS); off, the bar is solid even over the night sky.
  */
 val LocalGlassNavBar = staticCompositionLocalOf { false }
 
@@ -251,8 +250,7 @@ internal class SkyGeometry(val screen: IntSize, val density: Float) {
 }
 
 /**
- * The whole app sits on this: the night sky with its layers, a dawn glow at the bottom and a veil under the status
- * bar, or the plain theme background when [enabled] is false or the theme is light. Scrolling any list inside moves
+ * The whole app sits on this: the night sky (one navy colour with star layers) and a veil under the status bar, or the plain theme background when [enabled] is false or the theme is light. Scrolling any list inside moves
  * the layers at different speeds; so does tilting the phone. Still under reduced motion; no meteors, twinkles or
  * tilt under battery saver.
  */
@@ -274,7 +272,7 @@ fun NightSkyHost(enabled: Boolean, modifier: Modifier = Modifier, glassNavBar: B
             ),
     ) {
         if (state != null) SkyLayers(state)
-        val glassBar = state != null || (glassNavBar && c.isDark && backdropBlurSupported)
+        val glassBar = glassNavBar && c.isDark && (state != null || backdropBlurSupported)
         CompositionLocalProvider(LocalNightSky provides state, LocalGlassNavBar provides glassBar, content = content)
     }
 }
@@ -363,7 +361,7 @@ private fun SkyLayers(state: NightSkyState) {
         }
     }
 
-    // Far: gradient, nebula, dust and dim stars (bitmap).
+    // Far: flat navy, a faint milky band of dust and dim stars (bitmap).
     Spacer(
         Modifier.overscan(g, g.layerH)
             .graphicsLayer { val o = state.farOffset(g); translationX = o.x; translationY = o.y }
@@ -384,9 +382,6 @@ private fun SkyLayers(state: NightSkyState) {
             }
             .drawBehind { drawMid(state.mid, g, SkyParams.Quiet.midStars until state.mid.size, 1f) },
     )
-    // Dawn glow and hills: they stay put.
-    Spacer(Modifier.overscan(g, g.layerH).graphicsLayer { alpha = SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, state.balance); compositingStrategy = CompositingStrategy.ModulateAlpha }.drawBehind { drawHorizon(g) })
-    Spacer(Modifier.overscan(g, g.layerH).graphicsLayer { alpha = SkyMotion.lerp(SkyParams.Quiet.hills, SkyParams.Balanced.hills, state.balance); compositingStrategy = CompositingStrategy.ModulateAlpha }.drawBehind { drawHills(g) })
     // Near twinkling stars.
     Spacer(
         Modifier.overscan(g, g.layerH * 2)
@@ -434,8 +429,8 @@ fun Modifier.frostSource(source: FrostSource, enabled: Boolean): Modifier {
 }
 
 /**
- * The glass under a frosted surface: the sky as frosted glass sees it at this spot (soft nebula, stars as small
- * lights, the dawn glow), then [tint]. With [behind] (the nav bar over the pages) the page under it shows too, under a
+ * The glass under a frosted surface: the sky as frosted glass sees it at this spot (a faint haze, stars as small
+ * lights), then [tint]. With [behind] (the nav bar over the pages) the page under it shows too, under a
  * live blur (Android 12+ and iOS; older Android shows the frosted sky only). Stars slide by under the glass as the page
  * scrolls. Where there is no sky here (light theme, setting off, inside a sheet or dialog window) it is [solid]. Put
  * it first in a Box, with `Modifier.matchParentSize()`, and give the Box a [frostRim].
@@ -489,7 +484,7 @@ fun FrostedBackdrop(
     )
 }
 
-/** The frosted pictures as seen from [p], a point of the sky: one image draw per picture, then the dawn glow. */
+/** The frosted pictures as seen from [p], a point of the sky: one image draw per picture. */
 private fun DrawScope.drawFrostAt(sky: NightSkyState, p: Offset) {
     val g = sky.geometry ?: return
     val b = sky.balance
@@ -513,7 +508,6 @@ private fun DrawScope.drawFrostAt(sky: NightSkyState, p: Offset) {
         image(sky.frostStarsQuiet, y, 1f)
         image(sky.frostStarsExtra, y, b)
     }
-    translate(x.toFloat(), top) { drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, b)) }
 }
 
 /**
@@ -545,10 +539,6 @@ private fun DrawScope.drawSkyAt(sky: NightSkyState, p: Offset) {
     translate(origin.x + mid.x, origin.y + mid.y) {
         drawMid(sky.mid, g, 0 until SkyParams.Quiet.midStars, 1f)
         drawMid(sky.mid, g, SkyParams.Quiet.midStars until sky.mid.size, sky.balance)
-    }
-    translate(origin.x, origin.y) {
-        drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, sky.balance))
-        drawHills(g, SkyMotion.lerp(SkyParams.Quiet.hills, SkyParams.Balanced.hills, sky.balance))
     }
     val near = sky.nearOffset(g)
     translate(origin.x + near.x, origin.y + near.y) { drawNear(sky, g) }
@@ -583,19 +573,15 @@ private fun DrawScope.drawFarImages(state: NightSkyState, dstOffset: IntOffset) 
     }
 }
 
-/** Draws the far layer into a new bitmap (gradient, plum nebula, a milky band of dust, dim stars). Any thread. */
+/** Draws the far layer into a new bitmap (flat navy, a faint milky band of dust, dim stars). Any thread. */
 internal fun drawFarBitmap(g: SkyGeometry, params: SkyParams): ImageBitmap {
     val w = (g.layerW * g.farScale).roundToInt().coerceAtLeast(1)
     val h = (g.layerH * g.farScale).roundToInt().coerceAtLeast(1)
     val image = ImageBitmap(w, h)
     CanvasDrawScope().draw(Density(g.density * g.farScale), LayoutDirection.Ltr, Canvas(image), Size(w.toFloat(), h.toFloat())) {
-        drawRect(Brush.verticalGradient(0f to Color(0xFF151230), 0.55f to NixUraPalette.Navy, 1f to Color(0xFF241B42)))
+        // One colour, no nebula or dawn glow (owner, 2026-12-04).
+        drawRect(NixUraPalette.Navy)
         val field = SkyField.far(params, size.width, size.height)
-        for (blob in field.blobs) {
-            val color = Color(0xFF000000.toInt() or blob.rgb)
-            val center = Offset(blob.x * size.width, blob.y * size.height)
-            drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.55f * params.nebula), color.copy(alpha = 0f)), center, blob.radius * size.width))
-        }
         val dustSide = 0.8.dp.toPx()
         for (d in field.dust) drawRect(Color(0xFFE8DCF0).copy(alpha = d.alpha), Offset(d.x, d.y), Size(dustSide, dustSide))
         for (s in field.stars) drawCircle(Color(0xFFECE6F5).copy(alpha = s.alpha), s.radiusDp.dp.toPx(), Offset(s.x, s.y))
@@ -604,17 +590,12 @@ internal fun drawFarBitmap(g: SkyGeometry, params: SkyParams): ImageBitmap {
 }
 
 /**
- * The far layer as frosted glass sees it, small and soft (any thread): the gradient, the nebula a touch richer (the
- * mock's saturate(1.25)) and the milky band as a haze. No single stars: frost melts dim points away.
+ * The far layer as frosted glass sees it, small and soft (any thread): flat navy and the milky band as a haze. No single
+ * stars: frost melts dim points away.
  */
 internal fun drawFrostFar(g: SkyGeometry, params: SkyParams): ImageBitmap = frostCanvas(g) {
-    drawRect(Brush.verticalGradient(0f to Color(0xFF151230), 0.55f to NixUraPalette.Navy, 1f to Color(0xFF241B42)))
+    drawRect(NixUraPalette.Navy)
     val field = SkyField.far(params, size.width, size.height)
-    for (blob in field.blobs) {
-        val color = Color(0xFF000000.toInt() or blob.rgb)
-        val center = Offset(blob.x * size.width, blob.y * size.height)
-        drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.7f * params.nebula), color.copy(alpha = 0f)), center, blob.radius * size.width * 1.1f))
-    }
     val haze = 4.dp.toPx()
     for (d in field.dust) drawCircle(Color(0xFFE8DCF0).copy(alpha = d.alpha * 0.35f), haze, Offset(d.x, d.y))
 }
@@ -637,7 +618,6 @@ internal fun drawFrostStars(g: SkyGeometry, stars: List<MidStar>, mid: IntRange,
         for (i in near) {
             val s = nearStars[i]
             val center = Offset(s.x * size.width, s.y * size.height)
-            light(Blush, 0.22f, center, 20.dp.toPx())
             light(NearGlow, 0.5f, center, 11.dp.toPx())
         }
     }
@@ -653,7 +633,6 @@ private fun frostCanvas(g: SkyGeometry, block: DrawScope.() -> Unit): ImageBitma
 
 private val MidCool = Color(0xFFF5F0FF)
 private val MidWarm = Color(0xFFFFD6BE)
-private val Blush = NixUraPalette.Blush
 
 /** The middle stars [range], twice (one copy under the other, for wrapping), at [alpha]. Layer coordinates. */
 private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRange, alpha: Float) {
@@ -663,14 +642,11 @@ private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRa
         val s = stars[i]
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val r = g.px(s.radiusDp)
-        if (s.glow) {
-            drawCircle(Brush.radialGradient(listOf(Blush.copy(alpha = s.alpha * 0.3f * alpha), Blush.copy(alpha = 0f)), center, r * 5f), r * 5f, center)
-        }
         drawCircle((if (s.warm) MidWarm else MidCool).copy(alpha = s.alpha * alpha), r, center)
     }
 }
 
-private val NearGlow = Color(0xFFFFECE2)
+private val NearGlow = Color.White
 
 /** The near stars, each at its twinkle light; the Balanced extras fade with the strength. Layer coordinates. */
 private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry) {
@@ -683,56 +659,10 @@ private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry) {
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val core = g.px(s.sizeDp / 2f)
         val inner = core + g.px(7f)
-        val outer = core + g.px(17f)
-        drawCircle(Brush.radialGradient(listOf(Blush.copy(alpha = 0.25f * light), Blush.copy(alpha = 0f)), center, outer), outer, center)
         drawCircle(Brush.radialGradient(listOf(NearGlow.copy(alpha = 0.75f * light), NearGlow.copy(alpha = 0f)), center, inner), inner, center)
         drawCircle(Color.White.copy(alpha = light), core, center)
     }
 }
-
-/** The dawn glow along the bottom edge (mock: an ellipse 120% wide, 90% high, from orange through rose to nothing). */
-private fun DrawScope.drawHorizon(g: SkyGeometry, alpha: Float = 1f) {
-    if (alpha <= 0f) return
-    val boxH = g.px(260f)
-    val bottom = (g.bleedTop + g.screen.height).toFloat() + g.px(30f)
-    val w = g.layerW.toFloat()
-    val ry = boxH * 0.9f
-    val rx = w * 1.2f
-    val center = Offset(w / 2f, bottom)
-    scale(rx / ry, 1f, pivot = center) {
-        drawRect(
-            Brush.radialGradient(
-                0f to NixUraPalette.Orange.copy(alpha = 0.5f * alpha),
-                0.35f to NixUraPalette.Rose.copy(alpha = 0.35f * alpha),
-                0.7f to NixUraPalette.Purple.copy(alpha = 0f),
-                center = center,
-                radius = ry,
-            ),
-            topLeft = Offset(center.x - ry, bottom - boxH),
-            size = Size(ry * 2f, boxH),
-        )
-    }
-}
-
-/** Two faint hill silhouettes in the dawn glow (mock path, 340 × 120, stretched to 175 dp at the bottom). */
-private fun DrawScope.drawHills(g: SkyGeometry, alpha: Float = 1f) {
-    if (alpha <= 0f) return
-    val bottom = (g.bleedTop + g.screen.height).toFloat() + g.px(30f)
-    val h = g.px(175f)
-    val sx = g.layerW / 340f
-    val sy = h / 120f
-    fun path(points: List<Pair<Float, Float>>) = Path().apply {
-        points.forEachIndexed { i, (x, y) -> if (i == 0) moveTo(x * sx, bottom - h + y * sy) else lineTo(x * sx, bottom - h + y * sy) }
-        lineTo(340f * sx, bottom)
-        lineTo(0f, bottom)
-        close()
-    }
-    drawPath(path(BackHills), Color(0xFF2A1F4A), alpha = 0.7f * alpha)
-    drawPath(path(FrontHills), Color(0xFF191533), alpha = 0.95f * alpha)
-}
-
-private val BackHills = listOf(0f to 70f, 40f to 52f, 78f to 66f, 120f to 38f, 160f to 60f, 205f to 44f, 250f to 64f, 292f to 48f, 340f to 62f)
-private val FrontHills = listOf(0f to 92f, 55f to 74f, 100f to 88f, 150f to 70f, 210f to 90f, 262f to 76f, 340f to 88f)
 
 private val MeteorHead = Color(0xFFFFF0E8)
 

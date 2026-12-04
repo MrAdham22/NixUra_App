@@ -30,8 +30,8 @@ data class AppSettings(
     /** The night sky behind the app in the dark theme. On by default (owner decision 2026-12-04); per device, never synced. */
     val nightSkyEnabled: Boolean = true,
     /**
-     * The nav bar stays frosted glass (the page blurred under it) with the night sky on or off, in the dark theme. On by
-     * default (owner decision 2026-12-04); off, the bar is glass only over the night sky. Per device, never synced.
+     * The nav bar is frosted glass (the page blurred under it) with the night sky on or off, in the dark theme. On by
+     * default (owner decision 2026-12-04); off, the bar is solid, over the night sky too. Per device, never synced.
      */
     val glassNavBar: Boolean = true,
 )

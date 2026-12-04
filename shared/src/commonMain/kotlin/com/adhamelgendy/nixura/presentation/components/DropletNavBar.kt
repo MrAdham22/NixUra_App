@@ -4,7 +4,6 @@ import androidx.compose.ui.graphics.Color
 import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
 import com.adhamelgendy.nixura.presentation.components.sky.frostRim
 import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
-import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -102,9 +101,9 @@ fun DropletNavBar(
     val rim = c.accent.copy(alpha = if (c.isDark) 0.55f else 0.4f)
     val shape = RoundedCornerShape(24.dp)
 
-    // Over the night sky, or with the "Glass nav bar" setting, the bar is frosted glass (no shadow: it would show
-    // through); otherwise solid and lifted.
-    val frosted = LocalNightSky.current != null || behind != null
+    // With the "Glass nav bar" setting the bar is frosted glass (no shadow: it would show through); otherwise solid and
+    // lifted, over the night sky too.
+    val frosted = behind != null
     Box(
         Modifier
             .fillMaxWidth()

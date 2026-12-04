@@ -132,16 +132,6 @@
           "#F1F0F4"
         ]
       },
-      "sky-top": {
-        "role": "neutral",
-        "displayName": "Night Sky Top",
-        "canonical": "#151230"
-      },
-      "sky-bottom": {
-        "role": "neutral",
-        "displayName": "Night Sky Bottom",
-        "canonical": "#241B42"
-      },
       "frost": {
         "role": "neutral",
         "displayName": "Frost",

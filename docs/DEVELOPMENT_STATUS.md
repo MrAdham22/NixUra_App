@@ -52,10 +52,17 @@ the dark theme's solid navy background is replaced by a layered night sky. Code:
 - **"Glass nav bar" setting (owner request 2026-12-04, answers: glass always, on by default):** Settings >
   Appearance, under "Night sky background". On: the nav bar is frosted glass blurring the page under it with the
   night sky on or off (dark theme; Android 12+ and iOS, older Android keeps the solid bar without the sky). Off: the
-  bar is glass only over the night sky, as before. `AppSettings.glassNavBar`, key `settings.glass_nav_bar` in
+  bar was glass only over the night sky (changed the same day: off is now always solid, see below). `AppSettings.glassNavBar`, key `settings.glass_nav_bar` in
   `preferences` (per device, not synced; no Room change), `LocalGlassNavBar` from `NightSkyHost`; strings in English
   and Arabic. Checked on the phone: sky off + switch on gives the glass bar over the Quit cards; both off gives the
   solid bar; both switched back on afterwards. Light theme: not checked (the bar stays solid there by design).
+- **One-colour sky, and the switch alone decides the glass (owner, 2026-12-04, after seeing a preview on the phone):**
+  the sky is one flat Night Navy with only the stars and the faint milky band: the plum and rose nebula, the
+  top-to-bottom gradient, the dawn glow and hills at the bottom and the pink halos around stars are removed
+  (`SkyParams` keeps only star counts and the milky band's light; `MidStar` lost its glow, its random draw is kept
+  so every star stays in place). The nav bar is glass only while "Glass nav bar" is on, now also over the night
+  sky: off, it is solid with its shadow. Checked on the phone: sky on + switch off gives the solid bar, switch on
+  again gives the glass bar over the Build cards; 868 tests pass, `assembleDebug` passes.
 - **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
   `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
   `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards

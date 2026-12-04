@@ -14,16 +14,13 @@ data class SkyParams(
     val farStars: Int,
     val midStars: Int,
     val nearStars: Int,
-    /** Plum nebula strength, 0..1. */
-    val nebula: Float,
-    /** Dawn glow at the bottom edge, 0..1. */
-    val horizon: Float,
-    /** Faint hill silhouettes in the dawn glow, 0..1. */
-    val hills: Float,
+    /** Light of the faint milky band of dust, 0..1. */
+    val dust: Float,
 ) {
+    // One colour since 2026-12-04 (owner): no nebula, dawn glow or hills, only stars and the milky band.
     companion object {
-        val Quiet = SkyParams(farStars = 70, midStars = 16, nearStars = 3, nebula = 0.22f, horizon = 0.12f, hills = 0f)
-        val Balanced = SkyParams(farStars = 170, midStars = 40, nearStars = 8, nebula = 0.5f, horizon = 0.32f, hills = 0.55f)
+        val Quiet = SkyParams(farStars = 70, midStars = 16, nearStars = 3, dust = 0.35f)
+        val Balanced = SkyParams(farStars = 170, midStars = 40, nearStars = 8, dust = 0.8f)
 
         fun of(strength: SkyStrength): SkyParams = if (strength == SkyStrength.BALANCED) Balanced else Quiet
     }
@@ -47,16 +44,13 @@ class SkyRandom(seed: Int) {
 data class SkyDot(val x: Float, val y: Float, val radiusDp: Float, val alpha: Float)
 
 /** A star of the middle layer, at 0..1 of the layer's width and height. */
-data class MidStar(val x: Float, val y: Float, val radiusDp: Float, val alpha: Float, val warm: Boolean, val glow: Boolean)
+data class MidStar(val x: Float, val y: Float, val radiusDp: Float, val alpha: Float, val warm: Boolean)
 
 /** A near twinkling star, at 0..1 of the layer; it breathes between [low] and full light every [periodMillis]. */
 data class NearStar(val x: Float, val y: Float, val sizeDp: Float, val low: Float, val periodMillis: Int, val phaseMillis: Int)
 
-/** A nebula cloud of the far layer: centre at 0..1, radius as a share of the layer width, colour as RGB. */
-data class NebulaBlob(val x: Float, val y: Float, val radius: Float, val rgb: Int)
-
-/** Everything on the far layer, except its gradient. */
-data class FarField(val blobs: List<NebulaBlob>, val dust: List<SkyDot>, val stars: List<SkyDot>)
+/** Everything on the far layer, over its flat navy. */
+data class FarField(val dust: List<SkyDot>, val stars: List<SkyDot>)
 
 object SkyField {
     /** Seeds per layer: fixed, so the sky never reshuffles between screens or starts. */
@@ -64,21 +58,13 @@ object SkyField {
     const val MID_SEED = 18
     const val NEAR_SEED = 42
 
-    /** The plum and rose clouds of the mock. */
-    val blobs = listOf(
-        NebulaBlob(0.15f, 0.22f, 0.55f, 0x451952),
-        NebulaBlob(0.80f, 0.38f, 0.50f, 0x862549),
-        NebulaBlob(0.45f, 0.60f, 0.65f, 0x451952),
-        NebulaBlob(0.90f, 0.08f, 0.35f, 0xAE445A),
-    )
-
     /**
      * The far layer for a [width] × [height] layer (pixels): a faint milky band of dust along a diagonal, then
-     * scattered dim stars. Dust brightness follows the nebula strength, as in the mock.
+     * scattered dim stars.
      */
     fun far(params: SkyParams, width: Float, height: Float, seed: Int = FAR_SEED): FarField {
         val r = SkyRandom(seed)
-        val dustLight = minOf(1f, params.nebula * 1.6f)
+        val dustLight = params.dust.coerceIn(0f, 1f)
         val dust = List((params.farStars * 1.4f).toInt()) {
             val t = r.next()
             val off = (r.next() - 0.5f) * (r.next() - 0.5f) * 2f * width * 0.5f
@@ -91,11 +77,11 @@ object SkyField {
             val radius = 0.5f + r.next() * 0.5f
             SkyDot(r.next() * width, r.next() * height, radius, alpha)
         }
-        return FarField(blobs, dust, stars)
+        return FarField(dust, stars)
     }
 
     /**
-     * The middle layer: brighter stars, a quarter of them warm, a third with a soft blush glow. Every star takes the
+     * The middle layer: brighter stars, a quarter of them warm. Every star takes the
      * same number of draws, so the Quiet stars are exactly the first Balanced ones and the two strengths cross-fade.
      */
     fun mid(count: Int, seed: Int = MID_SEED): List<MidStar> {
@@ -106,8 +92,8 @@ object SkyField {
             val radius = 0.8f + r.next() * 0.7f
             val alpha = 0.45f + r.next() * 0.45f
             val warm = r.next() < 0.25f
-            val glow = r.next() < 0.3f
-            MidStar(x, y, radius, alpha, warm, glow)
+            r.next() // was the blush glow; still drawn so every star keeps its place
+            MidStar(x, y, radius, alpha, warm)
         }
     }
 
@@ -142,7 +128,7 @@ object SkyMotion {
 
     /**
      * How far the far layer has moved up for [scroll] pixels, never more than [maxShift] (its spare height under the
-     * screen): the far layer holds the nebula, which cannot repeat.
+     * screen): the far layer holds the milky band, which cannot repeat.
      */
     fun farShift(scroll: Float, maxShift: Float): Float = (scroll * FAR_SCROLL).coerceIn(0f, maxShift.coerceAtLeast(0f))
 

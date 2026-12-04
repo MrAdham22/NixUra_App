@@ -452,7 +452,7 @@ object ArabicStrings : Strings() {
     override val nightSkyTitle: String = "خلفية سماء الليل"
     override val nightSkyHint: String = "نجوم خلف التطبيق في الوضع الداكن."
     override val glassNavTitle: String = "شريط تنقل زجاجي"
-    override val glassNavHint: String = "يبقى الشريط السفلي زجاجًا مضبّبًا، مع سماء الليل أو بدونها."
+    override val glassNavHint: String = "الشريط السفلي زجاج مضبّب، مع سماء الليل أو بدونها."
     override val guideReplayHint: String = "جولة في التطبيق خلال 30 ثانية."
     override val rateAppTitle: String = "قيّم NixUra"
     override val rateAppHint: String = "تقييم سريع في المتجر يساعد غيرك على إيجاد NixUra."

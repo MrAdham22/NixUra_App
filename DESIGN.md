@@ -10,8 +10,6 @@ colors:
   blush: "#E8BCB9"
   surface: "#262248"
   surface-raised: "#312C5A"
-  sky-top: "#151230"
-  sky-bottom: "#241B42"
   frost: "rgba(38, 34, 72, 0.5)"
   frost-edge: "rgba(255, 255, 255, 0.24)"
   border: "rgba(255, 255, 255, 0.12)"
@@ -223,7 +221,7 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 
 ### Neutral
 - **Night Navy** (`navy`): the dark-theme base under the night sky (and the whole background when the sky is off), and primary text in light theme.
-- **Night Sky** (dark theme, 2026-12-04; `components/sky/NightSky.kt`): the app-wide background, from `sky-top` through navy to `sky-bottom`, with a plum nebula, three star layers, a faint dawn glow and hills at the bottom edge and a navy veil (85% to 0 over the top 120dp) so the status bar and titles read. See Elevation & Depth.
+- **Night Sky** (dark theme, 2026-12-04; `components/sky/NightSky.kt`): the app-wide background: one flat Night Navy with three star layers (owner, 2026-12-04: no nebula, dawn glow, hills or pink halos) and a navy veil (85% to 0 over the top 120dp) so the status bar and titles read. See Elevation & Depth.
 - **Frost** (`frost`, Dusk Surface at 50% over the frosted sky; edged by `frostRim`, a 0.8dp hairline of white 24% at the top fading to 4% at the bottom, `frost-edge` is its top; no sheen over the face, it read as a glow on small tiles): plain cards, good-habit and event cards (their painting at 62%; not the prayer card), the nav bar and the Coach input over the sky.
 - **Dusk Surface** (`surface`): cards, icon buttons, the nav bar, sheets (solid wherever there is no sky: light theme, the setting off, sheets and dialogs).
 - **Raised Dusk** (`surface-raised`): fields, secondary buttons, unselected chips, progress tracks.
@@ -283,8 +281,8 @@ Screens respect the safe area on both phones (`WindowInsets.safeDrawing`; the to
 ### Night sky (owner-approved 2026-12-04)
 The dark theme sits on a layered night sky instead of flat navy (mock: `docs/design/night-sky-background-mock.html` on the streak-rewards design branch). The **Earned Light** rule still leads: the sky is dim and the quit cards stay the brightest thing on screen; they are never see-through.
 
-- **Layers:** far (gradient, plum and rose nebula, a milky band of dust, dim stars; a cached bitmap at about 1.25 px per dp), middle (brighter stars, a quarter warm, a third with a blush glow) and near (a few twinkling stars with a soft glow). The dawn glow and hills along the bottom do not move.
-- **Strength:** **Balanced** on Home and the other tab pages (170 / 40 / 8 stars, nebula 0.5, dawn 0.32, hills 0.55). **Quiet** on text-heavy screens (Coach chat, Settings, forms, details) and while a sheet is open (70 / 16 / 3 stars, nebula 0.22, dawn 0.12, no hills). The two cross-fade over 600ms.
+- **Layers:** far (flat navy, a faint milky band of dust, dim stars; a cached bitmap at about 1.25 px per dp), middle (brighter stars, a quarter warm) and near (a few twinkling stars with a soft white glow). One colour (owner, 2026-12-04): the mock's plum and rose nebula, the dawn glow and hills at the bottom and the pink halos around stars were removed.
+- **Strength:** **Balanced** on Home and the other tab pages (170 / 40 / 8 stars, milky band 0.8). **Quiet** on text-heavy screens (Coach chat, Settings, forms, details) and while a sheet is open (70 / 16 / 3 stars, milky band 0.35). The two cross-fade over 600ms.
 - **Depth:** layers move with scroll (far 0.04, middle 0.11, near 0.22 of the scroll) and tilt (3 / 7 / 14 dp at full tilt, accelerometer at a low rate, paused in the background). Screens slide over a still copy of the sky.
 - **Meteors:** a shooting star every 9 to 20 seconds at random, at a random place fully on screen, on every screen with the sky (owner, 2026-12-04).
 - **Still:** with "remove animations" the sky does not move or twinkle and shows no meteors; battery saver also stops meteors, twinkles and tilt.
@@ -337,7 +335,7 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 - **Dialogs with a wheel scroll**, so the buttons stay reachable on small screens and with large text.
 
 ### Navigation
-- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow; over the night sky it is frosted instead, with no shadow, and the glass also shows the page scrolling under it under an 18dp live blur, Android 12+ and iOS; older Android shows the frosted sky only; with the sky off it stays glass over plain navy while the "Glass nav bar" setting is on, on by default, dark theme, Android 12+ and iOS) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
+- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow; while the "Glass nav bar" setting is on (on by default, dark theme) it is frosted instead, with no shadow, and the glass shows the page scrolling under it under an 18dp live blur, over the night sky or plain navy, Android 12+ and iOS; older Android shows the frosted sky only, or the solid bar without the sky; with the setting off the bar is solid, over the night sky too) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
 - **Top bar:** logo and "NixUra" on the left, avatar on the right. The avatar is a circle with a rose-to-orange gradient.
 - **Sheets:** bottom sheets with 28dp top corners and 22dp padding.
 

@@ -423,7 +423,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val nightSkyTitle: String = "Night sky background"
     open val nightSkyHint: String = "Stars behind the app in the dark theme."
     open val glassNavTitle: String = "Glass nav bar"
-    open val glassNavHint: String = "The bottom bar stays frosted glass, with or without the night sky."
+    open val glassNavHint: String = "The bottom bar is frosted glass, with or without the night sky."
     open val digitsWestern: String = "123"
     open val digitsArabic: String = "١٢٣"
     open val guideReplayHint: String = "A 30-second tour of the app."
