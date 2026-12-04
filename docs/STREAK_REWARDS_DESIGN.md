@@ -223,3 +223,14 @@ Little Bear (Direction, day 7), Northern Crown / al-Fakkah (Healing, 14), Dove (
 6. Share card: **later**. Remind the owner about it when the rewards are built.
 - Replaying old moments: yes. Sound when a coin is earned: yes. Home-screen widget: no.
 - **Constellation art is the first priority before any code.** The owner rejected the prototype figures as not good enough (the Phoenix especially). The art must be perfected first; development waits for it.
+
+### Constellation art: options (2026-12-04, waiting for the owner)
+Why the prototype figures look poor: each one is about 30 points typed by hand and smoothed by a formula. That method cannot produce illustration quality; it needs an artist's hand, not more tuning.
+- **A. An illustrator (recommended).** One artist draws every figure as vector line art in one style. We send a template per constellation (the real star positions already placed, the frame, line weights, the six colours) and a written brief. The result ships as vectors (no image files), drawn in code like the coins.
+- **B. Historic star atlases as the style source.** Public domain and beautiful: al-Ṣūfī's *Book of Fixed Stars* (10th century, Arabic, the strongest fit for NixUra) and Hevelius' *Uranographia* (1690, includes the Phoenix). An artist redraws them as clean modern line art; tracing the old engravings automatically gives messy results.
+- **C. AI image tools plus cleanup.** Fast, but the style drifts between figures and it is the "AI look" the owner wants to avoid. Not recommended.
+- **D. Hand-written vector art by the developer**, feather by feather. Better than the prototype, but not "legendary" quality for figures like the Phoenix.
+
+Proposed split for item 4 (to finalise after the art direction):
+- **Quit habits:** Little Bear (Direction), Northern Crown (Healing), Eagle (Rising), Swan (Change), Andromeda (Freedom), Perseus (Wisdom), the Healer (Health), Hercules (Strength), Orion (Endurance); Phoenix (Rebirth) after a comeback.
+- **Good habits:** Lyre (Calm), Arrow (Focus), Dove (Hope), Pleiades (Togetherness), Lion (Courage), Pegasus (Lightness), Dolphin (Joy), Boötes, the herdsman (Patience).
