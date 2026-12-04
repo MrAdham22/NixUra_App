@@ -13,7 +13,7 @@ colors:
   sky-top: "#151230"
   sky-bottom: "#241B42"
   frost: "rgba(38, 34, 72, 0.5)"
-  frost-edge: "rgba(255, 255, 255, 0.14)"
+  frost-edge: "rgba(255, 255, 255, 0.24)"
   border: "rgba(255, 255, 255, 0.12)"
   text-primary: "#F6EFEE"
   text-secondary: "#D6CCD6"
@@ -224,7 +224,7 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 ### Neutral
 - **Night Navy** (`navy`): the dark-theme base under the night sky (and the whole background when the sky is off), and primary text in light theme.
 - **Night Sky** (dark theme, 2026-12-04; `components/sky/NightSky.kt`): the app-wide background, from `sky-top` through navy to `sky-bottom`, with a plum nebula, three star layers, a faint dawn glow and hills at the bottom edge and a navy veil (85% to 0 over the top 120dp) so the status bar and titles read. See Elevation & Depth.
-- **Frost** (`frost`, Dusk Surface at 50% over the blurred sky, `frost-edge` hairline, a white sheen 9% to 0 over the top 45%): plain cards, good-habit and event cards (their painting at 62%), the nav bar and the Coach input over the sky.
+- **Frost** (`frost`, Dusk Surface at 50% over the frosted sky; edged by `frostRim`, a 0.8dp hairline of white 24% at the top fading to 4% at the bottom, `frost-edge` is its top; no sheen over the face, it read as a glow on small tiles): plain cards, good-habit and event cards (their painting at 62%; not the prayer card), the nav bar and the Coach input over the sky.
 - **Dusk Surface** (`surface`): cards, icon buttons, the nav bar, sheets (solid wherever there is no sky: light theme, the setting off, sheets and dialogs).
 - **Raised Dusk** (`surface-raised`): fields, secondary buttons, unselected chips, progress tracks.
 - **Starlight Hairline** (`border`, white at 12%): the 1dp border on almost every surface.
@@ -319,7 +319,7 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 
 ### Cards / Containers
 - **Corner Style:** 22dp.
-- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape. Over the night sky, plain cards and the good-habit and event cards are **frosted** (`NixCard(frosted)`): the whole sky under them (nebula, stars drawn as soft 9dp blooms so they survive the blur, dawn glow and hills) blurred 6dp (Android 12+ and iOS; older Android shows it sharp), the nebula saturated 1.25, then Frost and its top sheen; stars slide by under the glass as the page scrolls; the `frost-edge` hairline replaces the normal one and the lift shadow is dropped (it would show through). Quit cards stay opaque.
+- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape. Over the night sky, plain cards and the good-habit and event cards are **frosted** (`NixCard(frosted)`): the sky as frosted glass sees it (a soft nebula a touch richer, the milky band as haze, each star a small soft light with a brighter heart, the dawn glow), copied from small pre-frosted pictures so it looks the same on every Android version and on iOS and costs one image draw per card, then Frost; stars slide by under the glass as the page scrolls; the `frostRim` replaces the normal hairline and the lift shadow is dropped (it would show through). Quit cards and the prayer card stay opaque (their art is a scene of its own).
 - **Shadow Strategy:** see Elevation & Depth.
 - **Border:** 1dp hairline.
 - **Internal Padding:** 18dp (habit cards 20dp). A tappable card scales to 0.98 on press, and a long press opens its options with a firm haptic.
@@ -337,7 +337,7 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 - **Dialogs with a wheel scroll**, so the buttons stay reachable on small screens and with large text.
 
 ### Navigation
-- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow; over the night sky it is frosted instead, with no shadow) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
+- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow; over the night sky it is frosted instead, with no shadow, and the glass also shows the page scrolling under it under an 18dp live blur, Android 12+ and iOS; older Android shows the frosted sky only) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
 - **Top bar:** logo and "NixUra" on the left, avatar on the right. The avatar is a circle with a rose-to-orange gradient.
 - **Sheets:** bottom sheets with 28dp top corners and 22dp padding.
 

@@ -59,8 +59,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.components.sky.FROST_PAINT_ALPHA
-import com.adhamelgendy.nixura.presentation.components.sky.FrostEdge
 import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
+import com.adhamelgendy.nixura.presentation.components.sky.frostRim
 import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
 import androidx.compose.ui.graphics.graphicsLayer
 import com.adhamelgendy.nixura.presentation.theme.NixType
@@ -93,7 +93,7 @@ fun NixCard(
             modifier
                 .then(if (onClick != null) Modifier.pressable(pressedScale = 0.98f, onLongClick = onLongClick, onClick = onClick) else Modifier)
                 .clip(shape)
-                .border(1.dp, if (borderColor == Nix.colors.border) FrostEdge else borderColor, shape),
+                .then(if (borderColor == Nix.colors.border) Modifier.frostRim(shape) else Modifier.border(1.dp, borderColor, shape)),
         ) {
             FrostedBackdrop(shape, color, Modifier.matchParentSize())
             if (paint != null) Spacer(Modifier.matchParentSize().graphicsLayer { alpha = FROST_PAINT_ALPHA; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }.then(paint))
@@ -298,7 +298,7 @@ fun NixTextField(
                         .fillMaxWidth()
                         .clip(shape)
                         .then(if (frost) Modifier else Modifier.background(c.surfaceRaised))
-                        .border(1.dp, if (frost) FrostEdge else c.border, shape),
+                        .then(if (frost) Modifier.frostRim(shape) else Modifier.border(1.dp, c.border, shape)),
                 ) {
                     if (frost) FrostedBackdrop(shape, c.surfaceRaised, Modifier.matchParentSize())
                     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {

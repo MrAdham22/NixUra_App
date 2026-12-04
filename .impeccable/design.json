@@ -150,7 +150,7 @@
       "frost-edge": {
         "role": "neutral",
         "displayName": "Frost Edge",
-        "canonical": "rgba(255, 255, 255, 0.14)"
+        "canonical": "rgba(255, 255, 255, 0.24)"
       },
       "text-primary": {
         "role": "neutral",

@@ -1,7 +1,8 @@
 package com.adhamelgendy.nixura.presentation.components
 
 import androidx.compose.ui.graphics.Color
-import com.adhamelgendy.nixura.presentation.components.sky.FrostEdge
+import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
+import com.adhamelgendy.nixura.presentation.components.sky.frostRim
 import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
 import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
 import androidx.compose.animation.core.Animatable
@@ -73,6 +74,8 @@ fun DropletNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     reducedMotion: Boolean = false,
+    /** The pages under the bar: over the night sky the glass shows them blurred as they scroll by. */
+    behind: FrostSource? = null,
 ) {
     val c = Nix.colors
     val currentPosition by rememberUpdatedState(position)
@@ -109,9 +112,9 @@ fun DropletNavBar(
             .then(if (frosted) Modifier else Modifier.softLift(shape, Color.Black)) // it floats over the cards scrolling behind it
             .clip(shape)
             .then(if (frosted) Modifier else Modifier.background(c.surface))
-            .border(1.dp, if (frosted) FrostEdge else c.border, shape),
+            .then(if (frosted) Modifier.frostRim(shape) else Modifier.border(1.dp, c.border, shape)),
     ) {
-        if (frosted) FrostedBackdrop(shape, c.surface, Modifier.matchParentSize())
+        if (frosted) FrostedBackdrop(shape, c.surface, Modifier.matchParentSize(), behind = behind)
         Row(
             Modifier
                 .padding(6.dp)

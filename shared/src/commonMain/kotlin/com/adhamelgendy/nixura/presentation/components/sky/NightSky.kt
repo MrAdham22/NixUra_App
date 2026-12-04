@@ -3,6 +3,7 @@ package com.adhamelgendy.nixura.presentation.components.sky
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -24,14 +26,13 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
@@ -43,6 +44,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -60,6 +64,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.adhamelgendy.nixura.presentation.components.LocalAnimationsRunning
 import com.adhamelgendy.nixura.presentation.platform.TiltXY
+import com.adhamelgendy.nixura.presentation.platform.backdropBlurSupported
 import com.adhamelgendy.nixura.presentation.platform.rememberDeviceTilt2D
 import com.adhamelgendy.nixura.presentation.platform.rememberPowerSaveMode
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
@@ -77,28 +82,46 @@ import kotlin.random.Random
  */
 val LocalNightSky = staticCompositionLocalOf<NightSkyState?> { null }
 
-/** How see-through a frosted surface is: its own colour at this opacity over the blurred sky (mock: 0.58). */
+/** How see-through a frosted surface is: its own colour at this opacity over the frosted sky (mock: 0.58). */
 const val FROST_TINT_ALPHA = 0.5f
 
 /** A frosted card's own painting (good-habit fill, event gradient) at this opacity, so its colour still leads. */
 const val FROST_PAINT_ALPHA = 0.62f
 
-/** The thin light edge of a frosted surface (mock: white at 14%). */
-val FrostEdge = Color.White.copy(alpha = 0.14f)
+/**
+ * The hairline edge of a frosted surface: light catches its top edge and fades down the sides, the way a pane of glass
+ * looks. No sheen over the face: on small tiles it read as a glow (owner, 2026-12-04).
+ */
+private val FrostRim = Brush.verticalGradient(
+    0f to Color.White.copy(alpha = 0.24f),
+    0.35f to Color.White.copy(alpha = 0.08f),
+    1f to Color.White.copy(alpha = 0.04f),
+)
 
-private val FrostBlur = 6.dp
+/** The glass edge of a frosted surface; use it in place of a border. */
+fun Modifier.frostRim(shape: Shape): Modifier = border(0.8.dp, FrostRim, shape)
+
+/** Live blur of the page under the floating nav bar (the only surface that blurs live). */
+private val LensBlur = 18.dp
 
 /**
  * What the sky shows and where its layers are. One per app window, made by [NightSkyHost]. Layer pictures are drawn
  * once (the far layer into a small cached bitmap per strength, the star layers into recorded layers) and then only
  * moved: scroll, tilt and the strength fade change layer positions and opacity, never the drawing. Only the few
- * near stars (20 times a second) and a passing meteor repaint.
+ * near stars (12 times a second) and a passing meteor repaint. Frosted surfaces copy from small pre-frosted pictures.
  */
 @Stable
 class NightSkyState internal constructor() {
     internal var geometry by mutableStateOf<SkyGeometry?>(null)
     internal var farQuiet by mutableStateOf<ImageBitmap?>(null)
     internal var farBalanced by mutableStateOf<ImageBitmap?>(null)
+
+    // The sky as frosted glass sees it, drawn once, soft and small: frosted surfaces only copy a piece of these, so
+    // they cost one image draw each and need no live blur (it made scrolling lag with many cards on screen).
+    internal var frostFarQuiet by mutableStateOf<ImageBitmap?>(null)
+    internal var frostFarBalanced by mutableStateOf<ImageBitmap?>(null)
+    internal var frostStarsQuiet by mutableStateOf<ImageBitmap?>(null)
+    internal var frostStarsExtra by mutableStateOf<ImageBitmap?>(null)
 
     /** 0 = Quiet, 1 = Balanced; fades between the two. */
     internal var balance by mutableFloatStateOf(1f)
@@ -165,7 +188,17 @@ class NightSkyState internal constructor() {
         geometry = SkyGeometry(IntSize(size.width, height), density)
         farQuiet = null
         farBalanced = null
+        frostFarQuiet = null
+        frostFarBalanced = null
+        frostStarsQuiet = null
+        frostStarsExtra = null
     }
+
+    // Under frosted glass the layers follow scroll only: tilt moves them a few dp, which the frost hides, and leaving
+    // it out keeps every card from repainting while the phone is held in a hand.
+    internal fun frostFarY(g: SkyGeometry): Float = -SkyMotion.farShift(scroll, g.farMaxShift)
+
+    internal fun frostStarsY(g: SkyGeometry): Float = -SkyMotion.wrappedShift(scroll, SkyMotion.MID_SCROLL, g.layerH.toFloat())
 
     // Layer positions, in pixels, from the resting place (scroll, tilt). Read while drawing or in a graphics layer.
     internal fun farOffset(g: SkyGeometry): Offset {
@@ -186,7 +219,8 @@ class NightSkyState internal constructor() {
     internal companion object {
         const val SETTLE_MILLIS = 500
         const val FADE_MILLIS = 600
-        const val TWINKLE_STEP_MILLIS = 50L
+        /** 12 steps a second: the slowest twinkle still breathes smoothly, and the app draws fewer frames at rest. */
+        const val TWINKLE_STEP_MILLIS = 83L
     }
 }
 
@@ -204,6 +238,9 @@ internal class SkyGeometry(val screen: IntSize, val density: Float) {
 
     /** The far layer is soft: a bitmap at about 1.25 pixels per dp is enough and keeps memory low (~3 MB). */
     val farScale = minOf(1f, 1.25f / density)
+
+    /** The frosted pictures are soft by nature: 0.75 pixels per dp, scaled up smoothly, is the frost itself (~1 MB each). */
+    val frostScale = minOf(1f, 0.75f / density)
 }
 
 /**
@@ -261,12 +298,27 @@ private fun SkyLayers(state: NightSkyState) {
     LaunchedEffect(g, state.strength) {
         val strength = state.strength
         if (strength == SkyStrength.BALANCED && state.farBalanced == null) {
-            state.farBalanced = withContext(Dispatchers.Default) { drawFarBitmap(g, SkyParams.Balanced) }
+            val (far, frost) = withContext(Dispatchers.Default) { drawFarBitmap(g, SkyParams.Balanced) to drawFrostFar(g, SkyParams.Balanced) }
+            state.farBalanced = far
+            state.frostFarBalanced = frost
         } else if (strength == SkyStrength.QUIET && state.farQuiet == null) {
-            state.farQuiet = withContext(Dispatchers.Default) { drawFarBitmap(g, SkyParams.Quiet) }
+            val (far, frost) = withContext(Dispatchers.Default) { drawFarBitmap(g, SkyParams.Quiet) to drawFrostFar(g, SkyParams.Quiet) }
+            state.farQuiet = far
+            state.frostFarQuiet = frost
+        }
+        if (state.frostStarsQuiet == null) {
+            val quiet = 0 until SkyParams.Quiet.midStars
+            val extra = SkyParams.Quiet.midStars until state.mid.size
+            val quietNear = 0 until SkyParams.Quiet.nearStars
+            val extraNear = SkyParams.Quiet.nearStars until state.near.size
+            val (q, e) = withContext(Dispatchers.Default) {
+                drawFrostStars(g, state.mid, quiet, state.near, quietNear) to drawFrostStars(g, state.mid, extra, state.near, extraNear)
+            }
+            state.frostStarsQuiet = q
+            state.frostStarsExtra = e
         }
     }
-    // Twinkles: a slow step (20 a second), not every frame.
+    // Twinkles: a slow step (12 a second), not every frame.
     LaunchedEffect(ambient) {
         while (ambient) {
             delay(NightSkyState.TWINKLE_STEP_MILLIS)
@@ -346,25 +398,61 @@ private fun Modifier.overscan(g: SkyGeometry, height: Int): Modifier = layout { 
 }
 
 /**
- * The sky under a frosted surface: the whole sky at this spot (nebula, stars as soft blooms, the dawn glow), blurred
- * (Android 12+ and iOS; older Android shows it sharp), then [tint] and a faint sheen along the top edge, so stars
- * slide by under the glass as the page scrolls. Where there is no sky here (light theme, setting off, inside a sheet or dialog window) it is
- * [solid]. Put it first in a Box, with `Modifier.matchParentSize()`.
+ * Content that a frosted surface floating over it shows blurred: the pages under the nav bar. Mark the content with
+ * [frostSource] and pass this to [FrostedBackdrop] as `behind`.
+ */
+@Stable
+class FrostSource {
+    internal var layer: GraphicsLayer? = null
+    internal var position by mutableStateOf<Offset?>(null)
+}
+
+/**
+ * Records this content so a [FrostedBackdrop] over it can show it blurred. The content still draws as before, once;
+ * the surface over it replays the same recording, so nothing is drawn twice when the page changes. No effect without
+ * the sky.
  */
 @Composable
-fun FrostedBackdrop(shape: Shape, solid: Color, modifier: Modifier = Modifier, tint: Color = solid.copy(alpha = solid.alpha * FROST_TINT_ALPHA)) {
+fun Modifier.frostSource(source: FrostSource): Modifier {
+    val sky = LocalNightSky.current ?: return this
+    val layer = rememberGraphicsLayer()
+    SideEffect { source.layer = layer }
+    return this
+        .onGloballyPositioned { val p = sky.positionOf(it); if (p != source.position) source.position = p }
+        .drawWithContent {
+            layer.record { this@drawWithContent.drawContent() }
+            drawLayer(layer)
+        }
+}
+
+/**
+ * The glass under a frosted surface: the sky as frosted glass sees it at this spot (soft nebula, stars as small
+ * lights, the dawn glow), then [tint]. With [behind] (the nav bar over the pages) the page under it shows too, under a
+ * live blur (Android 12+ and iOS; older Android shows the frosted sky only). Stars slide by under the glass as the page
+ * scrolls. Where there is no sky here (light theme, setting off, inside a sheet or dialog window) it is [solid]. Put
+ * it first in a Box, with `Modifier.matchParentSize()`, and give the Box a [frostRim].
+ */
+@Composable
+fun FrostedBackdrop(
+    shape: Shape,
+    solid: Color,
+    modifier: Modifier = Modifier,
+    tint: Color = solid.copy(alpha = solid.alpha * FROST_TINT_ALPHA),
+    behind: FrostSource? = null,
+) {
     val sky = LocalNightSky.current
     if (sky == null) {
         Spacer(modifier.background(solid, shape))
         return
     }
     val position = remember { mutableStateOf<Offset?>(null) }
-    val blur = with(LocalDensity.current) { FrostBlur.toPx() }
+    val lens = behind != null && backdropBlurSupported
+    val blur = with(LocalDensity.current) { LensBlur.toPx() }
     Spacer(
         modifier
-            .onGloballyPositioned { position.value = sky.positionOf(it) }
+            .onGloballyPositioned { val p = sky.positionOf(it); if (p != position.value) position.value = p }
             .graphicsLayer {
-                renderEffect = if (position.value != null) BlurEffect(blur, blur, TileMode.Clamp) else null
+                renderEffect = if (lens && position.value != null) BlurEffect(blur, blur, TileMode.Clamp) else null
                 this.shape = shape
                 clip = true
             }
@@ -372,13 +460,44 @@ fun FrostedBackdrop(shape: Shape, solid: Color, modifier: Modifier = Modifier, t
                 val p = position.value
                 if (p == null) {
                     drawRect(solid)
-                } else {
-                    drawSkyAt(sky, p, frosted = true)
-                    drawRect(tint)
-                    drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.09f), Color.White.copy(alpha = 0f)), 0f, size.height * 0.45f))
+                    return@drawBehind
                 }
+                drawFrostAt(sky, p)
+                if (lens) {
+                    val layer = behind?.layer
+                    val at = behind?.position
+                    if (layer != null && at != null) translate(at.x - p.x, at.y - p.y) { drawLayer(layer) }
+                }
+                drawRect(tint)
             },
     )
+}
+
+/** The frosted pictures as seen from [p], a point of the sky: one image draw per picture, then the dawn glow. */
+private fun DrawScope.drawFrostAt(sky: NightSkyState, p: Offset) {
+    val g = sky.geometry ?: return
+    val b = sky.balance
+    val x = (-g.bleedX - p.x).roundToInt()
+    val dst = IntSize(g.layerW, g.layerH)
+    fun image(img: ImageBitmap?, y: Float, alpha: Float) {
+        if (img == null || alpha <= 0f || y > size.height || y + g.layerH < 0f) return
+        drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(x, y.roundToInt()), dst, alpha = alpha)
+    }
+    val top = -g.bleedTop - p.y
+    val farY = top + sky.frostFarY(g)
+    if (sky.frostFarQuiet != null) {
+        image(sky.frostFarQuiet, farY, 1f)
+        image(sky.frostFarBalanced, farY, b)
+    } else {
+        image(sky.frostFarBalanced, farY, 1f)
+    }
+    val starsY = top + sky.frostStarsY(g)
+    for (copy in 0..1) {
+        val y = starsY + copy * g.layerH
+        image(sky.frostStarsQuiet, y, 1f)
+        image(sky.frostStarsExtra, y, b)
+    }
+    translate(x.toFloat(), top) { drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, b)) }
 }
 
 /**
@@ -396,54 +515,48 @@ fun SkyCopy(modifier: Modifier = Modifier) {
             .drawBehind {
                 val p = position.value ?: return@drawBehind
                 drawRect(NixUraPalette.Navy)
-                drawSkyAt(sky, p, frosted = false)
+                drawSkyAt(sky, p)
             },
     )
 }
 
-/**
- * The whole sky as seen from [p], a point of the sky. Frosted: the stars bloom into soft lights (as a bright point
- * does behind real frosted glass) and the near stars hold a still light, so the glass repaints only when it moves.
- */
-private fun DrawScope.drawSkyAt(sky: NightSkyState, p: Offset, frosted: Boolean) {
+/** The whole sky as seen from [p], a point of the sky (where a sliding screen sits). */
+private fun DrawScope.drawSkyAt(sky: NightSkyState, p: Offset) {
     val g = sky.geometry ?: return
-    drawFar(sky, p, if (frosted) Frosted else null)
+    drawFar(sky, p)
     val origin = Offset(-g.bleedX - p.x, -g.bleedTop - p.y)
     val mid = sky.midOffset(g)
     translate(origin.x + mid.x, origin.y + mid.y) {
-        drawMid(sky.mid, g, 0 until SkyParams.Quiet.midStars, 1f, bloom = frosted)
-        drawMid(sky.mid, g, SkyParams.Quiet.midStars until sky.mid.size, sky.balance, bloom = frosted)
+        drawMid(sky.mid, g, 0 until SkyParams.Quiet.midStars, 1f)
+        drawMid(sky.mid, g, SkyParams.Quiet.midStars until sky.mid.size, sky.balance)
     }
     translate(origin.x, origin.y) {
         drawHorizon(g, SkyMotion.lerp(SkyParams.Quiet.horizon, SkyParams.Balanced.horizon, sky.balance))
         drawHills(g, SkyMotion.lerp(SkyParams.Quiet.hills, SkyParams.Balanced.hills, sky.balance))
     }
     val near = sky.nearOffset(g)
-    translate(origin.x + near.x, origin.y + near.y) { drawNear(sky, g, twinkle = !frosted) }
-    if (!frosted) translate(-p.x, -p.y) { drawVeil(g) }
+    translate(origin.x + near.x, origin.y + near.y) { drawNear(sky, g) }
+    translate(-p.x, -p.y) { drawVeil(g) }
 }
 
 // ---- drawing -------------------------------------------------------------------------------------------------------
 
-/** Mock: saturate(1.25) on the frosted glass. */
-private val Frosted = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.25f) })
-
-/** The far layer as seen from [at], a point of the sky (where a frosted surface or a sliding screen sits). */
-private fun DrawScope.drawFar(state: NightSkyState, at: Offset, filter: ColorFilter? = null) {
+/** The far layer as seen from [at], a point of the sky (where a sliding screen sits). */
+private fun DrawScope.drawFar(state: NightSkyState, at: Offset) {
     val g = state.geometry ?: return
     val o = state.farOffset(g)
-    drawFarImages(state, IntOffset((o.x - g.bleedX - at.x).roundToInt(), (o.y - g.bleedTop - at.y).roundToInt()), filter)
+    drawFarImages(state, IntOffset((o.x - g.bleedX - at.x).roundToInt(), (o.y - g.bleedTop - at.y).roundToInt()))
 }
 
 /** The far layer's pictures at [dstOffset]: both strengths, the Balanced one fading in over the Quiet one. */
-private fun DrawScope.drawFarImages(state: NightSkyState, dstOffset: IntOffset, filter: ColorFilter? = null) {
+private fun DrawScope.drawFarImages(state: NightSkyState, dstOffset: IntOffset) {
     val g = state.geometry ?: return
     val quiet = state.farQuiet
     val balanced = state.farBalanced
     val b = state.balance
     val dst = IntSize(g.layerW, g.layerH)
     fun draw(image: ImageBitmap, alpha: Float) =
-        drawImage(image, IntOffset.Zero, IntSize(image.width, image.height), dstOffset, dst, alpha = alpha, colorFilter = filter)
+        drawImage(image, IntOffset.Zero, IntSize(image.width, image.height), dstOffset, dst, alpha = alpha)
     when {
         quiet != null && balanced != null -> {
             draw(quiet, 1f)
@@ -474,25 +587,66 @@ internal fun drawFarBitmap(g: SkyGeometry, params: SkyParams): ImageBitmap {
     return image
 }
 
+/**
+ * The far layer as frosted glass sees it, small and soft (any thread): the gradient, the nebula a touch richer (the
+ * mock's saturate(1.25)) and the milky band as a haze. No single stars: frost melts dim points away.
+ */
+internal fun drawFrostFar(g: SkyGeometry, params: SkyParams): ImageBitmap = frostCanvas(g) {
+    drawRect(Brush.verticalGradient(0f to Color(0xFF151230), 0.55f to NixUraPalette.Navy, 1f to Color(0xFF241B42)))
+    val field = SkyField.far(params, size.width, size.height)
+    for (blob in field.blobs) {
+        val color = Color(0xFF000000.toInt() or blob.rgb)
+        val center = Offset(blob.x * size.width, blob.y * size.height)
+        drawRect(Brush.radialGradient(listOf(color.copy(alpha = 0.7f * params.nebula), color.copy(alpha = 0f)), center, blob.radius * size.width * 1.1f))
+    }
+    val haze = 4.dp.toPx()
+    for (d in field.dust) drawCircle(Color(0xFFE8DCF0).copy(alpha = d.alpha * 0.35f), haze, Offset(d.x, d.y))
+}
+
+/**
+ * The middle and near stars [mid] / [near] as frosted glass sees them (any thread): each a small soft light with a
+ * brighter heart, as a bright point looks through real frosted glass. One copy of the layer; it is drawn twice to wrap.
+ */
+internal fun drawFrostStars(g: SkyGeometry, stars: List<MidStar>, mid: IntRange, nearStars: List<NearStar>, near: IntRange): ImageBitmap =
+    frostCanvas(g) {
+        fun light(color: Color, alpha: Float, center: Offset, radius: Float) = drawCircle(
+            Brush.radialGradient(0f to color.copy(alpha = alpha), 0.3f to color.copy(alpha = alpha * 0.45f), 1f to color.copy(alpha = 0f), center = center, radius = radius),
+            radius,
+            center,
+        )
+        for (i in mid) {
+            val s = stars[i]
+            light(if (s.warm) MidWarm else MidCool, s.alpha * 0.42f, Offset(s.x * size.width, s.y * size.height), (5f + s.radiusDp * 2f).dp.toPx())
+        }
+        for (i in near) {
+            val s = nearStars[i]
+            val center = Offset(s.x * size.width, s.y * size.height)
+            light(Blush, 0.22f, center, 20.dp.toPx())
+            light(NearGlow, 0.5f, center, 11.dp.toPx())
+        }
+    }
+
+/** A frosted picture: the sky layer's size at [SkyGeometry.frostScale], drawn with dp sizes that match the screen. */
+private fun frostCanvas(g: SkyGeometry, block: DrawScope.() -> Unit): ImageBitmap {
+    val w = (g.layerW * g.frostScale).roundToInt().coerceAtLeast(1)
+    val h = (g.layerH * g.frostScale).roundToInt().coerceAtLeast(1)
+    val image = ImageBitmap(w, h)
+    CanvasDrawScope().draw(Density(g.density * g.frostScale), LayoutDirection.Ltr, Canvas(image), Size(w.toFloat(), h.toFloat()), block)
+    return image
+}
+
 private val MidCool = Color(0xFFF5F0FF)
 private val MidWarm = Color(0xFFFFD6BE)
 private val Blush = NixUraPalette.Blush
 
 /** The middle stars [range], twice (one copy under the other, for wrapping), at [alpha]. Layer coordinates. */
-private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRange, alpha: Float, bloom: Boolean = false) {
+private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRange, alpha: Float) {
     if (alpha <= 0f) return
     val h = g.layerH.toFloat()
     for (copy in 0..1) for (i in range) {
         val s = stars[i]
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val r = g.px(s.radiusDp)
-        if (bloom) {
-            // Behind frosted glass a star spreads into a soft light: big enough to survive the blur.
-            val glow = g.px(9f)
-            val color = if (s.warm) MidWarm else MidCool
-            drawCircle(Brush.radialGradient(listOf(color.copy(alpha = s.alpha * 0.55f * alpha), color.copy(alpha = 0f)), center, glow), glow, center)
-            continue
-        }
         if (s.glow) {
             drawCircle(Brush.radialGradient(listOf(Blush.copy(alpha = s.alpha * 0.3f * alpha), Blush.copy(alpha = 0f)), center, r * 5f), r * 5f, center)
         }
@@ -503,13 +657,13 @@ private fun DrawScope.drawMid(stars: List<MidStar>, g: SkyGeometry, range: IntRa
 private val NearGlow = Color(0xFFFFECE2)
 
 /** The near stars, each at its twinkle light; the Balanced extras fade with the strength. Layer coordinates. */
-private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry, twinkle: Boolean = true) {
+private fun DrawScope.drawNear(state: NightSkyState, g: SkyGeometry) {
     val h = g.layerH.toFloat()
     val quietCount = SkyParams.Quiet.nearStars
     for (copy in 0..1) state.near.forEachIndexed { i, s ->
         val strength = if (i < quietCount) 1f else state.balance
         if (strength <= 0f) return@forEachIndexed
-        val light = (if (state.still || !twinkle) SkyMotion.STILL_TWINKLE else SkyMotion.twinkle(s, state.timeMillis)) * strength
+        val light = (if (state.still) SkyMotion.STILL_TWINKLE else SkyMotion.twinkle(s, state.timeMillis)) * strength
         val center = Offset(s.x * g.layerW, s.y * h + copy * h)
         val core = g.px(s.sizeDp / 2f)
         val inner = core + g.px(7f)

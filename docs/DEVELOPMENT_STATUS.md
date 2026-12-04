@@ -30,14 +30,33 @@ the dark theme's solid navy background is replaced by a layered night sky. Code:
   Now the glass shows the whole sky (stars as soft 9dp blooms, near stars at a still light so the glass does not
   repaint 20 times a second, dawn glow and hills), blurred 6dp, tint 50% (was 58%), painted cards at 62% (was 74%),
   plus a faint white sheen along the top. Checked by screenshot on the phone (Home and Settings).
+- **Lighter, premium glass (owner feedback 2026-12-04: "heavier and a bit laggy", nav bar should show what goes
+  behind it, no glass on the prayer card, the boxes in the details screen had "a glow on top", should feel like
+  Apple designed it):**
+  - Cause of the lag: every frosted card redrew the whole sky (about 100 gradient stars) and ran its own blur on every
+    scroll frame and on every small tilt of the phone in the hand. Now the sky as frosted glass sees it is drawn
+    once into four small soft pictures (`drawFrostFar` per strength, `drawFrostStars` for the Quiet stars and the
+    Balanced extras; 0.75 px per dp, ~1 MB each), built with the far bitmaps off the main thread; a card only copies
+    its piece (one image draw), follows scroll but not tilt (a few dp, hidden by the frost), and needs no
+    RenderEffect, so it also looks frosted on Android below 12. Twinkles step 12 times a second (was 20).
+  - Nav bar: the pager is marked `frostSource` (its drawing recorded once into a `GraphicsLayer`) and the bar replays
+    it under an 18dp live blur over the frosted sky, so cards scrolling under the bar show through it, blurred.
+    Android 12+ and iOS (`backdropBlurSupported`); older Android shows the frosted sky only.
+  - Glass look: the top sheen is gone (it covered almost half of a small tile); the edge is now `frostRim`, a 0.8dp
+    hairline, white 24% at the top fading to 4%, like light catching the edge of a pane.
+  - The prayer card is no longer frosted (opaque, with its lift, as before the sky).
+  - Checked on the phone: Build tab (the water card shows blurred under the bar), Home (the prayer card's gold glow
+    under the bar), the good-habit details tiles (no glow). Scroll test on the debug build: 19 to 21% janky frames
+    (was 35%), graphics memory ~47 to 56 MB. Found while measuring: the tab pages draw about 60 frames a second at
+    rest with the sky on or off, from the water wave and prayer art loops (by design, not new).
 - **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
   `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
   `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards
   and nav bar, quit cards opaque), Coach (Quiet, frosted input, text reads), Settings (Quiet, frosted groups, the new
   switch; off gives plain navy and keeps the scroll place, on brings the sky back), the account sheet stays solid.
   Jank in a Home scroll test was not worse than with the sky off (35% vs 52% on this loaded debug build).
-  **Not checked on a device:** a meteor passing (random, 1.1 s), tilt depth, the slide copy mid-transition, blur on
-  Android below 12 (should show the sky sharp), Arabic/RTL screens. **iOS unverified** (not built; needs a Mac):
+  **Not checked on a device:** a meteor passing (random, 1.1 s), tilt depth, the slide copy mid-transition, the nav
+  bar on Android below 12 (should show the frosted sky only), Arabic/RTL screens. **iOS unverified** (not built; needs a Mac):
   run `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` and the Xcode app; check Core Motion
   tilt direction and Low Power Mode.
 
