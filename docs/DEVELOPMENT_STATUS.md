@@ -2,10 +2,12 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
-## Streak rewards: built (2026-12-05), not yet tried on the phone
+## Streak rewards: built and tried on the phone (2026-12-05)
 Built on branch `claude/streak-rewards-design-c06aaa` from the design in `docs/STREAK_REWARDS_DESIGN.md` (section 9 lists what changed from the plan).
 - **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever, Sand Bottle layers, constellations, Phoenix), the 18 owner paintings with their real constellations mapped (141 stars), the Journey screen (all skies, each habit's sky, figures, coins, bottle, detail sheets with Play again), the full-screen earned moment (once, "Keep it", reduced motion respected) and the flip card on Home. English and Arabic text.
-- **Verified:** `:shared:testAndroidHostTest` passes (new `RewardRulesTest`, 9 tests; `ArabicCoverageTest` covers every new text); `:androidApp:assembleDebug` builds. **Not installed on the phone** (no device was connected): the screens, flip and animations are unverified on a device.
+- **Verified:** `:shared:testAndroidHostTest` 874 tests, 0 failures (new `RewardRulesTest`, 9 tests; `ArabicCoverageTest` covers every new text); `:androidApp:assembleDebug`; installed on the owner's Oppo with real data (15 coins, 9 constellations): no pop-ups on the first launch (earned rewards counted as seen), the flip and back face, the Journey overview and one habit's page (paintings, coins, bottle), the coin sheet and the Phoenix sheet (stars light, then the painting fades in).
+- **Bug found and fixed on the phone:** on the back of the card the sky was taller than the space left and covered the "Next" line. `ConstellationSky` no longer forces full width; `aspectRatio` alone picks the largest 16:9 that fits.
+- **Unverified:** a new earned moment appearing live (needs a reward earned after the update), Arabic on the phone, reduced motion, iOS.
 - **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), a Profile card, the share card (owner postponed it). Orion waits for its painting.
 
 ## Streak rewards: design only (2026-12-03)

@@ -51,7 +51,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Home's progress card with the journey on its back. The sky button (or a tap on the card's free space) flips it; on the
- * back, a tap anywhere opens the Journey screen and the small button flips it back. The face is remembered.
+ * back, a tap anywhere opens the Journey screen and the small button flips it back. Home shows the front again after the
+ * Journey screen (the face only survives rotation).
  */
 @Composable
 fun JourneyFlipCard(onOpenJourney: () -> Unit, front: @Composable (Modifier, () -> Unit) -> Unit) {

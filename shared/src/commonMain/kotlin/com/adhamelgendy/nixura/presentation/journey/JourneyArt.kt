@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -71,7 +70,7 @@ fun ConstellationSky(id: ConstellationId, lit: Int, modifier: Modifier = Modifie
     }
     val reveal by animateFloatAsState(if (complete && shown >= id.size) 1f else 0f, tween(if (animate) 1400 else 0), label = "art")
     val shape = RoundedCornerShape(18.dp)
-    Box(modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Brush.verticalGradient(listOf(Sky.night, Sky.plum)))) {
+    Box(modifier.aspectRatio(16f / 9f).clip(shape).background(Brush.verticalGradient(listOf(Sky.night, Sky.plum)))) {
         if (complete) {
             Res.allDrawableResources[id.artKey]?.let { art ->
                 Image(
