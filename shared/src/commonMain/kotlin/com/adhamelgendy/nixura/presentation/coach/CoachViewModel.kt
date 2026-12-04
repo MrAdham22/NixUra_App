@@ -16,7 +16,6 @@ import com.adhamelgendy.nixura.domain.usecase.BuildCoachVisualsUseCase
 import com.adhamelgendy.nixura.domain.usecase.CoachNotice
 import com.adhamelgendy.nixura.domain.usecase.GetAiQuotaUseCase
 import com.adhamelgendy.nixura.domain.usecase.ObserveAiModeUseCase
-import com.adhamelgendy.nixura.domain.usecase.SetAiConsentUseCase
 import com.adhamelgendy.nixura.domain.model.CoachConversation
 import com.adhamelgendy.nixura.domain.model.CoachMessage
 import com.adhamelgendy.nixura.domain.usecase.DeleteCoachChatUseCase
@@ -30,7 +29,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -53,8 +51,6 @@ data class CoachUiState(
     val aiMode: AiMode = AiMode.Guest,
     /** Today's remaining free AI uses; null until the server said. */
     val quota: AiQuota? = null,
-    /** Set while the "use the AI coach?" question is open; holds the message waiting to be sent. */
-    val consentFor: String? = null,
     /** Why the offline coach answered the last message although the AI is on. */
     val notice: CoachNotice? = null,
     /** Things the AI wants to add for the user; the screen opens the review sheet and then clears this. */
@@ -72,7 +68,6 @@ class CoachViewModel(
     private val deleteChat: DeleteCoachChatUseCase,
     private val getContext: GetCoachContextUseCase,
     observeAiMode: ObserveAiModeUseCase,
-    private val setAiConsent: SetAiConsentUseCase,
     private val getQuota: GetAiQuotaUseCase,
     private val buildVisuals: BuildCoachVisualsUseCase,
     /** Anonymous usage stats (fixed action names only). */
@@ -145,11 +140,6 @@ class CoachViewModel(
     fun onSend(text: String) {
         if (transient.value.isTyping) return
         val chat = activeChat.value ?: return
-        // A signed-in user is asked once whether the real AI may be used, before the first message goes anywhere.
-        if (uiState.value.aiMode == AiMode.NeedsConsent) {
-            transient.update { it.copy(consentFor = text) }
-            return
-        }
         viewModelScope.launch {
             transient.update { it.copy(isTyping = true, errorMessage = null, notice = null) }
             val result = sendMessage(chat, text, replyDelayMillis = REPLY_DELAY_MILLIS, focusHabitId = selectedHabitId)
@@ -167,19 +157,6 @@ class CoachViewModel(
             refreshContext()
         }
     }
-
-    /** The answer to "use the AI coach?". Either way the waiting message is then sent (to the AI or the offline coach). */
-    fun onConsent(agreed: Boolean) {
-        val waiting = transient.value.consentFor ?: return
-        transient.update { it.copy(consentFor = null) }
-        viewModelScope.launch {
-            setAiConsent(agreed)
-            aiMode.first { it != AiMode.NeedsConsent }
-            onSend(waiting)
-        }
-    }
-
-    fun onConsentDismissed() = transient.update { it.copy(consentFor = null) }
 
     fun onActionsHandled() = transient.update { it.copy(pendingActions = emptyList()) }
 

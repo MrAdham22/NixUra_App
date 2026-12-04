@@ -38,7 +38,7 @@ Google Calendar access is read-only and its token is not stored; the Notion toke
 ## Usage stats (Firebase Analytics, on by default since 2026-11-23)
 | Play category | Data type | Collected | Shared with third parties | Required or optional | Purpose |
 |---|---|---|---|---|---|
-| App activity | App interactions (screens viewed, a fixed list of actions such as "good habit logged") | Yes | No (Firebase acts as a service provider) | Optional: users can turn it off in Settings > Privacy | Analytics |
+| App activity | App interactions (screens viewed, a fixed list of actions such as "good habit logged") | Yes | No (Firebase acts as a service provider) | Optional: users can turn it off in Settings > Account (Share anonymous usage stats, under Privacy Policy) | Analytics |
 | Device or other IDs | Firebase app-instance id | Yes | No (service provider) | Optional (same switch) | Analytics |
 | App info and performance | Device model, OS and app version, session length | Yes | No (service provider) | Optional (same switch) | Analytics |
 

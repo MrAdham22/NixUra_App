@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The NixUra mark in notifications (dark shade): the violet of the app icon's chain, its lit edge. -->
+<resources>
+    <color name="nixura_mark">#FFA66BEA</color>
+</resources>
