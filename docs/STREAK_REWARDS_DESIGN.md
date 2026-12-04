@@ -7,7 +7,8 @@ Status: **design phase** (2026-12-03). No app code has been written.
    **Owner verdict (2026-12-04):** Balanced on Home, Quiet on text screens, keep the occasional meteors. Being built in its own session (branch `night-sky-background`).
 2. More token design options and names: `docs/design/streak-tokens-options.html`. Five families, each with nine tiers (1 day to 1 year), English and Arabic names, and a comeback token: **Dawn Coins** (Rise coin), **Moon Phases** (Hilal to Badr at 30 days, which is one lunar cycle, then Halo, Equinox, Solstice, Full Orbit; comeback: New Moon), **Lights** (Spark, Ember, Candle, Lantern, Torch, Lighthouse, Morning Star, Daybreak, Sun; comeback: Rekindled), **Gem Cuts** (Onyx to Diamond, more facets each tier; comeback: Mended Stone, kintsugi-inspired), **Star Rosettes** (Islamic geometric stars with 4 to 24 points, named after Arabic star names Suhā to Sirius; comeback: Rising Star). Designer pick: Moon Phases for quit habits, Star Rosettes as good-habit seals; runner-up Lights.
    **Owner feedback (2026-12-04):** liked Dawn Coins and Moon Phases, asked for more ideas. Round two: `docs/design/streak-tokens-round2.html`, four new families plus the two favourites for comparison: **Hours of Dawn** (landscape coins, each a named Arabic hour from ʿAtamah to Nahār, the sun higher on every coin; comeback: Another Dawn), **Moon Dinar** (the moon cut through a minted coin; follows the real moon: hilal at 1 day, badr at 14 days, a whole cycle at 30, then moons counted on the rim up to the twelve of al-ḥawl; comeback: Eclipse), **Growth Rings** (one coin per habit that grows a ring per milestone; comeback: Knot), **Astrolabe** (one instrument assembled part by part over a year, Arabic part names; comeback: Al-Jadī, the North Star). Also listed: a coin back side, edge lettering, a minting moment, tilt shine (shown on the page), a coin case, lunar mansions for Your Sky. Correction: round one put the full moon at 30 days, but the badr is the moon of the 14th night. Designer pick: Moon Dinar for quit habits; runner-up Hours of Dawn; Astrolabe as a later one-year project.
-   **Owner feedback (2026-12-04):** liked Hours of Dawn, Moon Dinar and Growth Rings, asked for another round. Round three: `docs/design/streak-tokens-round3.html`, three new families plus those three for comparison: **Night Journey** (the moon grows over the dunes for two weeks, sets at 30 days as dawn breaks, then the sun climbs; a footprint trail grows on every coin; built on the proverb عند الصباح يحمد القوم السُّرى; comeback: Suhayl), **Date Palm** (a palm grows on a dawn coin and its dates ripen through ṭalʿ, khalāl, busr, ruṭab, tamr; comeback: Fasīla), **Sand Bottle** (one bottle per habit, a wavy layer of coloured sand per milestone; comeback: Bright Seam). Designer pick: a two-part system, Night Journey as the milestone coins plus a lifetime object per habit (Growth Rings or Sand Bottle). Waiting for the owner's pick.
+   **Owner feedback (2026-12-04):** liked Hours of Dawn, Moon Dinar and Growth Rings, asked for another round. Round three: `docs/design/streak-tokens-round3.html`, three new families plus those three for comparison: **Night Journey** (the moon grows over the dunes for two weeks, sets at 30 days as dawn breaks, then the sun climbs; a footprint trail grows on every coin; built on the proverb عند الصباح يحمد القوم السُّرى; comeback: Suhayl), **Date Palm** (a palm grows on a dawn coin and its dates ripen through ṭalʿ, khalāl, busr, ruṭab, tamr; comeback: Fasīla), **Sand Bottle** (one bottle per habit, a wavy layer of coloured sand per milestone; comeback: Bright Seam). Designer pick: a two-part system, Night Journey as the milestone coins plus a lifetime object per habit (Growth Rings or Sand Bottle).
+   **Owner decision (2026-12-04): Night Journey + Sand Bottle + Moon Dinar.** How they live in the app: section 7. Prototype of the Journey screen, the earned moment and the constellations: `docs/design/journey-and-constellations-prototype.html`.
 3. Replace the made-up constellation shapes (key, bird) with real constellations whose stories mean resilience, hope, freedom, strength, wisdom, change and healing. A finished constellation shows its full shape, an illustrated figure over the stars, and a short text on what it represents and how it connects to the user's journey.
 Interactive prototype: `docs/design/streak-rewards-prototype.html` (open it in a browser; it was also shared with the owner as a private page). Each direction has four phone screens: Home, the collection, the milestone moment (with Replay) and after a slip. A switch shows the phones in Arabic.
 
@@ -113,3 +114,102 @@ Why: tokens give the trophy, the sky gives a reason to open the app every night,
 - Every animation gets a reduced-motion version; loops use `rememberLoop`.
 - Widgets and notifications that show rewards use `OutsideAppPrivacy`, with tests.
 - iOS: same Compose UI; any widget part needs WidgetKit later (unverified until built on a Mac).
+
+## 7. In-app plan (2026-12-04, proposal waiting for the owner's answers)
+
+### Who earns what
+| Family | For | Earned at | Comeback token |
+|---|---|---|---|
+| **Night Journey** coins | quit habits | 1, 3, 7, 14, 30, 60, 90 days, 6 months, 1 year of the current streak, each once per habit | **Suhayl**, after 3 clean days back from a slip (at most once every 30 days) |
+| **Moon Dinar** coins | good habits | the same days of the habit's streak (weeks for weekly habits) | **Eclipse**, after 3 completed days back from a broken streak (at most once every 30 days) |
+| **Sand Bottle** | every habit, one bottle each | a new layer whenever that habit earns a coin | **Bright Seam**, added with the comeback token |
+| **Constellations** (Your Sky) | quit habits | one star per clean day; a finished figure every 5 to 16 stars | **Phoenix**, lit by the first comeback |
+
+Nothing is ever taken away: coins, layers and stars stay after a slip. Only the counter and the card colour restart.
+
+### One place: the Journey screen
+Rewards live in **one** screen, not scattered across cards:
+- **Sky (top half):** the habit's constellations. Finished ones stay small with their figure; the one being drawn sits in the middle with its lit and missing stars ("Northern Crown, 5 of 7, finishes in 2 days"). Uses the night-sky background, with the occasional meteor.
+- **Dunes (bottom half):** quit habits show a footprint trail from the bottom of the screen to the horizon. Earned Night Journey coins stand along it as waymarks; only the next one is shown ahead, as an outline with "in 2 days". Good habits show their Moon Dinar coins along the moon's arc instead of a trail.
+- **The camp:** the habit's Sand Bottle stands in the sand at the bottom.
+- **Habit chips** at the top switch between habits; each habit has its own journey.
+- **Tap anything** to open it in a sheet: a coin (big, tilt shine, tap to flip to the date on the back, its quote, Replay, Share), the bottle (layers with dates), a constellation (figure, story, what it means for you).
+
+### Where rewards do *not* go
+- No token pinned on the quit card and no token row on Home. The card keeps only its existing "Next: …" line (now naming the coin: "Next: Badr in 2 days") and a soft edge glow on the day before a milestone.
+- No sky band on Home.
+- Profile gets a single "Journey" card showing tonight's sky; it opens the Journey screen. A tap on the "Next: …" line of a quit card opens the same screen on that habit.
+- Widgets: later and optional (a Journey widget showing the latest coin).
+
+### The earned moment
+- Shown **once**, full screen, the next time the app is opened after a coin is earned (skippable, with a reduced-motion version).
+- The coin plays its own animation, then its quote appears line by line, then **Keep it** (the coin flies to its waymark) and **Share** (a private share card).
+- The bottle layer pours as the second part of the same moment; a finished constellation is a third part when it falls on the same day (days 7, 14 and 30). Never more than three parts.
+- Notification: "A new coin is waiting for you", never the habit name unless the user chose to show it (`OutsideAppPrivacy`, with a test).
+
+### Animations, one per token
+- **Night Journey:** the coin rises out of the dunes and turns once. Hilal: a thin moon draws itself. Ghurar: the moon brightens in three pulses. Half Moon: the light sweeps across half the disc. Badr: a full-moon glow pulses and the stars turn slowly. Dawn: the moon sinks as a line of light runs along the horizon. Sunrise: the sun breaks the horizon with rays. Morning: the dune shadows shorten. High Sun: the sun climbs to the top. Full Day: the coin flips to show the whole trail as a map. Every coin adds footprints that walk in.
+- **Moon Dinar:** the coin drops and is struck (squash and settle), then light shines through the cut moon. Month and later: the new rim moon is struck with a small flash.
+- **Sand Bottle:** a thin stream of sand falls from the neck and the new layer settles with a soft wave.
+- **Comebacks:** Suhayl rises low on the horizon; the eclipse shadow slides away; the bright seam glows along the layer.
+
+### Quotes (original lines, plus one Arabic proverb)
+Arabic lines avoid imperatives and gendered verb endings so they read right for everyone without diacritics.
+
+**Night Journey (quit habits)**
+| Coin | English | Arabic |
+|---|---|---|
+| Hilal, 1 day | You crossed your first night. The moon is only a thread tonight, but it is there, and so are you. | عبرت ليلتك الأولى. القمر الليلة خيط رفيع، لكنه هنا، وأنت هنا أيضًا. |
+| Ghurar, 3 days | Three nights, and the light is growing. The hardest nights are the first ones, and they are behind you. | ثلاث ليالٍ والنور يزداد. أصعب الليالي أولها، وقد صارت خلفك. |
+| Half Moon, 7 days | A whole week. Half the moon is lit now; half the dark is already behind you. | أسبوع كامل. نصف القمر مضيء الآن، ونصف العتمة صار وراءك. |
+| Badr, 14 days | The badr, the brightest night of the month. Two weeks ago this felt impossible; tonight it lights the whole desert. | البدر، أكثر ليالي الشهر نورًا. قبل أسبوعين بدا هذا مستحيلًا، والليلة يضيء الصحراء كلها. |
+| Dawn, 30 days | "In the morning, the travellers are glad they travelled by night." A whole month: this is your morning. | عند الصباح يحمد القومُ السُّرى. شهر كامل، وهذا صباحك. |
+| Sunrise, 60 days | The sun is up. What was a fight every hour is now just a step on your road. | أشرقت الشمس. ما كان معركةَ كل ساعة صار اليوم خطوةً عادية في طريقك. |
+| Morning, 90 days | Ninety days. The shadows are short now; the desert you feared is the road home. | تسعون يومًا. الظلال قصيرة الآن، والصحراء التي خشيتها صارت طريق العودة. |
+| High Sun, 6 months | Half a year under an open sky. The trail behind you is longer than you ever imagined. | نصف عام تحت سماء مفتوحة. الطريق خلفك أطول مما تخيلته يومًا. |
+| Full Day, 1 year | A full year. You walked from the darkest night into full day, one step at a time. | عام كامل. مشيت من أحلك ليلة إلى وضح النهار، خطوة بعد خطوة. |
+| Suhayl (comeback) | When Suhayl rose, desert travellers knew the worst heat was over. You are back on the road, and every step you took before still counts. | حين يطلع سهيل يعرف المسافرون أن أشد الحر انتهى. عدت إلى الطريق، وكل خطوة مشيتها من قبل ما زالت محسوبة. |
+
+**Moon Dinar (good habits)**
+| Coin | English | Arabic |
+|---|---|---|
+| Hilal, 1 day | Every month begins with a thread of light. So does every habit. | كل شهر يبدأ بخيط من نور، وكذلك كل عادة. |
+| Ghurar, 3 days | Three days in a row: a small, bright blaze. Small things done every day become part of you. | ثلاثة أيام متتالية: غُرّة صغيرة مضيئة. الأشياء الصغيرة التي تتكرر كل يوم تصير جزءًا منك. |
+| First Quarter, 7 days | A week. Half a moon, made of seven ordinary days. | أسبوع. نصف قمر صنعته سبعة أيام عادية. |
+| Badr, 14 days | Two weeks, and your moon is full. Quiet effort shines brightest. | أسبوعان، وقمرك اكتمل. الجهد الهادئ هو الأكثر نورًا. |
+| Month, 30 days | A whole cycle of the moon. Thirty nights, thirty small promises kept. | دورة كاملة للقمر. ثلاثون ليلة، وثلاثون وعدًا صغيرًا وفّيت به. |
+| Two Moons, 60 days | Two moons on the rim. This is no longer an attempt; it is a habit. | قمران على الحافة. لم يعد هذا محاولة، صار عادة. |
+| Three Moons, 90 days | A whole season of showing up. The moon never rushes, and it never stops. | موسم كامل من الحضور. القمر لا يستعجل، ولا يتوقف. |
+| Six Moons, 6 months | Six moons. Half a year of small steps that added up to a different life. | ستة أقمار. نصف عام من خطوات صغيرة صنعت حياة مختلفة. |
+| Al-Ḥawl, 1 year | Al-ḥawl: twelve moons, a full year. You kept your light through every phase. | الحَول: اثنا عشر قمرًا، عام كامل. حافظت على نورك في كل أطواره. |
+| Eclipse (comeback) | Even the full moon is sometimes covered by a shadow. An eclipse always passes, and the moon is whole again. | حتى البدر يغطيه الظل أحيانًا. الخسوف يمضي دائمًا، ويعود القمر كاملًا. |
+
+**Sand Bottle (every habit)**
+| Layer | English | Arabic |
+|---|---|---|
+| 1, Night | The first grain of sand. Every bottle starts with a dark layer at the bottom. | أول حبة رمل. كل زجاجة تبدأ بطبقة داكنة في القاع. |
+| 2, Amethyst | A second layer settles on the first. Nothing you build is wasted. | طبقة ثانية تستقر فوق الأولى. لا شيء تبنيه يضيع. |
+| 3, Garnet | Layer by layer, the dark ones become the base that holds the bright ones. | طبقة فوق طبقة، تصير الداكنة أساسًا يحمل المضيئة. |
+| 4, Rose | Two weeks of sand. Each layer is a day you chose, turned into something that lasts. | أسبوعان من الرمل. كل طبقة يومٌ اخترته، صار شيئًا يبقى. |
+| 5, Ember | A month. The bottle is starting to show a picture, and it is yours. | شهر. بدأت الزجاجة ترسم صورة، وهي صورتك. |
+| 6, Dawn | The colours are warming. You can see the dawn rising inside the glass. | الألوان تدفأ. يمكنك أن ترى الفجر يطلع داخل الزجاج. |
+| 7, Pearl | Ninety days of layers. Every grain is a moment you held on. | تسعون يومًا من الطبقات. كل حبة فيها لحظةٌ صمدت فيها. |
+| 8, Opal | Half a year. The bottle is almost full, and it looks like no one else's. | نصف عام. الزجاجة شبه ممتلئة، ولا تشبه زجاجة أحد غيرك. |
+| 9, Sunrise | Full. From night at the bottom to sunrise at the top: your year, in sand and light. | اكتملت. من الليل في القاع إلى الشروق في القمة: عامك، رملًا ونورًا. |
+| Bright Seam (comeback) | A thin line of light marks where you came back. No layer was ever poured out. | خيط رفيع من النور يعلّم موضع عودتك. لم تُسكب أي طبقة. |
+
+### Constellation journey (one star per clean day)
+Little Bear (Direction, day 7), Northern Crown / al-Fakkah (Healing, 14), Dove (Hope, 21), Eagle (Rising, 30), Lyre (Calm, 36), Swan (Change, 45), Pleiades / al-Thurayyā (Togetherness, 52), Lion (Courage, 61), Andromeda (Freedom, 69), Perseus (Wisdom, 81), Ophiuchus, the Healer (Health, 90), Hercules (Strength, 105), Pegasus (Lightness, 118), Orion (Endurance, 134), Arrow (Focus, 139); Phoenix (Rebirth) lights after a comeback. Real star positions; stars light in order of brightness. A finished constellation shows its lines, an illustrated figure, its story and a line on what it means for the user. The prototype illustrates five figures; the other eleven need the same treatment.
+
+### Data (when building)
+- One Room table for earned rewards (habit id, kind, tier, earned at, seen at), with a migration from v10 and Firestore sync. "Seen at" decides whether the earned moment still has to play.
+- Stars and constellations are worked out from the clean-day history, like the card colours; only "seen" dates are stored.
+- Strings in `Strings.kt` and `ArabicStrings.kt`; story and quote text through `ContentLanguage` if it lives in the domain.
+
+### Open questions for the owner
+1. Is the split right: Night Journey for quit habits, Moon Dinar for good habits, a Sand Bottle for every habit?
+2. How do people reach the Journey screen: from a card on Profile plus the "Next: …" line (proposed), or a fifth tab in the bottom bar?
+3. One sky per habit (proposed), or one shared sky that all quit habits light together?
+4. Do good-habit days light stars too, or is the sky only for quit habits?
+5. Comeback tokens: after 3 days back, at most once every 30 days. Right numbers?
+6. Share card: keep it for the first build, or later?
