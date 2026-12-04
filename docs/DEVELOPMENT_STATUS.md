@@ -2,6 +2,12 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Streak rewards: built (2026-12-05), not yet tried on the phone
+Built on branch `claude/streak-rewards-design-c06aaa` from the design in `docs/STREAK_REWARDS_DESIGN.md` (section 9 lists what changed from the plan).
+- **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever, Sand Bottle layers, constellations, Phoenix), the 18 owner paintings with their real constellations mapped (141 stars), the Journey screen (all skies, each habit's sky, figures, coins, bottle, detail sheets with Play again), the full-screen earned moment (once, "Keep it", reduced motion respected) and the flip card on Home. English and Arabic text.
+- **Verified:** `:shared:testAndroidHostTest` passes (new `RewardRulesTest`, 9 tests; `ArabicCoverageTest` covers every new text); `:androidApp:assembleDebug` builds. **Not installed on the phone** (no device was connected): the screens, flip and animations are unverified on a device.
+- **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), a Profile card, the share card (owner postponed it). Orion waits for its painting.
+
 ## Streak rewards: design only (2026-12-03)
 
 Research and four reward directions (Dawn Tokens, Your Sky, Dawn Box, Milestone Moments) plus a recommended blend are in `docs/STREAK_REWARDS_DESIGN.md`, with an interactive prototype in `docs/design/streak-rewards-prototype.html`. **No app code yet:** waiting for the owner to choose a direction and answer the questions at the end of the doc.

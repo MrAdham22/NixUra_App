@@ -256,6 +256,14 @@ The owner made a painted picture for every constellation in the list (19 picture
 - **Art cleanup:** the developer removes the title and banner from all 19 pictures; the owner reviews them.
 - **Sound:** free licensed sounds (CC0 or similar), shown to the owner before they go in.
 
+## 9. What was built, and what changed from the plan (2026-12-05)
+- **Owner's cleaned art (Constellations 2) replaces the developer's cleanup.** 18 pictures at 1200 × 675 WebP (about 2.2 MB). The folder has two dolphins and two little bears; "Cosmic Dolphin at Sunset" and "Cosmic Little Bear Constellation" are used. **Orion has no picture**, so it is left out of the quit sky until one arrives.
+- **Stars follow each painting's real constellation only (owner, 2026-12-05):** only the stars joined by the painted lines, never the extra glints, with the painted lines copied as they are (example: `docs/design/phoenix-constellation-example.jpg`, Phoenix = 10 stars). 141 stars in all, 5 (Dolphin, Lyre) to 12 (Hercules).
+- **Way in (owner, 2026-12-05):** behind Home's progress card. A small sky button (or a tap on the card's free space) flips it; the back shows coins, constellations, the next coin and the sky being drawn; a tap opens the Journey screen. The Journey is a pushed screen instead of a fifth tab, because the bar already has five items (Home, Quit, Build, Events, Coach). The Home sky band is replaced by the flip card.
+- **No Room table:** rewards are worked out from the history (as the card colours are), so there is no v11 migration and no new sync. Only "moment already shown" is kept, on the phone.
+- **Skies:** quit = Little Bear, Northern Crown, Eagle, Swan, Andromeda, Perseus, Healer, Hercules (+ Phoenix at the first comeback); good = Lyre, Arrow, Dove, Pleiades, Lion, Pegasus, Dolphin, Boötes, Archer (Aim).
+- **Still to do:** sounds, the "new coin" notification (`OutsideAppPrivacy`), the Profile card, per-coin animations beyond the shared rise-and-turn, bottle layer quotes, the share card (later, owner).
+
 ## 8. Build plan (2026-12-04)
 Development goes on this branch, brought up to date with `master`, and ends in one pull request. Each phase is built, tested and installed on the phone before the next.
 1. **Art pack.** Clean the 19 pictures (no text; 900 × 789 WebP, about 100 KB each) into Compose resources (`shared/src/commonMain/composeResources/drawable`), so iOS gets them too. For each picture, record its stars (x, y as a share of the picture), its lines and the order they light, in a domain catalogue. Split into a quit set and a good-habit set and fix their order.

@@ -1,5 +1,8 @@
 package com.adhamelgendy.nixura.presentation.strings
 
+import com.adhamelgendy.nixura.domain.reward.CoinTier
+import com.adhamelgendy.nixura.domain.reward.ConstellationId
+import com.adhamelgendy.nixura.domain.reward.HabitKind
 import com.adhamelgendy.nixura.domain.locale.ArabicPlurals
 import com.adhamelgendy.nixura.domain.locale.PluralCategory
 import com.adhamelgendy.nixura.domain.model.EventCategory
@@ -1232,6 +1235,114 @@ object ArabicStrings : Strings() {
     override val todayOfferConfirm: String = "أظهره"
     override val notificationAskTodayReason: String = "ليعرض NixUra تقدّم يومك على شاشة القفل. لا يُصدر صوتًا أبدًا."
     // ---- end of UX D ----
+
+    // ---- Streak rewards ----
+    override val journeyTitle = "رحلتك"
+    override val journeyAllSkies = "كل السماوات"
+    override val journeySkyHint = "سماؤك"
+    override val journeyOpen = "افتح رحلتك"
+    override val journeyFlipBack = "عرض تقدمك"
+    override val journeyNewConstellation = "كوكبة جديدة"
+    override val journeyShapeHint = "يظهر شكلها حين تتصل كل نجومها."
+    override val journeySkyComplete = "اكتملت هذه السماء. كل كوكباتها لك."
+    override val journeyFirstStar = "تضيء النجمة الأولى بعد يوم نظيف واحد."
+    override val journeyFigures = "الكوكبات"
+    override val journeyCoins = "العملات"
+    override val journeyBottle = "زجاجة الرمل"
+    override val journeyBottleHint = "طبقة لكل عملة، وخيط من نور لكل عودة."
+    override val journeyEmpty = "عند إضافة عادة للإقلاع أو عادة جيدة، تبدأ سماؤها تمتلئ بنجمة كل يوم."
+    override val journeyKeepIt = "أحتفظ بها"
+    override val journeyPlayAgain = "تشغيل مرة أخرى"
+    override val journeyNightJourney = "رحلة الليل"
+    override val journeyMoonDinar = "دينار القمر"
+    override val journeyRecordName = "أبعد من أي وقت"
+    override val journeyRecordQuote = "السقوط لم يكن النهاية. الطريق امتد هذه المرة أبعد من أي مرة سابقة، والرقم القديم لم يكن الحد."
+    override val journeyStarsLit: (Int) -> String = { "${pl(it.toLong(), "نجمة واحدة", "نجمتان", "نجمات", "نجمة", "نجمة")} مضيئة" }
+    override val journeyEarnedOn: (String) -> String = { "نِيلت في $it" }
+    override fun journeyNext(coin: String, left: String): String = "التالية: $coin بعد ${afterPreposition(left)}"
+    override fun journeyRecordSpan(from: String, to: String): String = "$from ← $to"
+    override fun journeySummary(coins: Int, figures: Int): String =
+        pl(coins.toLong(), "عملة واحدة", "عملتان", "عملات", "عملة", "عملة") + " · " +
+            pl(figures.toLong(), "كوكبة واحدة", "كوكبتان", "كوكبات", "كوكبة", "كوكبة")
+
+    override fun coinName(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "هلال"; CoinTier.GHURAR -> "غُرَر"; CoinTier.WEEK -> "نصف القمر"; CoinTier.BADR -> "بدر"
+        CoinTier.MONTH -> "فجر"; CoinTier.TWO_MONTHS -> "شروق"; CoinTier.SEASON -> "ضحى"
+        CoinTier.HALF_YEAR -> "الظهيرة"; CoinTier.YEAR -> "نهار كامل"
+    } else when (tier) {
+        CoinTier.HILAL -> "هلال"; CoinTier.GHURAR -> "غُرَر"; CoinTier.WEEK -> "التربيع الأول"; CoinTier.BADR -> "بدر"
+        CoinTier.MONTH -> "شهر"; CoinTier.TWO_MONTHS -> "قمران"; CoinTier.SEASON -> "ثلاثة أقمار"
+        CoinTier.HALF_YEAR -> "ستة أقمار"; CoinTier.YEAR -> "الحَول"
+    }
+
+    override fun coinQuote(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "عبرت ليلتك الأولى. القمر الليلة خيط رفيع، لكنه هنا، وأنت هنا أيضًا."
+        CoinTier.GHURAR -> "ثلاث ليالٍ والنور يزداد. أصعب الليالي أولها، وقد صارت خلفك."
+        CoinTier.WEEK -> "أسبوع كامل. نصف القمر مضيء الآن، ونصف العتمة صار وراءك."
+        CoinTier.BADR -> "البدر، أكثر ليالي الشهر نورًا. قبل أسبوعين بدا هذا مستحيلًا، والليلة يضيء الصحراء كلها."
+        CoinTier.MONTH -> "عند الصباح يحمد القومُ السُّرى. شهر كامل، وهذا صباحك."
+        CoinTier.TWO_MONTHS -> "أشرقت الشمس. ما كان معركةَ كل ساعة صار اليوم خطوةً عادية في طريقك."
+        CoinTier.SEASON -> "تسعون يومًا. الظلال قصيرة الآن، والصحراء التي خشيتها صارت طريق العودة."
+        CoinTier.HALF_YEAR -> "نصف عام تحت سماء مفتوحة. الطريق خلفك أطول مما تخيلته يومًا."
+        CoinTier.YEAR -> "عام كامل. مشيت من أحلك ليلة إلى وضح النهار، خطوة بعد خطوة."
+    } else when (tier) {
+        CoinTier.HILAL -> "كل شهر يبدأ بخيط من نور، وكذلك كل عادة."
+        CoinTier.GHURAR -> "ثلاثة أيام متتالية: غُرّة صغيرة مضيئة. الأشياء الصغيرة التي تتكرر كل يوم تصير جزءًا منك."
+        CoinTier.WEEK -> "أسبوع. نصف قمر صنعته سبعة أيام عادية."
+        CoinTier.BADR -> "أسبوعان، وقمرك اكتمل. الجهد الهادئ هو الأكثر نورًا."
+        CoinTier.MONTH -> "دورة كاملة للقمر. ثلاثون ليلة، وثلاثون وعدًا صغيرًا وفّيت به."
+        CoinTier.TWO_MONTHS -> "قمران على الحافة. لم يعد هذا محاولة، صار عادة."
+        CoinTier.SEASON -> "موسم كامل من الحضور. القمر لا يستعجل، ولا يتوقف."
+        CoinTier.HALF_YEAR -> "ستة أقمار. نصف عام من خطوات صغيرة صنعت حياة مختلفة."
+        CoinTier.YEAR -> "الحَول: اثنا عشر قمرًا، عام كامل. حافظت على نورك في كل أطواره."
+    }
+
+    override fun comebackName(kind: HabitKind): String = if (kind == HabitKind.QUIT) "سهيل" else "الخسوف"
+    override fun comebackQuote(kind: HabitKind): String = if (kind == HabitKind.QUIT) {
+        "حين يطلع سهيل يعرف المسافرون أن أشد الحر انتهى. عدت إلى الطريق، وكل خطوة مشيتها من قبل ما زالت محسوبة."
+    } else {
+        "حتى البدر يغطيه الظل أحيانًا. الخسوف يمضي دائمًا، ويعود القمر كاملًا."
+    }
+
+    override fun constellationName(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "الدب الأصغر"; ConstellationId.NORTHERN_CROWN -> "الفكّة"
+        ConstellationId.EAGLE -> "العُقاب"; ConstellationId.SWAN -> "البجعة"; ConstellationId.ANDROMEDA -> "المرأة المسلسلة"
+        ConstellationId.PERSEUS -> "برشاوش"; ConstellationId.HEALER -> "الحوّاء"; ConstellationId.HERCULES -> "الجاثي"
+        ConstellationId.PHOENIX -> "العنقاء"; ConstellationId.LYRE -> "القيثارة"; ConstellationId.ARROW -> "السهم"
+        ConstellationId.DOVE -> "الحمامة"; ConstellationId.PLEIADES -> "الثريا"; ConstellationId.LION -> "الأسد"
+        ConstellationId.PEGASUS -> "الفرس الأعظم"; ConstellationId.DOLPHIN -> "الدلفين"; ConstellationId.BOOTES -> "العوّاء"
+        ConstellationId.ARCHER -> "الرامي"
+    }
+
+    override fun constellationMeaning(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "الاتجاه"; ConstellationId.NORTHERN_CROWN -> "الشفاء"; ConstellationId.EAGLE -> "النهوض"
+        ConstellationId.SWAN -> "التغيير"; ConstellationId.ANDROMEDA -> "الحرية"; ConstellationId.PERSEUS -> "الحكمة"
+        ConstellationId.HEALER -> "الصحة"; ConstellationId.HERCULES -> "القوة"; ConstellationId.PHOENIX -> "الولادة من جديد"
+        ConstellationId.LYRE -> "الهدوء"; ConstellationId.ARROW -> "التركيز"; ConstellationId.DOVE -> "الأمل"
+        ConstellationId.PLEIADES -> "الأُلفة"; ConstellationId.LION -> "الشجاعة"; ConstellationId.PEGASUS -> "الخفّة"
+        ConstellationId.DOLPHIN -> "الفرح"; ConstellationId.BOOTES -> "الصبر"; ConstellationId.ARCHER -> "الغاية"
+    }
+
+    override fun constellationStory(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "ينتهي ذيله عند النجم القطبي، النجم الوحيد الذي لا يتحرك. به اهتدى المسافرون إلى بيوتهم، والآن صار لك نجمك."
+        ConstellationId.NORTHERN_CROWN -> "حلقة من النجوم تنغلق على نفسها، كجرح التأم. ما انكسر يمكن أن يعود كاملًا."
+        ConstellationId.EAGLE -> "يعلو العُقاب حيث الهواء خفيف والرؤية صافية. كل يوم نظيف رفعك قليلًا إلى الأعلى."
+        ConstellationId.SWAN -> "تطير البجعة على طول درب التبانة، من ضفة الليل إلى ضفته الأخرى. وأنت تعبر أيضًا."
+        ConstellationId.ANDROMEDA -> "كانت مقيدة إلى صخرة، ثم انكسرت السلاسل. ما كان يقيدك يتساقط حلقةً بعد حلقة."
+        ConstellationId.PERSEUS -> "انتصر حين نظر إلى خوفه في مرآة، لا وجهًا لوجه. معرفة ما يثيرك هي تلك المرآة."
+        ConstellationId.HEALER -> "يمسك الحوّاء الأفعى التي تؤذي وتشفي. جسدك يتعافى، يومًا بعد يوم."
+        ConstellationId.HERCULES -> "لم تكن قوته ضربة واحدة، بل اثني عشر عملًا طويلًا. وقوتك تُبنى بالطريقة نفسها، يومًا بعد يوم."
+        ConstellationId.PHOENIX -> "تحترق العنقاء ثم تنهض من رمادها. سقطت ثم نهضت، وهذا أشجع ما في هذه السماء."
+        ConstellationId.LYRE -> "كانت موسيقى القيثارة تهدّئ العواصف والوحوش. العادات الصغيرة الثابتة تعزف لك تلك الموسيقى."
+        ConstellationId.ARROW -> "أصغر شكل في السماء وأكثرها استقامة. غاية واحدة، محفوظة كل يوم."
+        ConstellationId.DOVE -> "عادت الحمامة بغصن زيتون: دليل على أن البر قريب. كل يوم حضرت فيه هو ذلك الغصن."
+        ConstellationId.PLEIADES -> "سبع أخوات لا تُرى إحداهن وحدها. العادات الجيدة تسير معًا، وكل واحدة تسند الأخرى."
+        ConstellationId.LION -> "لا يسأل الأسد إن كان اليوم سهلًا. إنه يحضر، وكذلك حضرت."
+        ConstellationId.PEGASUS -> "الحصان المجنح لا يحمل ثقلًا. ما تفعله كل يوم صار خفيفًا بما يكفي ليطير."
+        ConstellationId.DOLPHIN -> "يقفز الدلفين لا لسبب إلا الفرح. وفعل الخير لنفسك يمكن أن يشبه ذلك."
+        ConstellationId.BOOTES -> "يسوق العوّاء الدببة حول القطب، ليلة بعد ليلة، بلا عجلة. الصبر نوع من القوة."
+        ConstellationId.ARCHER -> "يشد الرامي قوسه ببطء وينظر إلى نقطة واحدة. كل يوم مكتمل خطوة أقرب إليها."
+    }
 
     /** A duration after "بعد": the dual changes case (ساعتان becomes ساعتين). */
     private fun afterPreposition(duration: String): String = com.adhamelgendy.nixura.domain.coach.arAfterPreposition(duration)

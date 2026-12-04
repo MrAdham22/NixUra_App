@@ -1,5 +1,9 @@
 package com.adhamelgendy.nixura.presentation.strings
 
+import com.adhamelgendy.nixura.domain.reward.CoinTier
+import com.adhamelgendy.nixura.domain.reward.ConstellationId
+import com.adhamelgendy.nixura.domain.reward.HabitKind
+
 import com.adhamelgendy.nixura.domain.money.CostUnit
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -1214,6 +1218,113 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val todayOfferConfirm: String = "Show it"
     open val notificationAskTodayReason: String = "So NixUra can show today's progress on your lock screen. It never makes a sound."
     // ---- end of UX D ----
+
+    // ---- Streak rewards (docs/STREAK_REWARDS_DESIGN.md) ----
+    open val journeyTitle: String = "Your journey"
+    open val journeyAllSkies: String = "All skies"
+    open val journeySkyHint: String = "Your sky"
+    open val journeyOpen: String = "Open your journey"
+    open val journeyFlipBack: String = "Show your progress"
+    open val journeyNewConstellation: String = "A new constellation"
+    open val journeyShapeHint: String = "Its shape appears when every star connects."
+    open val journeySkyComplete: String = "This sky is complete. Every figure is yours."
+    open val journeyFirstStar: String = "Your first star lights after one clean day."
+    open val journeyFigures: String = "Constellations"
+    open val journeyCoins: String = "Coins"
+    open val journeyBottle: String = "Sand bottle"
+    open val journeyBottleHint: String = "A layer for every coin, a line of light for every comeback."
+    open val journeyEmpty: String = "Add a quit or good habit, and its sky starts filling one star a day."
+    open val journeyKeepIt: String = "Keep it"
+    open val journeyPlayAgain: String = "Play again"
+    open val journeyNightJourney: String = "Night Journey"
+    open val journeyMoonDinar: String = "Moon Dinar"
+    open val journeyRecordName: String = "Further Than Ever"
+    open val journeyRecordQuote: String = "You fell, got up, and went further than you had ever gone. The old record was never your limit."
+    open val journeyStarsLit: (Int) -> String = { if (it == 1) "1 star lit" else "$it stars lit" }
+    open val journeyEarnedOn: (String) -> String = { "Earned on $it" }
+    open fun journeyNext(coin: String, left: String): String = "Next: $coin in $left"
+    open fun journeyRecordSpan(from: String, to: String): String = "$from → $to"
+    open fun journeySummary(coins: Int, figures: Int): String =
+        (if (coins == 1) "1 coin" else "$coins coins") + " · " + (if (figures == 1) "1 constellation" else "$figures constellations")
+
+    open fun coinName(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "Hilal"; CoinTier.GHURAR -> "Ghurar"; CoinTier.WEEK -> "Half Moon"; CoinTier.BADR -> "Badr"
+        CoinTier.MONTH -> "Dawn"; CoinTier.TWO_MONTHS -> "Sunrise"; CoinTier.SEASON -> "Morning"
+        CoinTier.HALF_YEAR -> "High Sun"; CoinTier.YEAR -> "Full Day"
+    } else when (tier) {
+        CoinTier.HILAL -> "Hilal"; CoinTier.GHURAR -> "Ghurar"; CoinTier.WEEK -> "First Quarter"; CoinTier.BADR -> "Badr"
+        CoinTier.MONTH -> "Month"; CoinTier.TWO_MONTHS -> "Two Moons"; CoinTier.SEASON -> "Three Moons"
+        CoinTier.HALF_YEAR -> "Six Moons"; CoinTier.YEAR -> "Al-Ḥawl"
+    }
+
+    open fun coinQuote(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "You crossed your first night. The moon is only a thread tonight, but it is there, and so are you."
+        CoinTier.GHURAR -> "Three nights, and the light is growing. The hardest nights are the first ones, and they are behind you."
+        CoinTier.WEEK -> "A whole week. Half the moon is lit now; half the dark is already behind you."
+        CoinTier.BADR -> "The badr, the brightest night of the month. Two weeks ago this felt impossible; tonight it lights the whole desert."
+        CoinTier.MONTH -> "\"In the morning, the travellers are glad they travelled by night.\" A whole month: this is your morning."
+        CoinTier.TWO_MONTHS -> "The sun is up. What was a fight every hour is now just a step on your road."
+        CoinTier.SEASON -> "Ninety days. The shadows are short now; the desert you feared is the road home."
+        CoinTier.HALF_YEAR -> "Half a year under an open sky. The trail behind you is longer than you ever imagined."
+        CoinTier.YEAR -> "A full year. You walked from the darkest night into full day, one step at a time."
+    } else when (tier) {
+        CoinTier.HILAL -> "Every month begins with a thread of light. So does every habit."
+        CoinTier.GHURAR -> "Three days in a row: a small, bright blaze. Small things done every day become part of you."
+        CoinTier.WEEK -> "A week. Half a moon, made of seven ordinary days."
+        CoinTier.BADR -> "Two weeks, and your moon is full. Quiet effort shines brightest."
+        CoinTier.MONTH -> "A whole cycle of the moon. Thirty nights, thirty small promises kept."
+        CoinTier.TWO_MONTHS -> "Two moons on the rim. This is no longer an attempt; it is a habit."
+        CoinTier.SEASON -> "A whole season of showing up. The moon never rushes, and it never stops."
+        CoinTier.HALF_YEAR -> "Six moons. Half a year of small steps that added up to a different life."
+        CoinTier.YEAR -> "Al-ḥawl: twelve moons, a full year. You kept your light through every phase."
+    }
+
+    open fun comebackName(kind: HabitKind): String = if (kind == HabitKind.QUIT) "Suhayl" else "Eclipse"
+    open fun comebackQuote(kind: HabitKind): String = if (kind == HabitKind.QUIT) {
+        "When Suhayl rose, desert travellers knew the worst heat was over. You are back on the road, and every step you took before still counts."
+    } else {
+        "Even the full moon is sometimes covered by a shadow. An eclipse always passes, and the moon is whole again."
+    }
+
+    open fun constellationName(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "Little Bear"; ConstellationId.NORTHERN_CROWN -> "Northern Crown"
+        ConstellationId.EAGLE -> "Eagle"; ConstellationId.SWAN -> "Swan"; ConstellationId.ANDROMEDA -> "Andromeda"
+        ConstellationId.PERSEUS -> "Perseus"; ConstellationId.HEALER -> "The Healer"; ConstellationId.HERCULES -> "Hercules"
+        ConstellationId.PHOENIX -> "Phoenix"; ConstellationId.LYRE -> "Lyre"; ConstellationId.ARROW -> "Arrow"
+        ConstellationId.DOVE -> "Dove"; ConstellationId.PLEIADES -> "Pleiades"; ConstellationId.LION -> "Lion"
+        ConstellationId.PEGASUS -> "Pegasus"; ConstellationId.DOLPHIN -> "Dolphin"; ConstellationId.BOOTES -> "Boötes"
+        ConstellationId.ARCHER -> "Archer"
+    }
+
+    open fun constellationMeaning(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "Direction"; ConstellationId.NORTHERN_CROWN -> "Healing"; ConstellationId.EAGLE -> "Rising"
+        ConstellationId.SWAN -> "Change"; ConstellationId.ANDROMEDA -> "Freedom"; ConstellationId.PERSEUS -> "Wisdom"
+        ConstellationId.HEALER -> "Health"; ConstellationId.HERCULES -> "Strength"; ConstellationId.PHOENIX -> "Rebirth"
+        ConstellationId.LYRE -> "Calm"; ConstellationId.ARROW -> "Focus"; ConstellationId.DOVE -> "Hope"
+        ConstellationId.PLEIADES -> "Togetherness"; ConstellationId.LION -> "Courage"; ConstellationId.PEGASUS -> "Lightness"
+        ConstellationId.DOLPHIN -> "Joy"; ConstellationId.BOOTES -> "Patience"; ConstellationId.ARCHER -> "Aim"
+    }
+
+    open fun constellationStory(id: ConstellationId): String = when (id) {
+        ConstellationId.LITTLE_BEAR -> "Its tail ends at the North Star, the one star that never moves. Travellers found their way home by it, and now you have yours."
+        ConstellationId.NORTHERN_CROWN -> "A ring of stars that closes on itself, like a wound that has healed. What broke can become whole again."
+        ConstellationId.EAGLE -> "The eagle climbs where the air is thin and the view is clear. Each clean day lifted you a little higher."
+        ConstellationId.SWAN -> "The swan flies along the Milky Way, from one shore of the night to the other. You are crossing too."
+        ConstellationId.ANDROMEDA -> "She was chained to a rock, and the chains broke. What held you is falling away, link by link."
+        ConstellationId.PERSEUS -> "He won by looking at his fear in a mirror, never straight on. Knowing your triggers is that mirror."
+        ConstellationId.HEALER -> "The healer holds the serpent that both harms and cures. Your body is healing, one day at a time."
+        ConstellationId.HERCULES -> "His strength was not one great blow but twelve long labours. Yours is built the same way, day after day."
+        ConstellationId.PHOENIX -> "The phoenix burns, and rises from its own ashes. You fell, and you rose. That is the bravest thing in this sky."
+        ConstellationId.LYRE -> "The lyre's music calmed storms and wild animals. Small, steady habits play that music for you."
+        ConstellationId.ARROW -> "The smallest figure in the sky, and the straightest. One aim, kept every day."
+        ConstellationId.DOVE -> "The dove came back with an olive branch: proof that dry land was near. Every day you showed up is that branch."
+        ConstellationId.PLEIADES -> "Seven sisters who are never seen apart. Good habits travel together, each one holding up the others."
+        ConstellationId.LION -> "The lion does not ask whether today feels easy. It shows up. So did you."
+        ConstellationId.PEGASUS -> "The winged horse carries no weight. What you do every day has become light enough to fly."
+        ConstellationId.DOLPHIN -> "The dolphin leaps for no reason but joy. Doing good things for yourself can feel like that too."
+        ConstellationId.BOOTES -> "The herdsman walks the bears around the pole, night after night, without hurry. Patience is a kind of strength."
+        ConstellationId.ARCHER -> "The archer draws slowly and looks at one point. Every completed day is a step closer to it."
+    }
 }
 
 /** One question and its answer on the Help screen. */

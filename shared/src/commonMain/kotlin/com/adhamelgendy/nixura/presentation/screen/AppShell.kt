@@ -462,6 +462,7 @@ private fun RouteContent(route: Route, navigator: Navigator) {
         Route.KeepNixUra -> com.adhamelgendy.nixura.presentation.support.KeepNixUraScreen(navigator)
         Route.ReportBug -> com.adhamelgendy.nixura.presentation.support.ReportBugScreen(navigator)
         Route.Help -> com.adhamelgendy.nixura.presentation.support.HelpScreen(navigator)
+        is Route.Journey -> com.adhamelgendy.nixura.presentation.journey.JourneyScreen(route.focusKey, navigator)
     }
 }
 
