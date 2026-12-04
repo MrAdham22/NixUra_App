@@ -213,3 +213,13 @@ Little Bear (Direction, day 7), Northern Crown / al-Fakkah (Healing, 14), Dove (
 4. Do good-habit days light stars too, or is the sky only for quit habits?
 5. Comeback tokens: after 3 days back, at most once every 30 days. Right numbers?
 6. Share card: keep it for the first build, or later?
+
+### Owner answers (2026-12-04)
+1. The split is confirmed: Night Journey for quit habits, Moon Dinar for good habits, a Sand Bottle for every habit.
+2. Journey gets its **own fifth tab**. A **sky band on Home** and the Profile card also lead there.
+3. **Each habit has its own sky.** Entering from the Home sky band or the Profile card shows all the skies together, as an overview; the Journey tab opens one habit.
+4. Good-habit days light stars too, but **quit habits and good habits get different constellations**, so their progress is never added together. The list needs splitting into a quit set and a good-habit set.
+5. Comeback tokens: after 3 days back, at most once every 30 days (owner agreed with the designer's view).
+6. Share card: **later**. Remind the owner about it when the rewards are built.
+- Replaying old moments: yes. Sound when a coin is earned: yes. Home-screen widget: no.
+- **Constellation art is the first priority before any code.** The owner rejected the prototype figures as not good enough (the Phoenix especially). The art must be perfected first; development waits for it.
