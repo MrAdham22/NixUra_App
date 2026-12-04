@@ -102,8 +102,9 @@ fun DropletNavBar(
     val rim = c.accent.copy(alpha = if (c.isDark) 0.55f else 0.4f)
     val shape = RoundedCornerShape(24.dp)
 
-    // Over the night sky the bar is frosted glass (no shadow: it would show through); otherwise solid and lifted.
-    val frosted = LocalNightSky.current != null
+    // Over the night sky, or with the "Glass nav bar" setting, the bar is frosted glass (no shadow: it would show
+    // through); otherwise solid and lifted.
+    val frosted = LocalNightSky.current != null || behind != null
     Box(
         Modifier
             .fillMaxWidth()

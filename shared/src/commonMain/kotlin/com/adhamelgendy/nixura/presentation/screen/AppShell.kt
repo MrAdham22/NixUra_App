@@ -5,6 +5,7 @@ import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
 import com.adhamelgendy.nixura.presentation.components.sky.NightSkyHost
 import com.adhamelgendy.nixura.presentation.components.sky.SkyCopy
 import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
+import com.adhamelgendy.nixura.presentation.components.sky.LocalGlassNavBar
 import com.adhamelgendy.nixura.presentation.components.sky.frostSource
 import com.adhamelgendy.nixura.presentation.navigation.skyStrength
 import androidx.compose.runtime.derivedStateOf
@@ -230,7 +231,7 @@ fun AppRoot() {
             val guideActive = inMainApp && !state.settings.guideCompleted
             val guideTargets = remember { GuideTargets() }
             // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
-            NightSkyHost(enabled = state.settings.nightSkyEnabled) {
+            NightSkyHost(enabled = state.settings.nightSkyEnabled, glassNavBar = state.settings.glassNavBar) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -389,13 +390,14 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
     var barHeight by remember { mutableStateOf(0.dp) }
     // The glass bar shows the pages under it, blurred, as they scroll by.
     val pages = remember { FrostSource() }
+    val glassBar = LocalGlassNavBar.current
     Column(Modifier.fillMaxSize()) {
         TopBar(navigator)
         Box(Modifier.weight(1f).fillMaxWidth()) {
         CompositionLocalProvider(LocalFloatingBarInset provides barHeight) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().frostSource(pages),
+            modifier = Modifier.fillMaxSize().frostSource(pages, enabled = glassBar),
             // Neighbours are pre-composed so a swipe never reveals an empty page; farther pages are disposed
             // (their scroll positions are saved by the pager and restored when they return).
             beyondViewportPageCount = 1,
@@ -439,7 +441,7 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
             modifier = Modifier.guideTarget(GuideTarget.NavBar),
             position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
             reducedMotion = reducedMotion,
-            behind = pages,
+            behind = if (glassBar) pages else null,
             onSelect = { index ->
                 val tab = MainTabs.barTabs[index]
                 if (tab != navigator.current) {

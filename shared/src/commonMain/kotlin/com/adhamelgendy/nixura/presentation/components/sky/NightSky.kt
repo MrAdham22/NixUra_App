@@ -54,6 +54,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
@@ -81,6 +82,12 @@ import kotlin.random.Random
  * "Night sky background" setting off. Frosted surfaces read it to show the sky blurred under themselves.
  */
 val LocalNightSky = staticCompositionLocalOf<NightSkyState?> { null }
+
+/**
+ * Whether the floating nav bar is frosted glass that blurs the page under it: always over the night sky, and with the
+ * sky off too while the "Glass nav bar" setting is on (owner decision 2026-12-04; dark theme, where a live blur works).
+ */
+val LocalGlassNavBar = staticCompositionLocalOf { false }
 
 /** How see-through a frosted surface is: its own colour at this opacity over the frosted sky (mock: 0.58). */
 const val FROST_TINT_ALPHA = 0.5f
@@ -250,7 +257,7 @@ internal class SkyGeometry(val screen: IntSize, val density: Float) {
  * tilt under battery saver.
  */
 @Composable
-fun NightSkyHost(enabled: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun NightSkyHost(enabled: Boolean, modifier: Modifier = Modifier, glassNavBar: Boolean = false, content: @Composable () -> Unit) {
     val c = Nix.colors
     val on = enabled && c.isDark
     val state = if (on) remember { NightSkyState() } else null
@@ -267,7 +274,8 @@ fun NightSkyHost(enabled: Boolean, modifier: Modifier = Modifier, content: @Comp
             ),
     ) {
         if (state != null) SkyLayers(state)
-        CompositionLocalProvider(LocalNightSky provides state, content = content)
+        val glassBar = state != null || (glassNavBar && c.isDark && backdropBlurSupported)
+        CompositionLocalProvider(LocalNightSky provides state, LocalGlassNavBar provides glassBar, content = content)
     }
 }
 
@@ -409,16 +417,16 @@ class FrostSource {
 
 /**
  * Records this content so a [FrostedBackdrop] over it can show it blurred. The content still draws as before, once;
- * the surface over it replays the same recording, so nothing is drawn twice when the page changes. No effect without
- * the sky.
+ * the surface over it replays the same recording, so nothing is drawn twice when the page changes. No effect when not
+ * [enabled].
  */
 @Composable
-fun Modifier.frostSource(source: FrostSource): Modifier {
-    val sky = LocalNightSky.current ?: return this
+fun Modifier.frostSource(source: FrostSource, enabled: Boolean): Modifier {
+    if (!enabled) return this
     val layer = rememberGraphicsLayer()
     SideEffect { source.layer = layer }
     return this
-        .onGloballyPositioned { val p = sky.positionOf(it); if (p != source.position) source.position = p }
+        .onGloballyPositioned { val p = it.positionInRoot(); if (p != source.position) source.position = p }
         .drawWithContent {
             layer.record { this@drawWithContent.drawContent() }
             drawLayer(layer)
@@ -441,16 +449,23 @@ fun FrostedBackdrop(
     behind: FrostSource? = null,
 ) {
     val sky = LocalNightSky.current
-    if (sky == null) {
+    val lens = behind != null && backdropBlurSupported
+    if (sky == null && !lens) {
         Spacer(modifier.background(solid, shape))
         return
     }
+    // Without the sky (the "Glass nav bar" setting) the glass shows the page over the plain background.
+    val base = Nix.colors.background
     val position = remember { mutableStateOf<Offset?>(null) }
-    val lens = behind != null && backdropBlurSupported
+    val inRoot = remember { mutableStateOf<Offset?>(null) }
     val blur = with(LocalDensity.current) { LensBlur.toPx() }
     Spacer(
         modifier
-            .onGloballyPositioned { val p = sky.positionOf(it); if (p != position.value) position.value = p }
+            .onGloballyPositioned {
+                val p = if (sky != null) sky.positionOf(it) else it.positionInRoot()
+                if (p != position.value) position.value = p
+                if (lens) it.positionInRoot().let { r -> if (r != inRoot.value) inRoot.value = r }
+            }
             .graphicsLayer {
                 renderEffect = if (lens && position.value != null) BlurEffect(blur, blur, TileMode.Clamp) else null
                 this.shape = shape
@@ -462,11 +477,12 @@ fun FrostedBackdrop(
                     drawRect(solid)
                     return@drawBehind
                 }
-                drawFrostAt(sky, p)
+                if (sky != null) drawFrostAt(sky, p) else drawRect(base)
                 if (lens) {
                     val layer = behind?.layer
                     val at = behind?.position
-                    if (layer != null && at != null) translate(at.x - p.x, at.y - p.y) { drawLayer(layer) }
+                    val me = inRoot.value
+                    if (layer != null && at != null && me != null) translate(at.x - me.x, at.y - me.y) { drawLayer(layer) }
                 }
                 drawRect(tint)
             },

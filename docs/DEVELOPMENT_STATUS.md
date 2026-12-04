@@ -49,6 +49,13 @@ the dark theme's solid navy background is replaced by a layered night sky. Code:
     under the bar), the good-habit details tiles (no glow). Scroll test on the debug build: 19 to 21% janky frames
     (was 35%), graphics memory ~47 to 56 MB. Found while measuring: the tab pages draw about 60 frames a second at
     rest with the sky on or off, from the water wave and prayer art loops (by design, not new).
+- **"Glass nav bar" setting (owner request 2026-12-04, answers: glass always, on by default):** Settings >
+  Appearance, under "Night sky background". On: the nav bar is frosted glass blurring the page under it with the
+  night sky on or off (dark theme; Android 12+ and iOS, older Android keeps the solid bar without the sky). Off: the
+  bar is glass only over the night sky, as before. `AppSettings.glassNavBar`, key `settings.glass_nav_bar` in
+  `preferences` (per device, not synced; no Room change), `LocalGlassNavBar` from `NightSkyHost`; strings in English
+  and Arabic. Checked on the phone: sky off + switch on gives the glass bar over the Quit cards; both off gives the
+  solid bar; both switched back on afterwards. Light theme: not checked (the bar stays solid there by design).
 - **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
   `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
   `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards
