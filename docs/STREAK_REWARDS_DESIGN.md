@@ -249,3 +249,19 @@ The owner made a painted picture for every constellation in the list (19 picture
 - The Phoenix marks coming back; this coin marks going further than before.
 - Quote: "You fell, got up, and went further than you had ever gone. The old record was never your limit." / «السقوط لم يكن النهاية. الطريق امتد هذه المرة أبعد من أي مرة سابقة، والرقم القديم لم يكن الحد.»
 - Needs the best streak and the slip count per habit in the reward state (part of the planned Room migration).
+
+### Owner answers, round two (2026-12-04)
+- **Pace:** one star per clean day (or completed day for good habits). A figure with 7 stars finishes in 7 days; the day counts printed on the pictures are ignored.
+- **Arrow and Archer:** both are kept. The plain arrow is Arrow (Sagitta, Focus); the archer becomes a new constellation, Archer (Sagittarius). That makes 19 constellations.
+- **Art cleanup:** the developer removes the title and banner from all 19 pictures; the owner reviews them.
+- **Sound:** free licensed sounds (CC0 or similar), shown to the owner before they go in.
+
+## 8. Build plan (2026-12-04)
+Development goes on this branch, brought up to date with `master`, and ends in one pull request. Each phase is built, tested and installed on the phone before the next.
+1. **Art pack.** Clean the 19 pictures (no text; 900 × 789 WebP, about 100 KB each) into Compose resources (`shared/src/commonMain/composeResources/drawable`), so iOS gets them too. For each picture, record its stars (x, y as a share of the picture), its lines and the order they light, in a domain catalogue. Split into a quit set and a good-habit set and fix their order.
+2. **Reward rules (domain, pure Kotlin, with tests).** From a habit's day history work out: Night Journey or Moon Dinar coins (1, 3, 7, 14, 30, 60, 90 days, 6 months, 1 year); comeback tokens (3 days back, at most once every 30 days); Further Than Ever (new best after a slip, old best at least 3 days); Sand Bottle layers; stars lit and finished constellations (one per day, Phoenix after the first comeback on quit habits).
+3. **Storage.** Room v11 with one table of earned rewards (habit id, kind, tier, earned at, seen at) and `MIGRATION_10_11`; Firestore sync for signed-in users; update `tools/room_migration_check.py`.
+4. **Journey tab** (fifth tab): habit chips, the habit's sky (finished figures with their art; the figure in progress shows only its lit stars and lines, no name, no shadow, no total), the trail or moon arc with coins, the Sand Bottle, and sheets for each item. Coins and the bottle are drawn in Compose from the prototype shapes.
+5. **Earned moment.** Full screen, once, skippable, reduced-motion version, sound, replay from the sheet. Notification text through `OutsideAppPrivacy`, with a test.
+6. **Home sky band and Profile card**, both opening an overview of every habit's sky.
+7. **Strings in English and Arabic**, docs (README, PROJECT_CONTEXT, DEVELOPMENT_STATUS), full test run, install on the phone. Remind the owner about the share card.
