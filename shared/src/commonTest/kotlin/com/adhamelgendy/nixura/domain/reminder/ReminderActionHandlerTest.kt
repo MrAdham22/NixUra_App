@@ -67,6 +67,14 @@ class ReminderActionHandlerTest {
         repo, device, clock, days,
     )
 
+    @Test fun aHabitTakenOutOfTodayIsRememberedOnThisPhoneUntilShownAgain() = runSuspend {
+        device.setShownInToday(5, shown = false)
+        device.setShownInToday(6, shown = false)
+        assertEquals(setOf(5L, 6L), device.observe().first().todayExcluded)
+        device.setShownInToday(5, shown = true)
+        assertEquals(setOf(6L), device.observe().first().todayExcluded)
+    }
+
     @Test fun plusOneGlassCountsOncePerPress() = runSuspend {
         val token = ReminderActionHandler.tokenOf("good:1:20:w660", 1L, NotificationActionType.LOG_ONE)
         val first = handler.handle(token, NotificationActionType.LOG_ONE, 1)
