@@ -237,9 +237,10 @@ Proposed split for item 4 (to finalise after the art direction):
 
 ### Owner's painted art and the record token (2026-12-04, sample for review)
 The owner made a painted picture for every constellation in the list (19 pictures, kept outside the repo in `D:\Career_development\Claude_app_dev\Constellations`). Sample: `docs/design/constellation-art-and-record-token.html` (published at https://claude.ai/artifact/G1HMzwPZ5EHJinThZAgv2P), using Phoenix and Little Bear.
-- **How the art works in the app:** the painting is the bottom layer, as an image. The stars, lines and motion are drawn in code on top, at the star positions in the painting. Unfinished figure: only the lit stars and lines, plus a faint shadow of the painting that grows each day. Last star: a flash, the full painting fades in, and the story card slides up. This replaces options A–D above if the owner approves.
+- **How the art works in the app (approved 2026-12-04):** the painting is the bottom layer, as an image. The stars, lines and motion are drawn in code on top, at the star positions in the painting. **The constellation stays a mystery until it is complete (owner rule):** while unfinished, only the lit stars and their lines show; no name, no shadow of the painting, no unlit stars and no star total ("3 stars lit"). Last star: a flash, the full painting fades in, and the name and story card slide up. This replaces options A–D above.
+- The owner replaced the Little Bear picture (`Little Bear Constellation Milestone 2.png`) so the stars sit on the bear.
 - **Stars follow the painting, not the real sky.** The pictures place stars where they look good. Recommended: follow the paintings, so the art always matches the lit stars.
-- **What the final pictures need:** no title or banner text (removed by hand in the sample), square format, about 100 KB each as WebP (about 2 MB for all 19). A separate faint version of each would improve the in-between days.
+- **What the final pictures need:** no title or banner text (removed by hand in the sample), square format, about 100 KB each as WebP (about 2 MB for all 19).
 - **Open points for the owner:** two pictures are named "Arrow" (one is an arrow, one is an archer, Sagittarius, not in the list); many pictures use Greek temple ruins, while the other rewards are Arabic; if an image tool made them, check its terms allow use in a paid app.
 
 **Further Than Ever / أبعد من أي وقت (owner idea, 2026-12-04).** A coin earned when, after a slip, a streak passes the best streak ever reached on that habit.
