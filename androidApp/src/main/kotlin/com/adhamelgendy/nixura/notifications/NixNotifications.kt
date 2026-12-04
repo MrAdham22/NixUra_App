@@ -26,8 +26,7 @@ import com.adhamelgendy.nixura.domain.notification.LockScreenVisibility
 import android.os.Bundle
 import com.adhamelgendy.nixura.domain.notification.HiddenNameWithdrawal
 import com.adhamelgendy.nixura.domain.notification.ShownName
-import com.adhamelgendy.nixura.domain.notification.TodayMetric
-import com.adhamelgendy.nixura.domain.notification.TodayClock
+import android.widget.RemoteViews
 
 /**
  * What to show. Built by the scheduler's receiver today; phase C builds it for good-habit reminders.
@@ -62,14 +61,14 @@ data class NixNotificationRequest(
     val namedHabitId: Long? = null,
     /** Today only: stays against "Clear all" and while locked. Not pinned: Android 14+ lets the user swipe it away. */
     val ongoing: Boolean = false,
-    /** A countdown to this moment, drawn and ticked by the system. */
-    val countdownTo: Long? = null,
-    val countdownLabel: String? = null,
-    val countdownClock: TodayClock? = null,
     /** The expanded text when it says more than [body]. */
     val expandedText: String? = null,
-    /** Today only: shown with Android 17's `MetricStyle`, where there is one. */
-    val metrics: List<TodayMetric> = emptyList(),
+    /**
+     * Today only: our own middle ([TodayRemoteViews]) inside the system's header and buttons
+     * (`DecoratedCustomViewStyle`). [body] and [expandedText] stay as the plain text for accessibility.
+     */
+    val collapsedView: RemoteViews? = null,
+    val expandedView: RemoteViews? = null,
 )
 
 /**
@@ -118,11 +117,19 @@ object NixNotifications {
         val group = NotificationChannels.groupKeyFor(request.kind)
         val notification = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(NotificationIconPainter.smallIcon(context, style))
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(request.title)
             .setContentText(request.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(request.expandedText ?: request.body))
+            .apply {
+                if (request.collapsedView != null) {
+                    setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                    setCustomContentView(request.collapsedView)
+                    setCustomBigContentView(request.expandedView ?: request.collapsedView)
+                } else {
+                    setStyle(NotificationCompat.BigTextStyle().bigText(request.expandedText ?: request.body))
+                }
+            }
             .setPriority(channel.importance.toCompatPriority()) // Android 7 and older have no channels
             .setGroup(group)
             .setAutoCancel(!request.ongoing)
@@ -136,17 +143,11 @@ object NixNotifications {
                 request.progress?.let { setProgress(it.max.coerceAtLeast(1), it.current.coerceIn(0, it.max.coerceAtLeast(1)), false) }
                 request.timeoutAfterMillis?.let(::setTimeoutAfter)
                 request.deleteIntent?.let(::setDeleteIntent)
-                if (request.countdownTo != null) {
-                    setWhen(request.countdownTo)
-                    setShowWhen(true)
-                    setUsesChronometer(true)
-                    setChronometerCountDown(true)
-                } else if (request.ongoing) {
+                if (request.ongoing) {
                     setShowWhen(false) // "3 h ago" says nothing about a notification that is always current
                 }
             }
             .build()
-            .let { if (Build.VERSION.SDK_INT >= 37 && request.metrics.isNotEmpty()) TodayMetricStyle.applyTo(context, it, request) else it }
         val manager = NotificationManagerCompat.from(context)
         try {
             manager.notify(idOf(request.key), notification)
@@ -227,7 +228,7 @@ object NixNotifications {
         val style = NixNotificationStyles.of(kind) // the bundle stands for several: the NixUra mark, not the newest one's glyph
         val summary = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(style.smallIcon)
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(context.getString(NixNotificationStyles.nameOf(channel)))
             .setGroup(group)
@@ -259,7 +260,7 @@ object NixNotifications {
         if (publicTitle == null) return this
         val neutral = NotificationCompat.Builder(context, channel.id)
             .setSmallIcon(style.smallIcon) // the type's own icon, never a habit's
-            .setColor(style.accent)
+            .setColor(style.accentIn(context))
             .setCategory(style.category)
             .setContentTitle(publicTitle)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)

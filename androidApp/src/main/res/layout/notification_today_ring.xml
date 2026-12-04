@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One ring of the expanded "Today" notification: count inside, name under. Four share a row by weight. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ring_root"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp">
+
+        <ProgressBar
+            android:id="@+id/ring_water"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="40dp"
+            android:maxWidth="40dp"
+            android:minHeight="40dp"
+            android:maxHeight="40dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_water"
+            android:visibility="gone" />
+        <ProgressBar
+            android:id="@+id/ring_prayer"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="40dp"
+            android:maxWidth="40dp"
+            android:minHeight="40dp"
+            android:maxHeight="40dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_prayer"
+            android:visibility="gone" />
+        <ProgressBar
+            android:id="@+id/ring_other"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="40dp"
+            android:maxWidth="40dp"
+            android:minHeight="40dp"
+            android:maxHeight="40dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_other"
+            android:visibility="gone" />
+        <TextView
+            android:id="@+id/ring_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Title"
+            android:textSize="11sp" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/ring_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:paddingHorizontal="2dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:singleLine="true"
+        android:textAppearance="@style/TextAppearance.Compat.Notification.Line2"
+        android:textSize="12sp" />
+</LinearLayout>

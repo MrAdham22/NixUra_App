@@ -1217,8 +1217,8 @@ object ArabicStrings : Strings() {
     }
     override fun todayStreak(days: Long): String =
         if (days == 0L) "سلسلة الإقلاع: أقل من يوم" else "سلسلة الإقلاع: ${arDays(days)}"
-    override fun todayMetricDone(): String = "أُنجز"
-    override fun todayMetricNext(label: String): String = "التالي: $label"
+    override fun todayRingMore(): String = "غيرها"
+    override fun todayNextShort(minutesOfDay: Int): String = "التالي ‏${formatClockMinutes(minutesOfDay, this)}"
     override fun todayHide(): String = "أخفِ لليوم"
     override fun todayActionPrayed(prayer: Prayer): String = "صلّيت ${prayerName(prayer)} ✓"
 
@@ -1228,7 +1228,7 @@ object ArabicStrings : Strings() {
     override val todayChannelOff: String = "متوقف في إعدادات النظام."
     override val todayStreakTitle: String = "أظهر سلسلة الإقلاع في «اليوم»"
     override val todayStreakHint: String = "أطول سلسلة حالية، دون اسم العادة أبدًا."
-    override fun todaySheetRow(on: Boolean): String = "$todaySettingTitle: ${if (on) "مفعّل" else "متوقف"}"
+    override fun todaySheetRow(on: Boolean): String = "إظهارها في إشعار «اليوم»: ${if (on) "مفعّل" else "متوقف"}"
     override val todayOfferTitle: String = "هل تُظهر تقدّم اليوم على شاشة القفل؟"
     override val todayOfferBody: String =
         "إشعار صامت واحد بعاداتك الجيدة وما يلي. لا يذكر أبدًا اسم عادة تقلع عنها أو اسم مناسبة. " +

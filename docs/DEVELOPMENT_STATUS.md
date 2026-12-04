@@ -74,6 +74,40 @@ the dark theme's solid navy background is replaced by a layered night sky. Code:
   run `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` and the Xcode app; check Core Motion
   tilt direction and Low Power Mode.
 
+## "Today" notification: rings (2026-12-03)
+
+The owner found the ongoing "Today" notification messy ("a pile of text upon each other") and chose option C of
+`docs/TODAY_NOTIFICATION_REDESIGN.md` (mockups in `docs/mockups/today-notification.html`).
+
+- **Built:** a progress ring per good habit in its card colour inside `DecoratedCustomViewStyle` (`TodayRemoteViews`,
+  `res/layout/notification_today_*`). Collapsed: title, "Next 8:40 PM" on the end side, small rings with the habit's
+  glyph. Expanded: up to two rows of four rings (count inside, name under; a ninth habit and beyond = one "+N" ring),
+  then next reminder, event and streak lines with small icons. Unfinished habits first, names with a capital first
+  letter. Removed: the ticking header countdown and the Android 17 `MetricStyle` path (`TodayMetricStyle.kt`,
+  `TodayMetric`, `TodayClock`), so every version has one look. New strings `todayRingMore`, `todayNextShort` (+ Arabic).
+- **Bug found and fixed while testing:** the first install showed no notification at all: the shade refused it
+  ("Error inflating class android.view.View") because the divider was a plain `View`, which `RemoteViews` does not
+  allow. It is a `FrameLayout` now.
+- **Verified:** `:shared:testAndroidHostTest` 861 tests, 0 failures (3 new in `TodaySummaryTest`: ring order and
+  names, "+N" after 8, no event or quit-habit name anywhere); `:androidApp:assembleDebug`; installed on the owner's
+  Oppo (ColorOS, Android 15, dark shade): collapsed and expanded both draw correctly, buttons kept.
+- **Unverified:** light shade, Arabic (right to left) and 5-8 habits on a real phone; other skins (One UI, MIUI).
+  ColorOS still shows "Just now" in the header (its own choice; `setShowWhen(false)` is set). Glyph bitmaps keep the
+  old shade's colour after a dark/light switch until the next refresh.
+- **iOS:** no change (iOS has no ongoing notification; `NoOpTodayPresenter`).
+- **Follow-up (2026-12-04, owner):** other-habit rings are Done Green like the app (`#4CC38A` / `#2F9E6B`); an
+  unrecognised habit shows its first letter in the collapsed ring (`TodayRing.initial`, `null` for an emoji); the
+  NixUra mark in every notification that shows it is the app icon's violet (`#A66BEA` dark, `#7E36C9` light,
+  `NixNotificationStyle.accentRes`). Verified: 862 tests, 0 failures; `assembleDebug`; on the Oppo (dark shade) with
+  7 habits: green rings, "D" initial, violet mark, two rows of rings (4 + 3) when expanded.
+- **Per-habit choice (2026-12-04, owner):** the good-habit sheet row was "Today on the lock screen: On/Off" and
+  switched the whole notification. It is now "Show in Today notification: On/Off" (Arabic «إظهارها في إشعار
+  «اليوم»») and leaves only that habit out: no ring, line, "next" or button for it. Stored on this phone
+  (`ReminderDeviceRepository.setShownInToday`, preferences keys `device.today.excluded.<id>`, never synced, no Room
+  change). Showing a habit while Today is off turns Today on. Settings keeps the switch for the whole notification.
+  Verified: 865 tests, 0 failures; `assembleDebug`; on the Oppo: Workout off → "0 of 6 done" without its ring, back
+  on → "0 of 7 done".
+
 ## Settings: AI coach switch removed, usage stats moved (2026-12-03)
 
 Owner decisions (2026-12-03):

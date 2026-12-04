@@ -95,19 +95,29 @@ fun TodaySettingsRows(resumeTick: Int) {
     }
 }
 
-/** The row in a good habit's long-press sheet; `null` where Today cannot show. */
+/** A good habit's long-press sheet row "Show in Today notification", per habit. */
+class TodaySheetRows internal constructor(private val row: (Long) -> SheetAction) {
+    fun sheetAction(habitId: Long): SheetAction = row(habitId)
+}
+
+/**
+ * The row in a good habit's long-press sheet; `null` where Today cannot show. It shows or hides that one habit in
+ * the Today notification (owner decision 2026-12-04); the whole notification is turned off in Settings.
+ */
 @Composable
-fun rememberTodaySheetAction(): SheetAction? {
+fun rememberTodaySheetAction(): TodaySheetRows? {
     val vm: TodayViewModel = koinViewModel()
     if (!vm.isSupported) return null
     val state by vm.uiState.collectAsStateWithLifecycle()
     val ask = rememberNotificationAsk()
     val s = LocalStrings.current
     if (!state.notificationsOn) return null
-    return SheetAction(s.todaySheetRow(state.enabled), NixIcon.Lock) {
-        val on = !state.enabled
-        if (on) ask.ensure(s.notificationAskTodayReason)
-        vm.setEnabled(on)
+    return TodaySheetRows { id ->
+        val shown = state.enabled && id !in state.excluded
+        SheetAction(s.todaySheetRow(shown), NixIcon.Lock) {
+            if (!shown && !state.enabled) ask.ensure(s.notificationAskTodayReason)
+            vm.setShownInToday(id, shown = !shown, todayOn = state.enabled)
+        }
     }
 }
 
