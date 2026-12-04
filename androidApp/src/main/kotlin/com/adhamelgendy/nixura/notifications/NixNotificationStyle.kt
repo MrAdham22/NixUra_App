@@ -1,6 +1,8 @@
 package com.adhamelgendy.nixura.notifications
 
+import android.content.Context
 import androidx.annotation.ColorInt
+import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -22,7 +24,12 @@ data class NixNotificationStyle(
     val category: String,
     /** A habit's card glyph, drawn instead of [smallIcon]; `null` = [smallIcon]. */
     val glyph: NixIcon? = null,
-)
+    /** A colour that differs between the dark and light shade; wins over [accent] when set. */
+    @ColorRes val accentRes: Int? = null,
+) {
+    @ColorInt
+    fun accentIn(context: Context): Int = accentRes?.let { context.getColor(it) } ?: accent
+}
 
 /**
  * The Android look per kind (and per habit theme for good habits). Colours are the brand palette from DESIGN.md;
@@ -38,7 +45,10 @@ object NixNotificationStyles {
 
     /** [theme] and [topic] describe one good habit; a bundle passes neither and gets the kind's plain look. */
     fun of(kind: NotificationKind, theme: HabitTheme? = null, topic: HabitTopic? = null): NixNotificationStyle =
-        base(kind, theme).copy(glyph = NotificationGlyph.topicToDraw(kind, theme, topic)?.icon())
+        base(kind, theme).copy(glyph = NotificationGlyph.topicToDraw(kind, theme, topic)?.icon()).let {
+            // The NixUra mark takes the app icon's violet (owner decision 2026-12-04): light on a dark shade, deeper on a light one.
+            if (it.glyph == null && it.smallIcon == R.drawable.ic_notification) it.copy(accentRes = R.color.nixura_mark) else it
+        }
 
     private fun base(kind: NotificationKind, theme: HabitTheme?): NixNotificationStyle = when (kind) {
         NotificationKind.EVENT -> NixNotificationStyle(R.drawable.ic_notif_event, WINE, NotificationCompat.CATEGORY_EVENT)
