@@ -58,6 +58,9 @@ class SettingsViewModel(
 
     fun onDigits(style: DigitStyle) = update { it.copy(digitStyle = style) }
 
+    fun onNightSky(enabled: Boolean) = update { it.copy(nightSkyEnabled = enabled) }
+    fun onGlassNavBar(enabled: Boolean) = update { it.copy(glassNavBar = enabled) }
+
     /** "Rate NixUra": opens the store page; after that the app stops showing the rating card by itself. */
     fun onRateApp() {
         viewModelScope.launch { runCatching { openStoreListing() } }

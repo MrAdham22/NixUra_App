@@ -20,6 +20,78 @@
 - iOS: not affected (no resource shrinking); Google and Facebook sign-in are not built on iOS yet
   (`isAvailable` returns false in `PlatformModule.ios.kt`), unchanged.
 
+## Night sky background (2026-12-04)
+
+Owner-approved design (mock `docs/design/night-sky-background-mock.html` on `claude/streak-rewards-design-c06aaa`):
+the dark theme's solid navy background is replaced by a layered night sky. Code: `presentation/components/sky`
+(`NightSkyHost`, `FrostedBackdrop`, `SkyCopy`, pure math in `SkyMath.kt`), `navigation/RouteSky.kt`, platform ports
+`rememberDeviceTilt2D` (`DeviceTilt.*`) and `rememberPowerSaveMode` (`PowerSave.*`).
+
+- **Owner decisions (2026-12-04):** Balanced on Home and the tab pages, Quiet on text-heavy screens (Coach, Settings,
+  forms, details) and while a sheet is open, with the mock's numbers. Meteors every 9 to 20 s at random, at a random
+  place fully on screen, **on Quiet screens too** (owner answer in this session), never under reduced motion or
+  battery saver. Frosted plain cards, good-habit and event cards, the nav bar and the Coach input; quit cards stay
+  opaque. Depth from scroll (0.04 / 0.11 / 0.22) and tilt; still under reduced motion. Settings > Appearance >
+  "Night sky background", on by default, per device (`settings.night_sky` in `preferences`; no Room change).
+- **Choices made here (owner may change):** the four tab pages (Home, Quit, Build, Events) are Balanced, every other
+  route Quiet. The light theme has no sky. The sign-in screens keep their own solid background. Coach chat bubbles
+  and quick-action tiles stay solid (not in the frosted list). Battery saver also stops twinkles and tilt, not only
+  meteors. The middle and near star layers are recorded drawing layers moved by `graphicsLayer`, not bitmaps: a
+  full-resolution star bitmap would cost ~10 MB per layer; only the soft far layer is a cached bitmap (~3 MB per
+  strength at 1.25 px per dp).
+- **Bug found and fixed while checking on the phone:** fading layers with `graphicsLayer { alpha }` made Android keep
+  offscreen buffers (the middle layer is two screens tall), +47 MB graphics memory. With
+  `CompositingStrategy.ModulateAlpha` the sky's graphics memory is within noise of the sky switched off (129 MB on,
+  140 MB off in the same session).
+- **Frosted glass made visible (owner feedback 2026-12-04, "I don't feel anything is frosted"):** the glass first
+  blurred only the far layer at 14dp, so the visible stars vanished at the card edge and the cards read as solid.
+  Now the glass shows the whole sky (stars as soft 9dp blooms, near stars at a still light so the glass does not
+  repaint 20 times a second, dawn glow and hills), blurred 6dp, tint 50% (was 58%), painted cards at 62% (was 74%),
+  plus a faint white sheen along the top. Checked by screenshot on the phone (Home and Settings).
+- **Lighter, premium glass (owner feedback 2026-12-04: "heavier and a bit laggy", nav bar should show what goes
+  behind it, no glass on the prayer card, the boxes in the details screen had "a glow on top", should feel like
+  Apple designed it):**
+  - Cause of the lag: every frosted card redrew the whole sky (about 100 gradient stars) and ran its own blur on every
+    scroll frame and on every small tilt of the phone in the hand. Now the sky as frosted glass sees it is drawn
+    once into four small soft pictures (`drawFrostFar` per strength, `drawFrostStars` for the Quiet stars and the
+    Balanced extras; 0.75 px per dp, ~1 MB each), built with the far bitmaps off the main thread; a card only copies
+    its piece (one image draw), follows scroll but not tilt (a few dp, hidden by the frost), and needs no
+    RenderEffect, so it also looks frosted on Android below 12. Twinkles step 12 times a second (was 20).
+  - Nav bar: the pager is marked `frostSource` (its drawing recorded once into a `GraphicsLayer`) and the bar replays
+    it under an 18dp live blur over the frosted sky, so cards scrolling under the bar show through it, blurred.
+    Android 12+ and iOS (`backdropBlurSupported`); older Android shows the frosted sky only.
+  - Glass look: the top sheen is gone (it covered almost half of a small tile); the edge is now `frostRim`, a 0.8dp
+    hairline, white 24% at the top fading to 4%, like light catching the edge of a pane.
+  - The prayer card is no longer frosted (opaque, with its lift, as before the sky).
+  - Checked on the phone: Build tab (the water card shows blurred under the bar), Home (the prayer card's gold glow
+    under the bar), the good-habit details tiles (no glow). Scroll test on the debug build: 19 to 21% janky frames
+    (was 35%), graphics memory ~47 to 56 MB. Found while measuring: the tab pages draw about 60 frames a second at
+    rest with the sky on or off, from the water wave and prayer art loops (by design, not new).
+- **"Glass nav bar" setting (owner request 2026-12-04, answers: glass always, on by default):** Settings >
+  Appearance, under "Night sky background". On: the nav bar is frosted glass blurring the page under it with the
+  night sky on or off (dark theme; Android 12+ and iOS, older Android keeps the solid bar without the sky). Off: the
+  bar was glass only over the night sky (changed the same day: off is now always solid, see below). `AppSettings.glassNavBar`, key `settings.glass_nav_bar` in
+  `preferences` (per device, not synced; no Room change), `LocalGlassNavBar` from `NightSkyHost`; strings in English
+  and Arabic. Checked on the phone: sky off + switch on gives the glass bar over the Quit cards; both off gives the
+  solid bar; both switched back on afterwards. Light theme: not checked (the bar stays solid there by design).
+- **One-colour sky, and the switch alone decides the glass (owner, 2026-12-04, after seeing a preview on the phone):**
+  the sky is one flat Night Navy with only the stars and the faint milky band: the plum and rose nebula, the
+  top-to-bottom gradient, the dawn glow and hills at the bottom and the pink halos around stars are removed
+  (`SkyParams` keeps only star counts and the milky band's light; `MidStar` lost its glow, its random draw is kept
+  so every star stays in place). The nav bar is glass only while "Glass nav bar" is on, now also over the night
+  sky: off, it is solid with its shadow. Checked on the phone: sky on + switch off gives the solid bar, switch on
+  again gives the glass bar over the Build cards; 868 tests pass, `assembleDebug` passes.
+- **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
+  `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
+  `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards
+  and nav bar, quit cards opaque), Coach (Quiet, frosted input, text reads), Settings (Quiet, frosted groups, the new
+  switch; off gives plain navy and keeps the scroll place, on brings the sky back), the account sheet stays solid.
+  Jank in a Home scroll test was not worse than with the sky off (35% vs 52% on this loaded debug build).
+  **Not checked on a device:** a meteor passing (random, 1.1 s), tilt depth, the slide copy mid-transition, the nav
+  bar on Android below 12 (should show the frosted sky only), Arabic/RTL screens. **iOS unverified** (not built; needs a Mac):
+  run `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` and the Xcode app; check Core Motion
+  tilt direction and Low Power Mode.
+
 ## "Today" notification: rings (2026-12-03)
 
 The owner found the ongoing "Today" notification messy ("a pile of text upon each other") and chose option C of
