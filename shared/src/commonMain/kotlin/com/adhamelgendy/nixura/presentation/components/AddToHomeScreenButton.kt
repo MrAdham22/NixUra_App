@@ -18,6 +18,9 @@ import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
 import org.koin.mp.KoinPlatform
+import org.koin.compose.viewmodel.koinViewModel
+import com.adhamelgendy.nixura.domain.guide.GettingStartedStep
+import com.adhamelgendy.nixura.presentation.guide.GuideViewModel
 
 /**
  * "Add to Home screen": asks the launcher to place a widget for this habit/event. Shows nothing on platforms with
@@ -27,13 +30,14 @@ import org.koin.mp.KoinPlatform
 fun AddToHomeScreenButton(kind: WidgetKind, targetId: Long?, modifier: Modifier = Modifier) {
     val pinner = remember { runCatching { KoinPlatform.getKoin().getOrNull<WidgetPinner>() }.getOrNull() } ?: return
     val text = LocalStrings.current
+    val guide: GuideViewModel = koinViewModel()
     var note by remember { mutableStateOf<String?>(null) }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         NixButton(
             text.widgetAddToHome,
             {
                 note = when (pinner.requestPin(kind, targetId)) {
-                    WidgetPinResult.REQUESTED -> text.widgetAddToHomeAsk
+                    WidgetPinResult.REQUESTED -> text.widgetAddToHomeAsk.also { guide.onStepDone(GettingStartedStep.HOME_WIDGET) }
                     WidgetPinResult.UNSUPPORTED -> text.widgetAddToHomeManual
                     WidgetPinResult.FAILED -> text.widgetAddToHomeFailed
                 }
@@ -54,11 +58,12 @@ fun AddToHomeScreenButton(kind: WidgetKind, targetId: Long?, modifier: Modifier 
 fun rememberAddToHomeAction(): ((WidgetKind, Long) -> Unit)? {
     val pinner = remember { runCatching { KoinPlatform.getKoin().getOrNull<WidgetPinner>() }.getOrNull() } ?: return null
     val text = LocalStrings.current
+    val guide: GuideViewModel = koinViewModel()
     var note by remember { mutableStateOf<String?>(null) }
     note?.let { InfoSheet(text.widgetAddToHome, null, it, onDismiss = { note = null }) }
     return { kind, id ->
         note = when (pinner.requestPin(kind, id)) {
-            WidgetPinResult.REQUESTED -> null // the launcher shows its own "Add to Home screen" dialog
+            WidgetPinResult.REQUESTED -> null.also { guide.onStepDone(GettingStartedStep.HOME_WIDGET) } // the launcher shows its own dialog
             WidgetPinResult.UNSUPPORTED -> text.widgetAddToHomeManual
             WidgetPinResult.FAILED -> text.widgetAddToHomeFailed
         }

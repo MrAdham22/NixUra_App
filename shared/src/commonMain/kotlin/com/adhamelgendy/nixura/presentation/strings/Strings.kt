@@ -428,7 +428,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val glassNavHint: String = "The bottom bar is frosted glass, with or without the night sky."
     open val digitsWestern: String = "123"
     open val digitsArabic: String = "١٢٣"
-    open val guideReplayHint: String = "A 30-second tour of the app."
     open val rateAppTitle: String = "Rate NixUra"
     open val rateAppHint: String = "A quick rating in the store helps others find NixUra."
     open val privacyAndData: String = "Privacy and data"
@@ -689,30 +688,82 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val coachDeleteChatBody: String = "It will be removed from this phone. This cannot be undone."
 
     // Starter guide
+    // ---- Intro, first-visit tips, Getting started (guide) ----
     open val guideSkip: String = "Skip"
     open val guideNext: String = "Next"
-    open val guideWelcomeTitle: String = "Welcome to NixUra"
-    open val guideWelcomeBody: String = "Quit what drains you, build what lifts you. Here's a quick tour of the real app. It takes 30 seconds."
-    open val guideStart: String = "Show me around"
-    open val guideScoresTitle: String = "Your progress at a glance"
-    open val guideScoresBody: String = "These rings fill up as you stay clear and reach your targets. Tap one any time to see how it's worked out."
-    open val guideStartHereTitle: String = "Start here"
-    open val guideStartHereBody: String = "Pick one thing to change first: something to quit, a habit to build or an event to count down to. Your progress rings show up here once you add it."
-    open val guideQuitTitle: String = "Quit a bad habit"
-    open val guideQuitBody: String = "Tap + to add one. A live counter starts, and its card gets lighter the longer you stay clear. In a hard moment, tap Craving? on the card."
-    open val guideBuildTitle: String = "Build a good habit"
-    open val guideBuildBody: String = "Add things like drinking water, then tap + during the day. The card fills with green until you're done."
-    open val guideEventsTitle: String = "Count down to what matters"
-    open val guideEventsBody: String = "Add an event, set reminders, and watch the time count down."
-    open val guideBarTitle: String = "Get around"
-    open val guideBarBody: String = "Tap here or swipe between screens. The last one is your coach, for cravings and hard moments."
-    open val guideAccountTitle: String = "Your account"
-    open val guideAccountBody: String = "Tap your picture to sign in, sign out, or open Profile and Settings."
-    open val guideDoneTitle: String = "You're ready"
-    open val guideDoneBody: String = "The best first step is one habit you want to leave behind."
-    open val guideAddFirst: String = "Add my first habit"
-    open val guideExplore: String = "Look around first"
-    open val guideReplay: String = "Replay the starter guide"
+    open val guideExplore: String = "I'll look around first"
+    open val introQuitTitle: String = "Quit what drains you"
+    open val introQuitBody: String = "Add a habit you want to stop and a live counter starts. Its card begins dark as night and grows lighter the longer you stay clear, until it reaches the light and you are free of it. A slip restarts the counter, never your record."
+    open val introBuildTitle: String = "Build what lifts you"
+    open val introBuildBody: String = "Good habits fill up as you tap +: every day, or a few days a week. Events count down and remind you before they happen."
+    open val introCoachTitle: String = "Help in the hard moment"
+    open val introCoachBody: String = "Tap Craving? on a quit card, or open the coach from the bar. It never shames a slip. Sign in for the real AI coach; your name and email never reach the AI."
+    open val introCoachBodySignedIn: String = "Tap Craving? on a quit card, or open the coach from the bar. It never shames a slip. You're signed in, so a real AI coach answers; your name and email never reach the AI."
+    open val introRewardsTitle: String = "Every day clear earns something"
+    open val introRewardsBody: String = "Stay clear of a quit habit and you collect Night Journey coins. Keep a good habit going and you earn Dawn Badges. The first comes after a single day, and each one after it is rarer. A slip never takes one away, and getting back up has a reward of its own. The rest are yours to find."
+    open val rewardsTeaserMore: String = "More to find"
+    open val helpOpenRewards: String = "Open your rewards"
+    open val introSampleQuit: String = "Smoking"
+    open val introSampleWater: String = "Drink water"
+    open val introSampleWaterProgress: String = "5 of 8 cups today"
+    open val introSampleGym: String = "Gym"
+    open val introSampleGymProgress: String = "2 of 3 days this week"
+    open val introSampleEvent: String = "Exam"
+    open val introSampleEventWhen: String = "In 3 days, 14 hours"
+    open val introSampleEventReminders: String = "Reminders: 1 day before · 2 hours before"
+    open val introSampleCoach: String = "Cravings rise and pass in a few minutes. Want to breathe with me through this one?"
+    open val introGuestTitle: String = "As a guest"
+    open val introGuestBody: String = "Everything stays on this phone. A coach that works offline."
+    open val introSignedTitle: String = "Signed in"
+    open val introSignedBody: String = "Your habits are backed up. A real AI coach, a few messages a day."
+    open val introLetsStart: String = "Let's start"
+    open val introChooseTitle: String = "What do you want to change first?"
+    open val introChooseBody: String = "Pick one. You can add the rest any time."
+    open val introChooseQuit: String = "Quit something"
+    open val introChooseQuitHint: String = "Smoking, scrolling, sugar…"
+    open val introChooseBuild: String = "Build a habit"
+    open val introChooseBuildHint: String = "Water, prayer, a walk…"
+    open val introChooseEvent: String = "Count down to an event"
+    open val introChooseEventHint: String = "A trip, an exam, a birthday"
+    open val introChooseSay: String = "Just say it"
+    open val introChooseSayHint: String = "Say what you want to quit, build or count down to, and AI adds it for you."
+    open val introChooseSayGuestHint: String = "Say it in your own words and AI adds it for you. You'll need to sign in."
+    open val introContinue: String = "Continue"
+    open val tipGotIt: String = "Got it"
+    open val tipScoresTitle: String = "Your scores"
+    open val tipScoresBody: String = "The outer ring is Breaking free (staying clear), the inner one is Discipline (good habits), and Momentum in the middle is both together. Tap any of them to see how it's worked out."
+    open val tipVoiceTitle: String = "Just say it"
+    open val tipVoiceBody: String = "Tap here and tell NixUra what you want to quit, build or count down to. AI adds it once you check the list."
+    open val tipVoiceGuestBody: String = "Tap here and say what you want to quit, build or count down to, and AI adds it. You'll need to sign in."
+    open val tipQuitCardTitle: String = "Your quit card"
+    open val tipQuitCardBody: String = "Tap it for your recovery timeline and money saved. Craving? opens the coach on this habit. Tap ⋯ or press and hold for I slipped, edit and delete."
+    open val tipTimelineTitle: String = "Your recovery, step by step"
+    open val tipTimelineBody: String = "Below is what changes in your body and mind as the days pass. Ticked steps are behind you; the glowing one is next."
+    open val tipGoodCardTitle: String = "Your good-habit card"
+    open val tipGoodCardBody: String = "Tap + each time you do it, and − if you tapped by mistake. The strip shows this week. Press and hold for reminders, edit and delete."
+    open val tipCalendarTitle: String = "Fix any day"
+    open val tipCalendarBody: String = "Tap a past day to correct its count. A stronger colour means more done that day."
+    open val tipEventCardTitle: String = "Your countdown"
+    open val tipEventCardBody: String = "It counts down live, and counts up once the date has passed. Tap it to add reminders; press and hold for more."
+    open val tipCoachGuestTitle: String = "Your offline coach"
+    open val tipCoachGuestBody: String = "It runs on your phone and knows each habit's timeline and tips. Sign in for the real AI coach, with 10 messages a day. Your name and email are never sent to it."
+    open val tipCoachAiTitle: String = "Your AI coach"
+    open val tipCoachAiBody: String = "A real AI answers, with 10 messages a day; the line under the title shows how many are left. It sees your habits' numbers, never your name or email."
+    open val tipProfileTitle: String = "Your scores, explained"
+    open val tipProfileBody: String = "Tap Breaking free or Discipline to see each habit's share in it."
+    open val formTipQuit: String = "Type it any way, in English or Arabic: NixUra recognises the habit and brings its recovery timeline. Already stopped? Set when you last did it, and the counter starts from there."
+    open val formTipGood: String = "Choose Every day with a target, or a few days a week. Log it with + on its card; you can fix any past day in its calendar."
+    open val formTipEvent: String = "Add as many reminders as you like, from the presets or your own time. After the date, the card counts up."
+    open val gsTitle: String = "Getting started"
+    open fun gsCount(done: Int, total: Int): String = "$done of $total"
+    open val gsHide: String = "Hide"
+    open val gsQuit: String = "Start a quit counter"
+    open val gsLogGood: String = "Log a good habit once"
+    open val gsEvent: String = "Count down to an event"
+    open val gsTimeline: String = "Open a card to see its timeline"
+    open val gsSayIt: String = "Say what you want, and AI adds it"
+    open val gsCoach: String = "Talk to your coach"
+    open val gsWidget: String = "Put a counter on your home screen"
 
     // Long-press delete with undo
     open val deleteAction: String = "Delete"
@@ -988,8 +1039,134 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val bugDone: String = "Back to the app"
 
     // "Need help?"
-    open val helpTitle: String = "Help"
-    open val helpIntro: String = "Quick answers about NixUra. Tap a question to open it."
+    open val helpTitle: String = "How NixUra works"
+    open val helpIntro: String = "Every part of the app in short topics. Search, or tap a topic."
+    open val helpSettingsHint: String = "Every part of the app, explained. You can replay the intro there."
+    open val helpSearchPlaceholder: String = "Search, e.g. slip, widget, water"
+    open val helpNoResults: String = "Nothing found. Try another word."
+    open val helpQuickAnswers: String = "Quick answers"
+    open val helpSeeAgain: String = "See it again"
+    open val helpReplayIntro: String = "Replay the intro"
+    open val helpShowTipsAgain: String = "Show the screen tips again"
+    open val helpTipsReset: String = "Done: each screen shows its tips again"
+    open val helpShowChecklist: String = "Show the Getting started card"
+    open val helpShowMe: String = "Show me in the app"
+    open val helpOpenSettings: String = "Open Settings"
+    open val helpOpenAccount: String = "Open Account"
+    open val helpStageStart: String = "Start"
+    open val helpTopics: List<HelpTopicText> = listOf(
+        HelpTopicText(
+            HelpTopicId.QUIT, "Quitting a habit", "The live counter, the card that lightens, cravings and slips.",
+            "smoking stop relapse slip craving counter streak colour color money saved hide name milestone timeline",
+            listOf(
+                HelpSection("Adding one", "On the Quit tab, tap +. Type the habit any way you like, in English or Arabic: NixUra recognises it and brings its recovery timeline and tips. Already stopped? Say when you last did it, and the counter starts from then."),
+                HelpSection("The live counter", "Days, hours, minutes and seconds since your last slip. Under it you see the next milestone (1, 3, 7, 14, 30, 60, 90, 180 and 365 days, then every year) and how long until you reach it."),
+                HelpSection("Why the card gets lighter", "The card's colour comes from your current streak: dark at the start, lighter at 1, 3, 7, 14 and 30 days. Prefer your own colour? Edit the habit and pick one; it starts dark and ends light too."),
+                HelpSection("In a hard moment", "Tap Craving? on the card. The coach opens on that habit, ready to help you through the next few minutes."),
+                HelpSection("If you slip", "Tap ⋯ on the card, or press and hold it, and choose I slipped. The counter starts again, but your longest streak and your history stay. A short support sheet offers to talk it through or breathe for a minute."),
+                HelpSection("The analysis screen", "Tap a card to see how your body and mind recover, what happens if you stop for a given time, your past streaks and, for things you buy, the money you've saved."),
+                HelpSection("Keeping it private", "Turn on Hide name outside the app when you add or edit a habit: notifications and widgets then show the numbers without the name."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.BUILD, "Building a habit", "Daily targets, days a week, logging and fixing a day.",
+            "good habit water prayer workout gym target weekly days calendar reminder log streak",
+            listOf(
+                HelpSection("Every day or a few days a week", "A daily habit has a target, like 8 cups of water or 5 prayers. A weekly one asks for some days a week, like the gym 3 days a week, and its streak counts in weeks."),
+                HelpSection("Logging", "Tap + on its card on Home or the Build tab; − takes one back. The card fills as you go and turns solid when you reach the target."),
+                HelpSection("Fixing a day", "Open the habit and tap any past day in its calendar to correct it."),
+                HelpSection("Water and prayer", "Water habits have a daily goal in litres or cups. A prayer habit counts the five daily prayers on its own golden card."),
+                HelpSection("Reminders", "Press and hold a habit's card and choose Reminders to be nudged at the times you pick."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.EVENTS, "Events and reminders", "Countdowns, several reminders, and events from your calendar.",
+            "event countdown reminder google calendar notion date birthday exam",
+            listOf(
+                HelpSection("Counting down", "Add an event with a date and time. Its card counts down live, and counts up once the date has passed."),
+                HelpSection("Reminders", "Each event can have several reminders: pick a preset or set your own time before it."),
+                HelpSection("From your calendar", "In Settings, under Calendars, you can link Google Calendar or Notion. Imported events show a small badge; change their title and date in the calendar they came from."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.HOME, "Home and your scores", "Breaking free, Discipline, Momentum and what Home shows.",
+            "score rings momentum dashboard discipline breaking free profile progress",
+            listOf(
+                HelpSection("Breaking free", "How far you are toward 30 days clear, on average across your quit habits."),
+                HelpSection("Discipline", "How much of your good-habit targets you reached over the last 7 days."),
+                HelpSection("Momentum", "The average of the two, in the middle of the rings. Tap any ring on Home, or the scores in Profile, to see how each was worked out, habit by habit."),
+                HelpSection("What else is on Home", "Today's good habits in one tap, your quit counters, the next event and a short thought from your coach."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.SAY_IT, "Say it, and it's added", "Tell NixUra in your own words; AI adds the habits and events.",
+            "voice microphone mic speak talk ai add record",
+            listOf(
+                HelpSection("How it works", "Tap the microphone card on Home and say what you want, for example: “I want to stop smoking, drink 8 cups of water a day, and I have an exam next Monday at 9.” AI understands it and lists what it will add."),
+                HelpSection("You decide", "Nothing is added until you check the list. Untick anything you don't want, or tap the pencil to fix a detail. The coach can suggest things to add in a chat too, with the same list."),
+                HelpSection("Who can use it", "It needs an account, because the AI runs online. You get 2 voice notes a day. Your name and email are never sent to the AI."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.COACH, "Your coach", "Help with cravings, slips and plans, offline or with AI.",
+            "coach ai chat craving offline private limit messages history",
+            listOf(
+                HelpSection("The offline coach", "As a guest, a coach that runs on your phone answers. It knows each habit's recovery timeline and tips, and works with no internet."),
+                HelpSection("The AI coach", "Signed in, a real AI coach answers, with 10 messages a day. It sees your habits' numbers, never your name, email or account."),
+                HelpSection("Today's focus", "Tap the focus strip at the top of a chat to choose which quit habit to talk about."),
+                HelpSection("Your chats", "Chats are kept on this phone. Open the history to continue or delete one, or start a new chat."),
+                HelpSection("If things feel too heavy", "If you write that you are in danger, the coach always answers with a support message, even offline."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.REWARDS, "Rewards", "Night Journey coins and Dawn Badges, and how you earn them.",
+            "rewards reward coin coins badge badges night journey dawn earn streak milestone comeback record collect",
+            listOf(
+                HelpSection("How you earn them", "Every quit habit earns Night Journey coins while you stay clear, and every good habit earns Dawn Badges while you keep it going. The first comes after one day, and each one after that takes longer. A habit you plan by the week counts in weeks."),
+                HelpSection("When one arrives", "A new reward pops up on the corner of your progress card on Home. Tap it to open your rewards and watch it arrive. You can open them any time from Profile, under Rewards."),
+                HelpSection("After a slip", "Nothing you earned is ever taken away; only the counter starts again. Getting back up earns something of its own, and so does going further than ever."),
+                HelpSection("The rest is a surprise", "Each habit shows only its next reward. What the others look like, and what they are called, you find out by getting there."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.NOTIFICATIONS, "Notifications and lock screen", "Reminders, milestones, the daily check-in and Today.",
+            "notification reminder check-in lock screen today battery alarm permission",
+            listOf(
+                HelpSection("What NixUra sends", "Event reminders, good-habit reminders, milestone notes and one daily check-in at a time you choose in Settings."),
+                HelpSection("Asked only when needed", "NixUra asks for notification permission when you turn on something that needs it, never when the app opens."),
+                HelpSection("Today on the lock screen (Android)", "An optional, silent card with today's progress, the next reminder and the nearest event. It never shows a quit habit's name."),
+                HelpSection("If reminders don't arrive", "Some phones stop apps to save battery. In your phone's battery settings, let NixUra run without restrictions."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.WIDGETS, "Widgets and shortcuts", "Your counters on the home screen.",
+            "widget home screen shortcut launcher icon",
+            listOf(
+                HelpSection("Widgets (Android)", "Three widgets: a quit counter, a quick log for a good habit with + and −, and an events countdown. Open a habit or an event and tap Add to Home screen, or add them from your launcher's widget list."),
+                HelpSection("Shortcuts", "Press and hold the NixUra icon for quick ways to the coach, this help and reporting a problem."),
+                HelpSection("On iPhone", "Widgets are not available on iPhone yet."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.ACCOUNT, "Account, sync and privacy", "Guest or signed in, backups, usage stats and deleting data.",
+            "account sign in guest sync backup privacy delete erase data analytics stats google facebook email",
+            listOf(
+                HelpSection("As a guest", "Everything stays on this phone and NixUra stays offline. Deleting the app deletes your data."),
+                HelpSection("With an account", "Sign in with email, Google or Facebook. Your habits are backed up and come back on a new phone, and you get the AI coach and voice notes."),
+                HelpSection("Usage stats", "NixUra counts which screens are opened and a few main actions, never names, notes or chats. You can turn this off under Privacy in Settings."),
+                HelpSection("Deleting", "Erase all data in Settings removes your habits, events and chats. Delete account, under Account, removes the account itself."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.LANGUAGE, "Language and look", "Arabic or English, digits, dark or light.",
+            "language arabic english digits numbers dark light theme rtl",
+            listOf(
+                HelpSection("Language", "In Settings, under Appearance: System default, English or العربية. Arabic turns the whole app right to left."),
+                HelpSection("Digits", "Choose 123 or ١٢٣ for how numbers are shown."),
+                HelpSection("Dark or light", "NixUra is dark by default. Switch to light, or follow your phone, in Appearance."),
+            ),
+        ),
+    )
     open val helpFaq: List<FaqItem> = listOf(
         FaqItem(
             "How do I add a habit?",
@@ -1294,6 +1471,14 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
 /** One question and its answer on the Help screen. */
 @Immutable
 data class FaqItem(val question: String, val answer: String)
+
+/** The topics of "How NixUra works", in the order shown. Ids are fixed (screen names in usage stats use them). */
+enum class HelpTopicId { QUIT, BUILD, EVENTS, HOME, SAY_IT, COACH, REWARDS, NOTIFICATIONS, WIDGETS, ACCOUNT, LANGUAGE }
+
+/** One help topic. [keywords] are extra words search should find it by (synonyms, the other language's names). */
+data class HelpTopicText(val id: HelpTopicId, val title: String, val summary: String, val keywords: String, val sections: List<HelpSection>)
+
+data class HelpSection(val heading: String, val body: String)
 
 /** A choice in Settings → Language. [nativeName] is null for "System default", which is shown in the UI language. */
 data class AppLanguage(val code: String, val nativeName: String?)

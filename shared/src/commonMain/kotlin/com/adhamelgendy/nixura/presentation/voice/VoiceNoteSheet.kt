@@ -73,6 +73,13 @@ fun VoiceNoteHost(navigator: Navigator) {
     val stage by vm.stage.collectAsStateWithLifecycle()
     if (stage == VoiceStage.Idle) return
     val s = LocalStrings.current
+    // "Getting started": a voice note that added something ticks "Say what you want".
+    val guide: com.adhamelgendy.nixura.presentation.guide.GuideViewModel = koinViewModel()
+    LaunchedEffect(stage) {
+        if ((stage as? VoiceStage.Done)?.added?.let { it > 0 } == true) {
+            guide.onStepDone(com.adhamelgendy.nixura.domain.guide.GettingStartedStep.SAY_IT)
+        }
+    }
 
     if (stage == VoiceStage.NeedsPermission) {
         // The system's question is outside the app; look again until the user has answered it.

@@ -48,9 +48,11 @@ sealed interface Route {
     /** "Bugs or issues?": describe a problem; sent by email (everyone) and to Firestore (signed-in users). */
     data object ReportBug : Route
 
-    /** "Need help?": offline FAQ about the app's real features. */
+    /** "How NixUra works": topics, search and quick answers about the app's real features (also "Need help?"). */
     data object Help : Route
 
+    /** One "How NixUra works" topic. */
+    data class HelpTopic(val topic: com.adhamelgendy.nixura.presentation.strings.HelpTopicId) : Route
     /** Streak rewards: every habit's sky, coins and Sand Bottle. [focusKey] ("q<id>" / "g<id>") opens one habit. */
     data class Journey(val focusKey: String? = null) : Route
 }

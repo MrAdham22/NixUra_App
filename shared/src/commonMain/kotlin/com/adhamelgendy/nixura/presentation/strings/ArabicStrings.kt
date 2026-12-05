@@ -455,7 +455,6 @@ object ArabicStrings : Strings() {
     override val nightSkyHint: String = "نجوم خلف التطبيق في الوضع الداكن."
     override val glassNavTitle: String = "شريط تنقل زجاجي"
     override val glassNavHint: String = "الشريط السفلي زجاج مضبّب، مع سماء الليل أو بدونها."
-    override val guideReplayHint: String = "جولة في التطبيق خلال 30 ثانية."
     override val rateAppTitle: String = "قيّم NixUra"
     override val rateAppHint: String = "تقييم سريع في المتجر يساعد غيرك على إيجاد NixUra."
     override val privacyAndData: String = "الخصوصية والبيانات"
@@ -713,30 +712,82 @@ object ArabicStrings : Strings() {
     override val coachDeleteChatBody: String = "ستُحذف من هذا الهاتف، ولا يمكن التراجع عن ذلك."
 
     // Starter guide
+    // ---- المقدمة، نصائح أول زيارة، «لنبدأ» ----
     override val guideSkip: String = "تخطَّ"
     override val guideNext: String = "التالي"
-    override val guideWelcomeTitle: String = "أهلًا بك في NixUra"
-    override val guideWelcomeBody: String = "اترك ما يستنزفك، وابنِ ما يرفعك. إليك جولة سريعة في التطبيق، لن تأخذ أكثر من 30 ثانية."
-    override val guideStart: String = "خذني في جولة"
-    override val guideScoresTitle: String = "تقدّمك بنظرة واحدة"
-    override val guideScoresBody: String = "تمتلئ هذه الحلقات كلما صمدت وحقّقت أهدافك. المس أيًّا منها في أي وقت لترى كيف تُحسب."
-    override val guideStartHereTitle: String = "ابدأ من هنا"
-    override val guideStartHereBody: String = "اختر شيئًا واحدًا تبدأ به: عادة تتركها، أو عادة تبنيها، أو مناسبة تعدّ الأيام حتى موعدها. ستظهر هنا حلقات تقدّمك بعد أن تضيفه."
-    override val guideQuitTitle: String = "اترك عادة سيئة"
-    override val guideQuitBody: String = "المس + لتضيف واحدة. يبدأ عدّاد مباشر، وتصبح بطاقته أفتح كلما طال صمودك. وفي اللحظات الصعبة، المس «رغبة قوية؟» على البطاقة."
-    override val guideBuildTitle: String = "ابنِ عادة جيدة"
-    override val guideBuildBody: String = "أضف أشياء مثل شرب الماء، ثم المس + خلال اليوم. تمتلئ البطاقة بالأخضر حتى تُنجزها."
-    override val guideEventsTitle: String = "عُدّ الأيام لما يهمّك"
-    override val guideEventsBody: String = "أضف مناسبة، واضبط التذكيرات، وتابع العدّ التنازلي."
-    override val guideBarTitle: String = "تنقّل بسهولة"
-    override val guideBarBody: String = "المس هنا أو اسحب بين الشاشات. آخرها مدرّبك، للرغبات القوية واللحظات الصعبة."
-    override val guideAccountTitle: String = "حسابك"
-    override val guideAccountBody: String = "المس صورتك لتسجيل الدخول أو الخروج، أو لفتح الملف الشخصي والإعدادات."
-    override val guideDoneTitle: String = "أنت جاهز"
-    override val guideDoneBody: String = "أفضل خطوة أولى: عادة واحدة تريد أن تتركها خلفك."
-    override val guideAddFirst: String = "أضف أول عادة"
     override val guideExplore: String = "سأتجوّل أولًا"
-    override val guideReplay: String = "أعد الجولة التعريفية"
+    override val introQuitTitle: String = "اترك ما يستنزفك"
+    override val introQuitBody: String = "أضف عادة تريد تركها فيبدأ عدّاد مباشر. تبدأ بطاقتها داكنة كالليل، وتزداد إشراقًا كلما طال ابتعادك عنها، حتى تبلغ النور وتتحرّر منها. التعثّر يعيد العدّاد من الصفر، لكنه لا يمحو سجلّك."
+    override val introBuildTitle: String = "ابنِ ما يرفعك"
+    override val introBuildBody: String = "تمتلئ العادات الجيدة كلما لمست +: كل يوم، أو بضعة أيام في الأسبوع. والمناسبات تعدّ الوقت تنازليًا وتذكّرك قبل موعدها."
+    override val introCoachTitle: String = "سند في اللحظة الصعبة"
+    override val introCoachBody: String = "المس «رغبة قوية؟» على بطاقة الإقلاع، أو افتح المدرّب من الشريط. لا يلومك أبدًا على تعثّر. سجّل الدخول لتحصل على مدرّب ذكاء اصطناعي حقيقي؛ ولا يصل اسمك وبريدك إليه أبدًا."
+    override val introCoachBodySignedIn: String = "المس «رغبة قوية؟» على بطاقة الإقلاع، أو افتح المدرّب من الشريط. لا يلومك أبدًا على تعثّر. أنت مسجّل الدخول، فيجيبك مدرّب ذكاء اصطناعي حقيقي؛ ولا يصل اسمك وبريدك إليه أبدًا."
+    override val introRewardsTitle: String = "كل يوم صمود له مكافأة"
+    override val introRewardsBody: String = "ابتعد عن عادة تتركها فتجمع عملات رحلة الليل. واستمر على عادة حسنة فتكسب أوسمة الفجر. الأولى تأتي بعد يوم واحد فقط، وكل واحدة بعدها أندر. التعثّر لا ينتزع منك شيئًا، والنهوض بعده له مكافأته الخاصة. والباقي ستكتشفه بنفسك."
+    override val rewardsTeaserMore: String = "المزيد لتكتشفه"
+    override val helpOpenRewards: String = "افتح مكافآتك"
+    override val introSampleQuit: String = "التدخين"
+    override val introSampleWater: String = "شرب الماء"
+    override val introSampleWaterProgress: String = "5 من 8 أكواب اليوم"
+    override val introSampleGym: String = "النادي الرياضي"
+    override val introSampleGymProgress: String = "يومان من 3 هذا الأسبوع"
+    override val introSampleEvent: String = "الامتحان"
+    override val introSampleEventWhen: String = "بعد 3 أيام و14 ساعة"
+    override val introSampleEventReminders: String = "التذكيرات: قبلها بيوم · قبلها بساعتين"
+    override val introSampleCoach: String = "الرغبة القوية تشتدّ ثم تهدأ خلال دقائق. هل نتنفّس معًا حتى تمرّ هذه المرة؟"
+    override val introGuestTitle: String = "كضيف"
+    override val introGuestBody: String = "كل شيء يبقى على هذا الهاتف، ومدرّب يعمل دون إنترنت."
+    override val introSignedTitle: String = "بعد تسجيل الدخول"
+    override val introSignedBody: String = "نسخة احتياطية لعاداتك، ومدرّب ذكاء اصطناعي حقيقي ببضع رسائل يوميًا."
+    override val introLetsStart: String = "لنبدأ"
+    override val introChooseTitle: String = "ما أول شيء تريد تغييره؟"
+    override val introChooseBody: String = "اختر واحدًا، وأضف الباقي متى شئت."
+    override val introChooseQuit: String = "أترك شيئًا"
+    override val introChooseQuitHint: String = "التدخين، التصفّح بلا توقف، السكر…"
+    override val introChooseBuild: String = "أبني عادة"
+    override val introChooseBuildHint: String = "الماء، الصلاة، المشي…"
+    override val introChooseEvent: String = "أعدّ الأيام لمناسبة"
+    override val introChooseEventHint: String = "سفر، امتحان، عيد ميلاد"
+    override val introChooseSay: String = "قلها فقط"
+    override val introChooseSayHint: String = "قل ما تريد تركه أو بناءه أو العدّ له، ويضيفه الذكاء الاصطناعي لك."
+    override val introChooseSayGuestHint: String = "قلها بكلماتك ويضيفها الذكاء الاصطناعي لك. ستحتاج إلى تسجيل الدخول."
+    override val introContinue: String = "متابعة"
+    override val tipGotIt: String = "فهمت"
+    override val tipScoresTitle: String = "نتائجك"
+    override val tipScoresBody: String = "الحلقة الخارجية هي «التحرّر» (صمودك)، والداخلية «الانضباط» (عاداتك الجيدة)، و«الزخم» في الوسط يجمعهما. المس أيًّا منها لترى كيف يُحسب."
+    override val tipVoiceTitle: String = "قلها فقط"
+    override val tipVoiceBody: String = "المس هنا وأخبر NixUra بما تريد تركه أو بناءه أو العدّ له. يضيفه الذكاء الاصطناعي بعد أن تراجع القائمة."
+    override val tipVoiceGuestBody: String = "المس هنا وقل ما تريد تركه أو بناءه أو العدّ له، ويضيفه الذكاء الاصطناعي. ستحتاج إلى تسجيل الدخول."
+    override val tipQuitCardTitle: String = "بطاقة الإقلاع"
+    override val tipQuitCardBody: String = "المسها لترى مراحل تعافيك والمال الذي وفّرته. «رغبة قوية؟» يفتح المدرّب على هذه العادة. المس ⋯ أو اضغط مطوّلًا لـ«تعثّرت» والتعديل والحذف."
+    override val tipTimelineTitle: String = "تعافيك خطوة بخطوة"
+    override val tipTimelineBody: String = "في الأسفل ما يتغيّر في جسمك وذهنك مع مرور الأيام. الخطوات المعلَّمة صارت خلفك، والمضيئة هي التالية."
+    override val tipGoodCardTitle: String = "بطاقة العادة الجيدة"
+    override val tipGoodCardBody: String = "المس + كلما أنجزتها، و− إن لمستها بالخطأ. الشريط يعرض هذا الأسبوع. اضغط مطوّلًا للتذكيرات والتعديل والحذف."
+    override val tipCalendarTitle: String = "صحّح أي يوم"
+    override val tipCalendarBody: String = "المس يومًا مضى لتصحيح عدده. كلما اشتدّ اللون كان الإنجاز في ذلك اليوم أكبر."
+    override val tipEventCardTitle: String = "عدّك التنازلي"
+    override val tipEventCardBody: String = "يعدّ تنازليًا مباشرة، ثم تصاعديًا بعد مرور الموعد. المسها لإضافة تذكيرات، واضغط مطوّلًا للمزيد."
+    override val tipCoachGuestTitle: String = "مدرّبك دون إنترنت"
+    override val tipCoachGuestBody: String = "يعمل على هاتفك ويعرف مراحل كل عادة ونصائحها. سجّل الدخول لتحصل على مدرّب ذكاء اصطناعي حقيقي، بعشر رسائل يوميًا. لا يُرسَل إليه اسمك ولا بريدك أبدًا."
+    override val tipCoachAiTitle: String = "مدرّب الذكاء الاصطناعي"
+    override val tipCoachAiBody: String = "يجيبك ذكاء اصطناعي حقيقي بعشر رسائل يوميًا، والسطر تحت العنوان يعرض ما تبقّى منها. يرى أرقام عاداتك، ولا يرى اسمك ولا بريدك أبدًا."
+    override val tipProfileTitle: String = "نتائجك بالتفصيل"
+    override val tipProfileBody: String = "المس «التحرّر» أو «الانضباط» لترى نصيب كل عادة فيهما."
+    override val formTipQuit: String = "اكتبها كما تشاء، بالعربية أو الإنجليزية: يتعرّف NixUra على العادة ويعرض مراحل التعافي منها. توقفت بالفعل؟ حدّد متى كانت آخر مرة، ويبدأ العدّاد من هناك."
+    override val formTipGood: String = "اختر «كل يوم» مع هدف، أو بضعة أيام في الأسبوع. سجّلها بلمس + على بطاقتها، ويمكنك تصحيح أي يوم مضى من تقويمها."
+    override val formTipEvent: String = "أضف ما شئت من التذكيرات، من الاختيارات الجاهزة أو بوقت تحدده. وبعد الموعد تعدّ البطاقة تصاعديًا."
+    override val gsTitle: String = "لنبدأ"
+    override fun gsCount(done: Int, total: Int): String = "$done من $total"
+    override val gsHide: String = "إخفاء"
+    override val gsQuit: String = "ابدأ عدّاد إقلاع"
+    override val gsLogGood: String = "سجّل عادة جيدة مرة واحدة"
+    override val gsEvent: String = "عُدّ الأيام لمناسبة"
+    override val gsTimeline: String = "افتح بطاقة لترى مراحلها"
+    override val gsSayIt: String = "قل ما تريد، ويضيفه الذكاء الاصطناعي"
+    override val gsCoach: String = "تحدّث مع مدرّبك"
+    override val gsWidget: String = "ضع عدّادًا على شاشتك الرئيسية"
 
     // Long-press delete with undo
     override val deleteAction: String = "حذف"
@@ -1015,8 +1066,134 @@ object ArabicStrings : Strings() {
     override fun bugSentNoEmailApp(address: String): String = "لا يوجد تطبيق بريد على هذا الهاتف. يمكنك مراسلتنا على $address."
     override val bugDone: String = "عودة إلى التطبيق"
 
-    override val helpTitle: String = "المساعدة"
-    override val helpIntro: String = "إجابات سريعة عن NixUra. المس السؤال لتفتحه."
+    override val helpTitle: String = "كيف يعمل NixUra"
+    override val helpIntro: String = "كل جزء من التطبيق في مواضيع قصيرة. ابحث، أو المس موضوعًا."
+    override val helpSettingsHint: String = "شرح كل جزء من التطبيق، ويمكنك إعادة المقدمة من هناك."
+    override val helpSearchPlaceholder: String = "ابحث، مثلًا: تعثّر، ويدجت، ماء"
+    override val helpNoResults: String = "لم نجد شيئًا. جرّب كلمة أخرى."
+    override val helpQuickAnswers: String = "إجابات سريعة"
+    override val helpSeeAgain: String = "شاهدها مرة أخرى"
+    override val helpReplayIntro: String = "أعد المقدمة"
+    override val helpShowTipsAgain: String = "أظهر نصائح الشاشات مرة أخرى"
+    override val helpTipsReset: String = "تم: ستُظهر كل شاشة نصائحها من جديد"
+    override val helpShowChecklist: String = "أظهر بطاقة «لنبدأ»"
+    override val helpShowMe: String = "أرني في التطبيق"
+    override val helpOpenSettings: String = "افتح الإعدادات"
+    override val helpOpenAccount: String = "افتح الحساب"
+    override val helpStageStart: String = "البداية"
+    override val helpTopics: List<HelpTopicText> = listOf(
+        HelpTopicText(
+            HelpTopicId.QUIT, "ترك عادة", "العدّاد المباشر، والبطاقة التي يفتح لونها، والرغبة القوية والتعثّر.",
+            "تدخين ترك اقلاع تعثر انتكاسة رغبة عداد سلسلة لون مال توفير اخفاء الاسم مرحلة smoking slip craving",
+            listOf(
+                HelpSection("إضافة عادة", "في تبويب الإقلاع، المس +. اكتب العادة كما تشاء، بالعربية أو الإنجليزية: يتعرّف NixUra عليها ويعرض مراحل التعافي منها ونصائحها. توقفت بالفعل؟ حدّد متى كانت آخر مرة، ويبدأ العدّاد من هناك."),
+                HelpSection("العدّاد المباشر", "الأيام والساعات والدقائق والثواني منذ آخر تعثّر. وتحته المرحلة التالية (يوم، 3، 7، 14، 30، 60، 90، 180 و365 يومًا، ثم كل سنة) والوقت المتبقي لبلوغها."),
+                HelpSection("لماذا يفتح لون البطاقة", "لون البطاقة يأتي من سلسلتك الحالية: داكن في البداية، ويفتح عند يوم و3 و7 و14 و30 يومًا. تفضّل لونًا خاصًا؟ عدّل العادة واختر لونك؛ وهو أيضًا يبدأ داكنًا وينتهي فاتحًا."),
+                HelpSection("في اللحظة الصعبة", "المس «رغبة قوية؟» على البطاقة. يُفتح المدرّب على هذه العادة، جاهزًا ليساعدك في الدقائق القادمة."),
+                HelpSection("إن تعثّرت", "المس ⋯ على البطاقة، أو اضغط عليها مطوّلًا، واختر «تعثّرت». يبدأ العدّاد من جديد، لكن أطول سلسلة وسجلّك يبقيان. وتعرض عليك نافذة دعم قصيرة أن تتحدث عمّا حدث أو تتنفّس لدقيقة."),
+                HelpSection("شاشة التحليل", "المس البطاقة لترى كيف يتعافى جسمك وذهنك، وماذا يحدث لو توقفت مدة معيّنة، وسلاسلك السابقة، والمال الذي وفّرته في الأشياء التي تشتريها."),
+                HelpSection("الحفاظ على الخصوصية", "فعّل «إخفاء الاسم خارج التطبيق» عند إضافة العادة أو تعديلها: تُظهر الإشعارات والويدجت الأرقام دون الاسم."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.BUILD, "بناء عادة", "أهداف يومية، أيام في الأسبوع، التسجيل وتصحيح يوم.",
+            "عادة جيدة ماء صلاة تمرين رياضة هدف اسبوع ايام تقويم تذكير تسجيل water prayer gym",
+            listOf(
+                HelpSection("كل يوم أو بضعة أيام في الأسبوع", "للعادة اليومية هدف، مثل 8 أكواب ماء أو 5 صلوات. أما الأسبوعية فتطلب عددًا من الأيام، مثل النادي 3 أيام في الأسبوع، وتُحسب سلسلتها بالأسابيع."),
+                HelpSection("التسجيل", "المس + على بطاقتها في الرئيسية أو تبويب البناء، و− يُنقص واحدًا. تمتلئ البطاقة كلما تقدّمت، وتصبح ممتلئة تمامًا عند بلوغ الهدف."),
+                HelpSection("تصحيح يوم", "افتح العادة والمس أي يوم مضى في تقويمها لتصحيحه."),
+                HelpSection("الماء والصلاة", "لعادات الماء هدف يومي باللتر أو بالأكواب. وعادة الصلاة تعدّ الصلوات الخمس على بطاقتها الذهبية الخاصة."),
+                HelpSection("التذكيرات", "اضغط مطوّلًا على بطاقة العادة واختر «التذكيرات» لتصلك في الأوقات التي تختارها."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.EVENTS, "المناسبات والتذكيرات", "العدّ التنازلي، وعدة تذكيرات، ومناسبات من تقويمك.",
+            "مناسبة عد تنازلي تذكير تقويم جوجل نوشن موعد امتحان عيد ميلاد event calendar notion",
+            listOf(
+                HelpSection("العدّ التنازلي", "أضف مناسبة بتاريخ ووقت. تعدّ بطاقتها تنازليًا مباشرة، ثم تصاعديًا بعد مرور الموعد."),
+                HelpSection("التذكيرات", "لكل مناسبة عدة تذكيرات: اختر من الجاهز أو حدّد وقتك قبلها."),
+                HelpSection("من تقويمك", "في الإعدادات، تحت «التقويمات»، يمكنك ربط تقويم Google أو Notion. تظهر المناسبات المستوردة بشارة صغيرة، ويُعدَّل عنوانها وتاريخها في التقويم الذي جاءت منه."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.HOME, "الرئيسية ونتائجك", "التحرّر والانضباط والزخم، وما تعرضه الرئيسية.",
+            "نتيجة حلقات زخم لوحة انضباط تحرر ملف تقدم score momentum",
+            listOf(
+                HelpSection("التحرّر", "مدى اقترابك من 30 يومًا من الصمود، في المتوسط عبر عادات الإقلاع."),
+                HelpSection("الانضباط", "ما حقّقته من أهداف عاداتك الجيدة خلال آخر 7 أيام."),
+                HelpSection("الزخم", "متوسط النتيجتين، في وسط الحلقات. المس أي حلقة في الرئيسية، أو النتائج في الملف الشخصي، لترى كيف حُسبت كل منها، عادة بعادة."),
+                HelpSection("وماذا أيضًا في الرئيسية", "عاداتك الجيدة لليوم بلمسة واحدة، وعدّادات الإقلاع، والمناسبة القادمة، وخاطرة قصيرة من مدرّبك."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.SAY_IT, "قلها، وتُضاف", "أخبر NixUra بكلماتك، ويضيف الذكاء الاصطناعي العادات والمناسبات.",
+            "صوت ميكروفون تكلم قل ذكاء اصطناعي اضافة تسجيل voice mic",
+            listOf(
+                HelpSection("كيف تعمل", "المس بطاقة الميكروفون في الرئيسية وقل ما تريد، مثلًا: «أريد ترك التدخين، وشرب 8 أكواب ماء يوميًا، وعندي امتحان الاثنين القادم الساعة 9». يفهم الذكاء الاصطناعي كلامك ويعرض ما سيضيفه."),
+                HelpSection("القرار لك", "لا يُضاف شيء قبل أن تراجع القائمة. ألغِ تحديد ما لا تريده، أو المس القلم لتصحيح تفصيلة. ويمكن للمدرّب أيضًا أن يقترح إضافات في المحادثة بالقائمة نفسها."),
+                HelpSection("من يستطيع استخدامها", "تحتاج إلى حساب، لأن الذكاء الاصطناعي يعمل عبر الإنترنت. لك ملاحظتان صوتيتان يوميًا. ولا يُرسَل اسمك ولا بريدك إلى الذكاء الاصطناعي أبدًا."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.COACH, "مدرّبك", "مساعدة مع الرغبة القوية والتعثّر والخطط، دون إنترنت أو بالذكاء الاصطناعي.",
+            "مدرب ذكاء اصطناعي محادثة رغبة دون انترنت خصوصية حد رسائل سجل coach ai chat",
+            listOf(
+                HelpSection("المدرّب دون إنترنت", "كضيف، يجيبك مدرّب يعمل على هاتفك. يعرف مراحل التعافي ونصائح كل عادة، ويعمل دون إنترنت."),
+                HelpSection("مدرّب الذكاء الاصطناعي", "بعد تسجيل الدخول، يجيبك مدرّب ذكاء اصطناعي حقيقي بعشر رسائل يوميًا. يرى أرقام عاداتك، ولا يرى اسمك ولا بريدك ولا حسابك أبدًا."),
+                HelpSection("تركيز اليوم", "المس شريط التركيز أعلى المحادثة لتختار عادة الإقلاع التي تريد الحديث عنها."),
+                HelpSection("محادثاتك", "تُحفظ المحادثات على هذا الهاتف. افتح السجل لتكمل واحدة أو تحذفها، أو ابدأ محادثة جديدة."),
+                HelpSection("حين يثقل الأمر", "إن كتبت أنك في خطر، يردّ المدرّب دائمًا برسالة دعم، حتى دون إنترنت."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.REWARDS, "المكافآت", "عملات رحلة الليل وأوسمة الفجر، وكيف تكسبها.",
+            "مكافآت مكافأة عملة عملات وسام أوسمة رحلة الليل الفجر سلسلة إنجاز عودة رقم قياسي مجموعة",
+            listOf(
+                HelpSection("كيف تكسبها", "كل عادة تتركها تكسبك عملات رحلة الليل ما دمت بعيدًا عنها، وكل عادة حسنة تكسبك أوسمة الفجر ما دمت مستمرًا عليها. الأولى تأتي بعد يوم واحد، وكل واحدة بعدها تحتاج وقتًا أطول. العادة التي تخطّط لها بالأسبوع تُحسب بالأسابيع."),
+                HelpSection("حين تصل واحدة", "تظهر المكافأة الجديدة على زاوية بطاقة تقدّمك في الرئيسية. المسها لتفتح مكافآتك وتشاهدها تصل. ويمكنك فتحها في أي وقت من الملف الشخصي، تحت «المكافآت»."),
+                HelpSection("بعد التعثّر", "لا يُؤخذ منك شيء كسبته أبدًا؛ العدّاد وحده يبدأ من جديد. والنهوض بعد التعثّر له مكافأته الخاصة، وكذلك أن تذهب أبعد من أي وقت مضى."),
+                HelpSection("الباقي مفاجأة", "كل عادة تُظهر مكافأتها التالية فقط. أما شكل البقية وأسماؤها، فستعرفها حين تصل إليها."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.NOTIFICATIONS, "الإشعارات وشاشة القفل", "التذكيرات، والمراحل، والمتابعة اليومية، و«اليوم».",
+            "اشعار تذكير متابعة يومية شاشة القفل اليوم بطارية منبه اذن notification lock screen",
+            listOf(
+                HelpSection("ما يرسله NixUra", "تذكيرات المناسبات والعادات الجيدة، وتنبيهات بلوغ المراحل، ومتابعة يومية واحدة في وقت تختاره من الإعدادات."),
+                HelpSection("نطلب الإذن عند الحاجة فقط", "يطلب NixUra إذن الإشعارات حين تفعّل شيئًا يحتاجه، لا عند فتح التطبيق."),
+                HelpSection("«اليوم» على شاشة القفل (أندرويد)", "بطاقة اختيارية صامتة بتقدّم اليوم والتذكير التالي وأقرب مناسبة. لا تُظهر اسم عادة الإقلاع أبدًا."),
+                HelpSection("إن لم تصل التذكيرات", "بعض الهواتف توقف التطبيقات لتوفير البطارية. في إعدادات البطارية بهاتفك، اسمح لـ NixUra بالعمل دون قيود."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.WIDGETS, "الويدجت والاختصارات", "عدّاداتك على الشاشة الرئيسية للهاتف.",
+            "ويدجت شاشة رئيسية اختصار ايقونة widget shortcut",
+            listOf(
+                HelpSection("الويدجت (أندرويد)", "ثلاث أدوات: عدّاد إقلاع، وتسجيل سريع لعادة جيدة بـ + و−، وعدّ تنازلي للمناسبات. افتح عادة أو مناسبة والمس «أضف إلى الشاشة الرئيسية»، أو أضفها من قائمة الويدجت في هاتفك."),
+                HelpSection("الاختصارات", "اضغط مطوّلًا على أيقونة NixUra لتصل بسرعة إلى المدرّب وهذه المساعدة والإبلاغ عن مشكلة."),
+                HelpSection("على آيفون", "الويدجت غير متاحة على آيفون بعد."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.ACCOUNT, "الحساب والمزامنة والخصوصية", "ضيف أو مسجّل، النسخ الاحتياطي، الإحصاءات وحذف البيانات.",
+            "حساب تسجيل دخول ضيف مزامنة نسخ احتياطي خصوصية حذف مسح بيانات احصاءات جوجل فيسبوك بريد account privacy",
+            listOf(
+                HelpSection("كضيف", "يبقى كل شيء على هذا الهاتف ويعمل NixUra دون إنترنت. حذف التطبيق يحذف بياناتك."),
+                HelpSection("مع حساب", "سجّل الدخول بالبريد أو Google أو Facebook. تُحفظ عاداتك احتياطيًا وتعود على أي هاتف جديد، وتحصل على مدرّب الذكاء الاصطناعي والملاحظات الصوتية."),
+                HelpSection("إحصاءات الاستخدام", "يعدّ NixUra الشاشات التي تُفتح وبعض الإجراءات الرئيسية، دون أسماء أو ملاحظات أو محادثات أبدًا. يمكنك إيقافها من «الخصوصية» في الإعدادات."),
+                HelpSection("الحذف", "«مسح كل البيانات» في الإعدادات يحذف عاداتك ومناسباتك ومحادثاتك. و«حذف الحساب»، تحت الحساب، يحذف الحساب نفسه."),
+            ),
+        ),
+        HelpTopicText(
+            HelpTopicId.LANGUAGE, "اللغة والمظهر", "العربية أو الإنجليزية، الأرقام، داكن أو فاتح.",
+            "لغة عربية انجليزية ارقام داكن فاتح مظهر language arabic dark light",
+            listOf(
+                HelpSection("اللغة", "في الإعدادات، تحت «المظهر»: لغة النظام أو English أو العربية. العربية تجعل التطبيق كله من اليمين إلى اليسار."),
+                HelpSection("الأرقام", "اختر 123 أو ١٢٣ لطريقة عرض الأرقام."),
+                HelpSection("داكن أو فاتح", "NixUra داكن افتراضيًا. بدّل إلى الفاتح، أو اتبع هاتفك، من «المظهر»."),
+            ),
+        ),
+    )
     override val helpFaq: List<FaqItem> = listOf(
         FaqItem(
             "كيف أضيف عادة؟",

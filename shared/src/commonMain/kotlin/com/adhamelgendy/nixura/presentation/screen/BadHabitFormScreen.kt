@@ -130,6 +130,7 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
 
     SubScreen(title = if (editing) s.editHabit else s.newBadHabit, onBack = { navigator.back() }) {
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
+        com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.QUIT, s.formTipQuit, show = !editing)
 
         NixTextField(
             value = name,

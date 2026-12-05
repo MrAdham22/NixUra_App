@@ -28,7 +28,7 @@ import kotlin.math.sin
 enum class NixIcon {
     Home, Shield, CircleCheck, Calendar, Sparkle, User, Gear, Plus, Back, Chevron, Bell, Trash,
     Pencil, Flame, Send, Close, Tick, Minus, Reset, Archive, Moon, Sun, Globe, Clock, Info, Leaf,
-    Eye, EyeOff, Mail, Lock, Mic, Stop, More, Hash,
+    Eye, EyeOff, Mail, Lock, Mic, Stop, More, Hash, Help,
 
     // Habit-category glyphs (path data in TopicIcons.kt)
     Cigarette, WineGlass, Cup, Soda, Candy, Burger, Phone, Gamepad, Tv, Pill, Money, Dice, Thought, Chair, Speech,
@@ -219,6 +219,17 @@ private fun DrawScope.drawNixIcon(icon: NixIcon, c: Color, s: Float, st: Stroke)
             drawCircle(c, 9f * s, Offset(12f * s, 12f * s), style = st)
             line(c, s, w, 12f, 11f, 12f, 16.5f)
             line(c, s, w, 12f, 7.8f, 12f, 7.9f)
+        }
+        NixIcon.Help -> {
+            // A question mark in a circle ("How NixUra works"). Not mirrored: the mark reads the same in Arabic.
+            drawCircle(c, 9f * s, Offset(12f * s, 12f * s), style = st)
+            val q = Path()
+            q.moveTo(9.4f * s, 9.4f * s)
+            q.cubicTo(9.4f * s, 7.9f * s, 10.6f * s, 7f * s, 12f * s, 7f * s)
+            q.cubicTo(13.5f * s, 7f * s, 14.6f * s, 8f * s, 14.6f * s, 9.3f * s)
+            q.cubicTo(14.6f * s, 11.1f * s, 12f * s, 11.3f * s, 12f * s, 13.6f * s)
+            drawPath(q, c, style = st)
+            line(c, s, w, 12f, 16.8f, 12f, 16.9f)
         }
         NixIcon.Leaf -> {
             val p = Path()

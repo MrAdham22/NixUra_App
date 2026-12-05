@@ -44,11 +44,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.adhamelgendy.nixura.presentation.auth.AccountSheet
 import com.adhamelgendy.nixura.presentation.auth.AuthGate
 import com.adhamelgendy.nixura.presentation.components.pressable
-import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.FirstStep
 import com.adhamelgendy.nixura.presentation.guide.GuideTargets
+import com.adhamelgendy.nixura.presentation.guide.GuideViewModel
+import com.adhamelgendy.nixura.presentation.guide.IntroFlow
 import com.adhamelgendy.nixura.presentation.guide.LocalGuideTargets
-import com.adhamelgendy.nixura.presentation.guide.StarterGuide
-import com.adhamelgendy.nixura.presentation.guide.guideTarget
+import com.adhamelgendy.nixura.presentation.guide.TipHost
+import com.adhamelgendy.nixura.presentation.guide.tipsPending
 import com.adhamelgendy.nixura.presentation.navigation.NavEntry
 import com.adhamelgendy.nixura.presentation.navigation.navTransition
 import androidx.compose.foundation.layout.Column
@@ -115,7 +117,6 @@ import com.adhamelgendy.nixura.presentation.components.Avatar
 import com.adhamelgendy.nixura.presentation.components.DropletNavBar
 import com.adhamelgendy.nixura.presentation.components.DropletNavItem
 import com.adhamelgendy.nixura.presentation.components.NixIcon
-import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.navigation.MainTabs
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
@@ -226,10 +227,20 @@ fun AppRoot() {
         // Looping animations stop while the app is in the background (battery), and resume where they were.
         com.adhamelgendy.nixura.presentation.components.AnimationsWhileVisible {
         CompositionLocalProvider(LocalStrings provides stringsFor(language)) {
-            // The starter guide runs once per device, over the real app. It covers the whole window, bars included.
+            // The intro runs once per device, over the whole window, bars included. After it, each screen shows its
+            // first-visit tips; their targets are only tracked while some tip is still waiting to be seen.
             val inMainApp = state.loaded && session !is SessionState.Loading && authPromptSeen != null && !inGate
             val guideActive = inMainApp && !state.settings.guideCompleted
             val guideTargets = remember { GuideTargets() }
+            val guideVm: GuideViewModel = koinViewModel()
+            val guideProgress by guideVm.progress.collectAsStateWithLifecycle()
+            val voiceVm: com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel = koinViewModel()
+            val voiceStage by voiceVm.stage.collectAsStateWithLifecycle()
+            val seenTips = guideProgress?.seenTips
+            val tracking = inMainApp && !guideActive && seenTips != null && tipsPending(seenTips)
+            val journeyVm: com.adhamelgendy.nixura.presentation.journey.JourneyViewModel = koinViewModel()
+            val journey by journeyVm.uiState.collectAsStateWithLifecycle()
+            val rewardPopup = journey.moments.isNotEmpty()
             // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
             NightSkyHost(enabled = state.settings.nightSkyEnabled, glassNavBar = state.settings.glassNavBar) {
                 Box(
@@ -250,21 +261,44 @@ fun AppRoot() {
                                 scope.launch { sessionManager.markAuthPromptSeen(); authPromptSeen = true }
                             },
                         ) }
-                        else -> CompositionLocalProvider(LocalGuideTargets provides guideTargets.takeIf { guideActive }) {
+                        else -> CompositionLocalProvider(LocalGuideTargets provides guideTargets.takeIf { tracking }) {
                             MainContent(navigator)
                         }
                     }
                 }
                 if (inMainApp && !guideActive) com.adhamelgendy.nixura.presentation.today.TodayOffer()
+                // Tips wait while the voice sheet is open, so they never cover it.
+                if (tracking && seenTips != null && voiceStage == com.adhamelgendy.nixura.presentation.voice.VoiceStage.Idle) {
+                    TipHost(
+                        route = navigator.current,
+                        targets = guideTargets,
+                        seen = seenTips,
+                        signedIn = session is SessionState.SignedIn,
+                        onSeen = guideVm::onTipSeen,
+                        onSignIn = { navigator.push(Route.Auth.Login) },
+                        // A new reward pops up on the progress card's corner: the scores tip waits until it is opened.
+                        busy = if (rewardPopup) setOf(com.adhamelgendy.nixura.presentation.guide.GuideTarget.Progress) else emptySet(),
+                    )
+                }
                 if (guideActive) {
                     val profileVm: ProfileViewModel = koinViewModel()
                     val profile by profileVm.uiState.collectAsStateWithLifecycle()
-                    StarterGuide(
-                        navigator,
+                    IntroFlow(
                         currentName = profile.name,
-                        targets = guideTargets,
-                        onSaveName = { profileVm.onSave(it, profile.email, profile.age?.toString().orEmpty()) {} },
-                        onFinish = settingsVm::onGuideFinished,
+                        signedIn = session is SessionState.SignedIn,
+                        voiceAvailable = voiceVm.supported,
+                        onFinish = { name, step ->
+                            if (name.isNotBlank()) profileVm.onSave(name, profile.email, profile.age?.toString().orEmpty()) {}
+                            settingsVm.onGuideFinished()
+                            navigator.selectTab(Route.Home)
+                            when (step) {
+                                FirstStep.Quit -> navigator.push(Route.BadHabitForm())
+                                FirstStep.Build -> navigator.push(Route.GoodHabitForm())
+                                FirstStep.Event -> navigator.push(Route.EventForm())
+                                FirstStep.SayIt -> voiceVm.open()
+                                FirstStep.LookAround -> Unit
+                            }
+                        },
                     )
                 }
             }
@@ -438,7 +472,6 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
             ) {
         DropletNavBar(
             items = items,
-            modifier = Modifier.guideTarget(GuideTarget.NavBar),
             position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
             reducedMotion = reducedMotion,
             behind = if (glassBar) pages else null,
@@ -480,6 +513,7 @@ private fun RouteContent(route: Route, navigator: Navigator) {
         Route.KeepNixUra -> com.adhamelgendy.nixura.presentation.support.KeepNixUraScreen(navigator)
         Route.ReportBug -> com.adhamelgendy.nixura.presentation.support.ReportBugScreen(navigator)
         Route.Help -> com.adhamelgendy.nixura.presentation.support.HelpScreen(navigator)
+        is Route.HelpTopic -> com.adhamelgendy.nixura.presentation.support.HelpTopicScreen(route.topic, navigator)
         is Route.Journey -> com.adhamelgendy.nixura.presentation.journey.JourneyScreen(route.focusKey, navigator)
     }
 }
@@ -517,7 +551,7 @@ private fun TopBar(navigator: Navigator) {
         Avatar(
             initial = profile.name.ifBlank { profile.accountEmail ?: "N" },
             size = 40.dp,
-            modifier = Modifier.guideTarget(GuideTarget.Avatar).pressable(pressedScale = 0.9f, haptic = true) { accountSheetOpen = true },
+            modifier = Modifier.pressable(pressedScale = 0.9f, haptic = true) { accountSheetOpen = true },
         )
     }
 }

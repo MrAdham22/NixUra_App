@@ -96,6 +96,7 @@ fun appModule() = module {
     single<EventRepository> { EventRepositoryImpl(get(), get()) }
     single<CoachRepository> { CoachRepositoryImpl(get(), get()) }
     single<PreferencesRepository> { PreferencesRepositoryImpl(get(), get()) }
+    single<com.adhamelgendy.nixura.domain.guide.GuideRepository> { com.adhamelgendy.nixura.data.repository.GuideRepositoryImpl(get()) }
     single<DataMaintenanceRepository> { DataMaintenanceRepositoryImpl(get()) }
 
     // Coach (offline, rule-based). Swap RuleBasedCoachResponder for an AI-backed one later.
@@ -219,6 +220,7 @@ fun appModule() = module {
     viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    viewModel { com.adhamelgendy.nixura.presentation.guide.GuideViewModel(get()) }
     // Streak rewards: worked out from history; only "already shown" is stored (on this phone).
     single<com.adhamelgendy.nixura.domain.reward.SeenRewardsRepository> { com.adhamelgendy.nixura.data.repository.SeenRewardsRepositoryImpl(get()) }
     factory { com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase(get(), get(), get(), get()) }

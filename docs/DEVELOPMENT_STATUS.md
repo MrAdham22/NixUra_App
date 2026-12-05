@@ -2,6 +2,47 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## First-run guide: rewards teaser and master merge (2026-12-05)
+
+- Merged `master` (streak rewards #43 and #44, widget layout #35, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)
+  into the guide branch; conflicts in AppShell, Settings, strings, navigation and docs kept both sides.
+- **Rewards teaser** (owner: explain, show at most one or two, keep the rest a surprise): a 4th intro page
+  "Every day clear earns something" and an 11th help topic "Rewards" (opens the rewards screen), both with
+  `RewardsTeaser`: the first Night Journey coin, the first Dawn Badge and one locked reward drawn as the rewards screen's dark "?" mystery tile (`MysteryReward`, #44; never the badge art). English and Arabic.
+- **Home:** while a new reward pops up on the progress card's corner, the "Your scores" tip waits (`TipHost(busy)`),
+  so the spotlight never cuts through the pop-up; the voice tip can still show.
+- **Verified:** `:shared:testAndroidHostTest` 896 tests, 0 failures (after the second master merge); `:androidApp:assembleDebug`. Installed on the
+  owner's phone (debug, compiled after install): the merged app with the night sky and the reward pop-up runs; the
+  Rewards help topic and the new intro page look right. **Unverified:** the scores tip waiting for the pop-up (the
+  phone had already seen that tip), Arabic on a device, iOS.
+
+## First-run guide (2026-12-03, option A of `docs/ONBOARDING_GUIDE_PLAN.md`)
+
+The 8-stop spotlight tour is replaced by a guide that teaches by doing:
+
+- **Intro** (`presentation/guide/IntroFlow.kt`): 5 swipeable pages (quit, build, coach, rewards since 2026-12-05, choose a first step) with Skip.
+  The first step is Quit / Build / Event / **Just say it** (opens the voice sheet so the AI adds what the user says;
+  guests are offered sign-in) / Look around. The name field shows only when no name is saved.
+- **Getting started card** on Home (`GettingStartedCard.kt`): up to 7 real actions with ticks; ticks come from the
+  user's data or from doing the thing, are saved, and the card leaves when all are done or hidden.
+- **First-visit tips** (`ScreenTips.kt`): one spotlight per screen element, at most 2 per screen, shown once, only
+  when the element is on screen and the voice sheet is closed. Form tips (`FirstTimeTip.kt`) on the three add forms.
+- **"How NixUra works"** (`presentation/support/HelpScreens.kt`): searchable help (Arabic letter folding), 10 topics
+  with "Show me", quick answers, replay intro / show tips again / show checklist. Reached from the account sheet
+  (profile picture), Settings > About and the launcher shortcut.
+- **Owner changes after the first phone check (2026-12-03):** the quit intro page tells the dark-night-to-light
+  story instead of listing days; the coach page shows a sample quit card with its Craving? button ringed; the "?" in
+  the top bar is gone (Help stays in the account sheet); a tip closes only from its own button (stray taps and
+  scrolls are ignored).
+- Stored in the `preferences` table (`guide.tips_seen`, `guide.steps_done`, `guide.checklist_hidden`): no Room
+  migration. Full English and Arabic text.
+
+**Verified:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass (867 tests, 0 failures; new
+`GuideRulesTest`, `ScreenTipsTest`, `ArabicCoverageTest` sample). **Checked on the Oppo (debug build, 2026-12-03):** the Home
+score and "Just say it" tips land on the right elements, the Getting started card shows 3 of 7 ticked from existing
+data, and "How NixUra works" opens. **Unverified:** the intro pages (the phone had already
+finished the old guide; replay them from Help > Replay the intro), tips on the other screens, the voice step from the
+intro, Arabic layout on a device; iOS not compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
 ## Rewards still to come are a mystery (2026-12-05)
 - **Owner:** locked rewards must not be visible ("a question mark, or a dark thing", to make the user curious). Every coin or badge not earned yet is now a `MysteryReward` tile: a dark Night Into Dawn disc with "?" (؟ in Arabic), no art, colour or name; only the aim shows ("Reach 30 days"). The next one to unlock glows and catches the light now and then (still with reduced motion). "Next: Badr in 7 days" became "Next reward in 7 days". Screen readers hear "Locked reward, reach 30 days". The earned moment is now a reveal: the "?" tile drops in and turns into the reward when it turns edge-on. `MysteryReward` is public so the guide's rewards teaser can use the same look.
 - **Verified:** `:shared:testAndroidHostTest` 882 tests, 0 failures; `:androidApp:assembleDebug`; installed on the owner's Oppo (compiled with `-m speed`). The owner's phone had 6 unseen rewards waiting in the corner pop-up; they were left for the owner to open, so the mystery tiles and the reveal were **not looked at on a device** yet. iOS unverified.

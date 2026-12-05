@@ -124,6 +124,7 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
             state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
             state.reminderError?.let { ErrorBanner(s.reminderError(it), vm::onDismissError) }
             if (state.reminderSaveFailed) ErrorBanner(s.reminderSaveFailed, vm::onDismissError)
+            com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.EVENT, s.formTipEvent, show = !editing)
 
             // Imported events are edited in their calendar; here only the category and reminders can change.
             val importedFrom = when (stored?.source) {

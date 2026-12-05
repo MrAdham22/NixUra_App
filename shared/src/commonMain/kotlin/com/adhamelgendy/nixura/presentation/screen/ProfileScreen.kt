@@ -1,5 +1,7 @@
 package com.adhamelgendy.nixura.presentation.screen
 
+import com.adhamelgendy.nixura.presentation.guide.GuideTarget
+import com.adhamelgendy.nixura.presentation.guide.guideTarget
 import com.adhamelgendy.nixura.presentation.util.personForDisplay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -110,7 +112,7 @@ fun ProfileScreen(navigator: Navigator) {
         }
 
         SectionLabel(s.yourProgress)
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.height(IntrinsicSize.Min).guideTarget(GuideTarget.ProfileScores), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ScoreCard(s.quitScoreTitle, s.quitScoreBody, stats.quitScore, c.accentWarm, s.noBadHabitsYet, Modifier.weight(1f).fillMaxHeight()) { scoreSheet = ScoreKind.BreakingFree }
             ScoreCard(s.disciplineScoreTitle, s.disciplineScoreBody, stats.disciplineScore, c.positive, if (stats.goodHabitCount > 0) s.disciplineWaiting else s.noGoodHabitsYet, Modifier.weight(1f).fillMaxHeight()) { scoreSheet = ScoreKind.Discipline }
         }
