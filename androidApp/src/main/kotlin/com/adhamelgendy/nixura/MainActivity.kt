@@ -26,6 +26,7 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import com.adhamelgendy.nixura.domain.usecase.ObserveAnyNameHiddenUseCase
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
 
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
         }
 
         keepHiddenNamesOutOfRecents()
+        reportFullyDrawnWhenContentShows()
 
         setContent {
             val navigator = koinInject<Navigator>()
@@ -125,6 +127,15 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 33) return
         setRecentsScreenshotEnabled(false)
         lifecycleScope.launch { anyNameHidden().collect { hidden -> setRecentsScreenshotEnabled(!hidden) } }
+    }
+
+    /** Tells Android when the first real screen is up (Home with its data), so start-up can be measured to it. */
+    private fun reportFullyDrawnWhenContentShows() {
+        val signal: com.adhamelgendy.nixura.presentation.startup.FirstContentSignal by inject()
+        lifecycleScope.launch {
+            signal.shown.first { it }
+            reportFullyDrawn()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

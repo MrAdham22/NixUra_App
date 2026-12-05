@@ -251,6 +251,11 @@ fun AppRoot() {
                         // floating nav bar down to the edge of the screen.
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
                 ) {
+                    // Start-up is "fully drawn" when a real screen shows; Home says so itself once its lists are read.
+                    val firstContent = koinInject<com.adhamelgendy.nixura.presentation.startup.FirstContentSignal>()
+                    if (inGate || guideActive || (inMainApp && navigator.current != Route.Home)) {
+                        LaunchedEffect(Unit) { firstContent.contentShown() }
+                    }
                     when {
                         !state.loaded -> Unit
                         session is SessionState.Loading || authPromptSeen == null -> Unit

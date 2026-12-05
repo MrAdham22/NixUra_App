@@ -154,6 +154,8 @@ fun HomeScreen(navigator: Navigator) {
         // Loading, empty or ready, from the ViewModels' own state. A skeleton only after 300 ms, then a crossfade.
         val phase = homePhase(habits.isLoading, good.isLoading, events.isLoading, hasAnything = !nothingYet)
         val showSkeleton = rememberShowSkeleton(phase == HomePhase.Loading)
+        val firstContent = koinInject<com.adhamelgendy.nixura.presentation.startup.FirstContentSignal>()
+        if (phase != HomePhase.Loading) androidx.compose.runtime.LaunchedEffect(Unit) { firstContent.contentShown() }
         val shown: HomePhase? = if (phase != HomePhase.Loading) phase else HomePhase.Loading.takeIf { showSkeleton }
         Crossfade(shown, animationSpec = tween(if (reducedMotion) 0 else 260), label = "homeContent") { current ->
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
