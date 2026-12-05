@@ -13,6 +13,7 @@ import com.adhamelgendy.nixura.presentation.util.forDisplay
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.SystemClock
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.adhamelgendy.nixura.R
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 import com.adhamelgendy.nixura.domain.usecase.LoadWidgetStateUseCase
+import com.adhamelgendy.nixura.domain.widget.WidgetSizing
 import com.adhamelgendy.nixura.domain.widget.EventWidgetState
 import com.adhamelgendy.nixura.domain.widget.GoodWidgetState
 import com.adhamelgendy.nixura.domain.widget.QuitWidgetState
@@ -147,12 +149,20 @@ internal object WidgetRenderer {
         WidgetAppearance()
     }
 
-    /** Conservative (minimum) size, so the layout fits in both portrait and landscape. */
+    /**
+     * The widget's size right now: min width x max height upright, max width x min height sideways
+     * ([WidgetSizing]). Using min x min here used the landscape height in portrait, which on Pixel-style
+     * launchers is far shorter than what is on screen (the prayer widget lost its arches).
+     */
     private fun sizeDp(context: Context, widgetId: Int): Pair<Int, Int> {
         val o = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
-        val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0).takeIf { it > 0 } ?: 160
-        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0).takeIf { it > 0 } ?: 120
-        return w to h
+        return WidgetSizing.currentSizeDp(
+            minWidth = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+            minHeight = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+            maxWidth = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+            maxHeight = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+            landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
+        )
     }
 
     // ===================== quit counter (BadHabitCard) =====================
@@ -596,11 +606,7 @@ internal object WidgetRenderer {
 
     private fun dpPx(env: Env, dp: Float): Float = dp * env.context.resources.displayMetrics.density
 
-    /** Size of a painted background: the portrait size (min width, max height), the shape the launcher shows most. */
-    private fun paintSizePx(env: Env): Pair<Int, Int> {
-        val o = AppWidgetManager.getInstance(env.context).getAppWidgetOptions(env.widgetId)
-        val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0).takeIf { it > 0 } ?: env.heightDp
-        return px(env, env.widthDp) to px(env, h)
-    }
+    /** Size of a painted background: the same current size the layout was planned for ([sizeDp]). */
+    private fun paintSizePx(env: Env): Pair<Int, Int> = px(env, env.widthDp) to px(env, env.heightDp)
 
 }
