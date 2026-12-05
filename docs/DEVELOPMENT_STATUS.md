@@ -2,11 +2,25 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## First-run guide: rewards teaser and master merge (2026-12-05)
+
+- Merged `master` (streak rewards #43, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)
+  into the guide branch; conflicts in AppShell, Settings, strings, navigation and docs kept both sides.
+- **Rewards teaser** (owner: explain, show at most one or two, keep the rest a surprise): a 4th intro page
+  "Every day clear earns something" and an 11th help topic "Rewards" (opens the rewards screen), both with
+  `RewardsTeaser`: the first Night Journey coin, the first Dawn Badge and a locked "?". English and Arabic.
+- **Home:** while a new reward pops up on the progress card's corner, the "Your scores" tip waits (`TipHost(busy)`),
+  so the spotlight never cuts through the pop-up; the voice tip can still show.
+- **Verified:** `:shared:testAndroidHostTest` 891 tests, 0 failures; `:androidApp:assembleDebug`. Installed on the
+  owner's phone (debug, compiled after install): the merged app with the night sky and the reward pop-up runs; the
+  Rewards help topic and the new intro page look right. **Unverified:** the scores tip waiting for the pop-up (the
+  phone had already seen that tip), Arabic on a device, iOS.
+
 ## First-run guide (2026-12-03, option A of `docs/ONBOARDING_GUIDE_PLAN.md`)
 
 The 8-stop spotlight tour is replaced by a guide that teaches by doing:
 
-- **Intro** (`presentation/guide/IntroFlow.kt`): 4 swipeable pages (quit, build, coach, choose a first step) with Skip.
+- **Intro** (`presentation/guide/IntroFlow.kt`): 5 swipeable pages (quit, build, coach, rewards since 2026-12-05, choose a first step) with Skip.
   The first step is Quit / Build / Event / **Just say it** (opens the voice sheet so the AI adds what the user says;
   guests are offered sign-in) / Look around. The name field shows only when no name is saved.
 - **Getting started card** on Home (`GettingStartedCard.kt`): up to 7 real actions with ticks; ticks come from the

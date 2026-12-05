@@ -101,6 +101,7 @@ fun TipHost(
     signedIn: Boolean,
     onSeen: (String) -> Unit,
     onSignIn: () -> Unit,
+    busy: Set<GuideTarget> = emptySet(),
 ) {
     val s = LocalStrings.current
     var settled by remember(route) { mutableStateOf(false) }
@@ -114,8 +115,9 @@ fun TipHost(
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot(); size = it.size })
     if (!settled || size == IntSize.Zero) return
     val window = Rect(Offset.Zero, size.toSize())
+    // A busy target (another overlay sits on it) waits; the screen's other tip may go first.
     fun holeOf(target: GuideTarget): Rect? =
-        targets.bounds[target]?.translate(-origin)?.takeIf { window.contains(it.center) }?.intersect(window)
+        if (target in busy) null else targets.bounds[target]?.translate(-origin)?.takeIf { window.contains(it.center) }?.intersect(window)
     val tip = TipQueue.next(screenTips.filter { it.on(route) }, { it.id }, seen) { holeOf(it.target) != null } ?: return
     val hole = holeOf(tip.target) ?: return
     val (title, body) = tip.text(s, signedIn)

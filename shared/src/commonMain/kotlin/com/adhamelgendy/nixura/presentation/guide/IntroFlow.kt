@@ -72,7 +72,7 @@ import kotlin.time.Duration.Companion.days
 enum class FirstStep { Quit, Build, Event, SayIt, LookAround }
 
 /** The intro pages, in order. The last one is the choice of a first step. */
-internal enum class IntroPage { Quit, Build, Coach, Choose }
+internal enum class IntroPage { Quit, Build, Coach, Rewards, Choose }
 
 /**
  * First run: three short pages that explain the ideas (quitting, building and events, the coach and privacy), then a
@@ -134,6 +134,10 @@ fun IntroFlow(
                         IntroPage.Coach -> {
                             CoachArt(signedIn)
                             PageText(s.introCoachTitle, if (signedIn) s.introCoachBodySignedIn else s.introCoachBody)
+                        }
+                        IntroPage.Rewards -> {
+                            RewardsTeaser(Modifier.padding(top = 24.dp))
+                            PageText(s.introRewardsTitle, s.introRewardsBody)
                         }
                         IntroPage.Choose -> ChoosePage(
                             choice = choice,

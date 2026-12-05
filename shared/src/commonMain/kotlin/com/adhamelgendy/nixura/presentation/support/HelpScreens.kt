@@ -63,6 +63,7 @@ private fun iconOf(id: HelpTopicId): NixIcon = when (id) {
     HelpTopicId.HOME -> NixIcon.Home
     HelpTopicId.SAY_IT -> NixIcon.Mic
     HelpTopicId.COACH -> NixIcon.Sparkle
+    HelpTopicId.REWARDS -> NixIcon.Moon
     HelpTopicId.NOTIFICATIONS -> NixIcon.Bell
     HelpTopicId.WIDGETS -> NixIcon.Phone
     HelpTopicId.ACCOUNT -> NixIcon.Lock
@@ -76,6 +77,7 @@ private fun actionOf(id: HelpTopicId): TopicAction = when (id) {
     HelpTopicId.HOME -> TopicAction.ShowMe(Route.Home, setOf(GuideTarget.Progress, GuideTarget.ProfileScores))
     HelpTopicId.SAY_IT -> TopicAction.ShowMe(Route.Home, setOf(GuideTarget.Voice))
     HelpTopicId.COACH -> TopicAction.ShowMe(Route.Coach, setOf(GuideTarget.CoachHeader))
+    HelpTopicId.REWARDS -> TopicAction.Open(Route.Journey())
     HelpTopicId.NOTIFICATIONS, HelpTopicId.LANGUAGE -> TopicAction.Open(Route.Settings)
     HelpTopicId.WIDGETS -> TopicAction.ShowMe(Route.BadHabits, emptySet())
     HelpTopicId.ACCOUNT -> TopicAction.Open(Route.Account)
@@ -191,6 +193,7 @@ fun HelpTopicScreen(id: HelpTopicId, navigator: Navigator) {
     SubScreen(title = topic.title, onBack = { navigator.back() }) {
         Text(topic.summary, style = NixType.Body, color = c.textSecondary)
         if (id == HelpTopicId.QUIT) StageStrip(s)
+        if (id == HelpTopicId.REWARDS) com.adhamelgendy.nixura.presentation.guide.RewardsTeaser()
         topic.sections.forEach { section ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(section.heading, style = NixType.Heading, color = c.textPrimary)
@@ -207,7 +210,11 @@ fun HelpTopicScreen(id: HelpTopicId, navigator: Navigator) {
                 Modifier.fillMaxWidth(),
             )
             is TopicAction.Open -> NixButton(
-                if (action.route == Route.Account) s.helpOpenAccount else s.helpOpenSettings,
+                when (action.route) {
+                    Route.Account -> s.helpOpenAccount
+                    is Route.Journey -> s.helpOpenRewards
+                    else -> s.helpOpenSettings
+                },
                 { navigator.push(action.route) },
                 Modifier.fillMaxWidth(),
                 style = NixButtonStyle.Secondary,

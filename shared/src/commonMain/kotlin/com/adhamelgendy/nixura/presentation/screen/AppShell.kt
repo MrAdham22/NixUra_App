@@ -238,6 +238,9 @@ fun AppRoot() {
             val voiceStage by voiceVm.stage.collectAsStateWithLifecycle()
             val seenTips = guideProgress?.seenTips
             val tracking = inMainApp && !guideActive && seenTips != null && tipsPending(seenTips)
+            val journeyVm: com.adhamelgendy.nixura.presentation.journey.JourneyViewModel = koinViewModel()
+            val journey by journeyVm.uiState.collectAsStateWithLifecycle()
+            val rewardPopup = journey.moments.isNotEmpty()
             // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
             NightSkyHost(enabled = state.settings.nightSkyEnabled, glassNavBar = state.settings.glassNavBar) {
                 Box(
@@ -273,6 +276,8 @@ fun AppRoot() {
                         signedIn = session is SessionState.SignedIn,
                         onSeen = guideVm::onTipSeen,
                         onSignIn = { navigator.push(Route.Auth.Login) },
+                        // A new reward pops up on the progress card's corner: the scores tip waits until it is opened.
+                        busy = if (rewardPopup) setOf(com.adhamelgendy.nixura.presentation.guide.GuideTarget.Progress) else emptySet(),
                     )
                 }
                 if (guideActive) {

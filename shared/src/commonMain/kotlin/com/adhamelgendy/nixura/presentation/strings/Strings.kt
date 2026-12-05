@@ -699,6 +699,10 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val introCoachTitle: String = "Help in the hard moment"
     open val introCoachBody: String = "Tap Craving? on a quit card, or open the coach from the bar. It never shames a slip. Sign in for the real AI coach; your name and email never reach the AI."
     open val introCoachBodySignedIn: String = "Tap Craving? on a quit card, or open the coach from the bar. It never shames a slip. You're signed in, so a real AI coach answers; your name and email never reach the AI."
+    open val introRewardsTitle: String = "Every day clear earns something"
+    open val introRewardsBody: String = "Stay clear of a quit habit and you collect Night Journey coins. Keep a good habit going and you earn Dawn Badges. The first comes after a single day, and each one after it is rarer. A slip never takes one away, and getting back up has a reward of its own. The rest are yours to find."
+    open val rewardsTeaserMore: String = "More to find"
+    open val helpOpenRewards: String = "Open your rewards"
     open val introSampleQuit: String = "Smoking"
     open val introSampleWater: String = "Drink water"
     open val introSampleWaterProgress: String = "5 of 8 cups today"
@@ -1115,6 +1119,16 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
             ),
         ),
         HelpTopicText(
+            HelpTopicId.REWARDS, "Rewards", "Night Journey coins and Dawn Badges, and how you earn them.",
+            "rewards reward coin coins badge badges night journey dawn earn streak milestone comeback record collect",
+            listOf(
+                HelpSection("How you earn them", "Every quit habit earns Night Journey coins while you stay clear, and every good habit earns Dawn Badges while you keep it going. The first comes after one day, and each one after that takes longer. A habit you plan by the week counts in weeks."),
+                HelpSection("When one arrives", "A new reward pops up on the corner of your progress card on Home. Tap it to open your rewards and watch it arrive. You can open them any time from Profile, under Rewards."),
+                HelpSection("After a slip", "Nothing you earned is ever taken away; only the counter starts again. Getting back up earns something of its own, and so does going further than ever."),
+                HelpSection("The rest is a surprise", "Each habit shows only its next reward. What the others look like, and what they are called, you find out by getting there."),
+            ),
+        ),
+        HelpTopicText(
             HelpTopicId.NOTIFICATIONS, "Notifications and lock screen", "Reminders, milestones, the daily check-in and Today.",
             "notification reminder check-in lock screen today battery alarm permission",
             listOf(
@@ -1455,7 +1469,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
 data class FaqItem(val question: String, val answer: String)
 
 /** The topics of "How NixUra works", in the order shown. Ids are fixed (screen names in usage stats use them). */
-enum class HelpTopicId { QUIT, BUILD, EVENTS, HOME, SAY_IT, COACH, NOTIFICATIONS, WIDGETS, ACCOUNT, LANGUAGE }
+enum class HelpTopicId { QUIT, BUILD, EVENTS, HOME, SAY_IT, COACH, REWARDS, NOTIFICATIONS, WIDGETS, ACCOUNT, LANGUAGE }
 
 /** One help topic. [keywords] are extra words search should find it by (synonyms, the other language's names). */
 data class HelpTopicText(val id: HelpTopicId, val title: String, val summary: String, val keywords: String, val sections: List<HelpSection>)
