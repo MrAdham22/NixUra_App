@@ -236,6 +236,8 @@ class PreferencesRepositoryImpl(
             todayNotification = map[KEY_TODAY]?.let { it == "1" } ?: defaults.todayNotification,
             todayShowStreak = map[KEY_TODAY_STREAK]?.let { it == "1" } ?: defaults.todayShowStreak,
             todayOfferSeen = map[KEY_TODAY_OFFER]?.let { it == "1" } ?: defaults.todayOfferSeen,
+            nightSkyEnabled = map[KEY_NIGHT_SKY]?.let { it == "1" } ?: defaults.nightSkyEnabled,
+            glassNavBar = map[KEY_GLASS_NAV]?.let { it == "1" } ?: defaults.glassNavBar,
             digitStyle = map[KEY_DIGITS]?.let { v -> DigitStyle.entries.firstOrNull { it.name == v } } ?: defaults.digitStyle,
         )
     }
@@ -274,6 +276,8 @@ class PreferencesRepositoryImpl(
             PreferenceEntity(KEY_TODAY, if (settings.todayNotification) "1" else "0"),
             PreferenceEntity(KEY_TODAY_STREAK, if (settings.todayShowStreak) "1" else "0"),
             PreferenceEntity(KEY_TODAY_OFFER, if (settings.todayOfferSeen) "1" else "0"),
+            PreferenceEntity(KEY_NIGHT_SKY, if (settings.nightSkyEnabled) "1" else "0"),
+            PreferenceEntity(KEY_GLASS_NAV, if (settings.glassNavBar) "1" else "0"),
         )
         dao.upsertAll(synced + local + marks)
         // The AI coach switch was removed (2026-12-03): signed-in users always get the AI. Drop its old answer.
@@ -298,6 +302,8 @@ class PreferencesRepositoryImpl(
         const val KEY_TODAY = "settings.today"
         const val KEY_TODAY_STREAK = "settings.today_streak"
         const val KEY_TODAY_OFFER = "settings.today_offer"
+        const val KEY_NIGHT_SKY = "settings.night_sky"
+        const val KEY_GLASS_NAV = "settings.glass_nav_bar"
     }
 }
 
