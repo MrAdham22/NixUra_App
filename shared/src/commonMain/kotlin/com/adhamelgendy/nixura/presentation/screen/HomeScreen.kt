@@ -158,7 +158,10 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Loading -> HomeSkeleton()
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
-                        ProgressCard(stats, onOpen = { scoreSheet = it })
+                        // A new reward pops up on this card's corner; a tap opens the rewards screen.
+                        com.adhamelgendy.nixura.presentation.journey.ProgressCardWithRewards(onOpenRewards = { navigator.push(Route.Journey()) }) {
+                            ProgressCard(stats, onOpen = { scoreSheet = it })
+                        }
 
                         if (good.habits.isNotEmpty()) {
                             SectionLabel(s.homeToday) {

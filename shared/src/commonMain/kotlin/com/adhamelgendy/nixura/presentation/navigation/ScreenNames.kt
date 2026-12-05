@@ -31,4 +31,5 @@ fun screenNameOf(route: Route): String = when (route) {
     Route.KeepNixUra -> "keep_nixura"
     Route.ReportBug -> "report_bug"
     Route.Help -> "help"
+    is Route.Journey -> "journey"
 }

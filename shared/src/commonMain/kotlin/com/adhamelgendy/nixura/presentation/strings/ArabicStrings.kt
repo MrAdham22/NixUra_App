@@ -1,5 +1,7 @@
 package com.adhamelgendy.nixura.presentation.strings
 
+import com.adhamelgendy.nixura.domain.reward.CoinTier
+import com.adhamelgendy.nixura.domain.reward.HabitKind
 import com.adhamelgendy.nixura.domain.locale.ArabicPlurals
 import com.adhamelgendy.nixura.domain.locale.PluralCategory
 import com.adhamelgendy.nixura.domain.model.EventCategory
@@ -1236,6 +1238,69 @@ object ArabicStrings : Strings() {
     override val todayOfferConfirm: String = "أظهره"
     override val notificationAskTodayReason: String = "ليعرض NixUra تقدّم يومك على شاشة القفل. لا يُصدر صوتًا أبدًا."
     // ---- end of UX D ----
+
+    // ---- Streak rewards ----
+    override val journeyTitle = "مكافآتك"
+    override val journeyAll = "كل العادات"
+    override val journeyCoins = "العملات"
+    override val journeyBadges = "الأوسمة"
+    override val journeyMore = "العودات والأرقام القياسية"
+    override val journeyEmpty = "عند إضافة عادة للإقلاع أو عادة جيدة، تأتي أول مكافأة بعد يوم واحد."
+    override val journeyNoneYet = "لا مكافآت بعد. تأتي الأولى بعد يوم واحد."
+    override val journeyKeepIt = "أحتفظ بها"
+    override val journeyPlayAgain = "تشغيل مرة أخرى"
+    override val journeyNightJourney = "رحلة الليل"
+    override val journeyDawnBadges = "أوسمة الفجر"
+    override val journeyRecordName = "أبعد من أي وقت"
+    override val journeyRecordQuote = "السقوط لم يكن النهاية. الطريق امتد هذه المرة أبعد من أي مرة سابقة، والرقم القديم لم يكن الحد."
+    override val journeyProfileRow = "المكافآت"
+    override val journeyEarnedOn: (String) -> String = { "نِيلت في $it" }
+    override fun journeyNext(coin: String, left: String): String = "التالية: $coin بعد ${afterPreposition(left)}"
+    override fun journeyRecordSpan(from: String, to: String): String = "$from ← $to"
+    override fun journeyEarnedCount(earned: Int, total: Int): String = "$earned من $total"
+    override fun journeyPopupLabel(name: String, count: Int): String =
+        if (count <= 1) "مكافأة جديدة: $name. افتح مكافآتك" else "${pl(count.toLong(), "مكافأة جديدة واحدة", "مكافأتان جديدتان", "مكافآت جديدة", "مكافأة جديدة", "مكافأة جديدة")}. افتح مكافآتك"
+
+    override fun rewardSpan(units: Int, weekly: Boolean): String = if (weekly) nWeeks(units.toLong()) else nDays(units.toLong())
+
+    override fun coinName(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "هلال"; CoinTier.GHURAR -> "غُرَر"; CoinTier.WEEK -> "نصف القمر"; CoinTier.BADR -> "بدر"
+        CoinTier.MONTH -> "فجر"; CoinTier.TWO_MONTHS -> "شروق"; CoinTier.SEASON -> "ضحى"
+        CoinTier.HALF_YEAR -> "الظهيرة"; CoinTier.YEAR -> "نهار كامل"
+    } else when (tier) {
+        CoinTier.HILAL -> "ليل"; CoinTier.GHURAR -> "جَمَشْت"; CoinTier.WEEK -> "عقيق"; CoinTier.BADR -> "وردة"
+        CoinTier.MONTH -> "جمرة"; CoinTier.TWO_MONTHS -> "فجر"; CoinTier.SEASON -> "لؤلؤ"
+        CoinTier.HALF_YEAR -> "أوبال"; CoinTier.YEAR -> "شروق"
+    }
+
+    override fun coinQuote(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "عبرت ليلتك الأولى. القمر الليلة خيط رفيع، لكنه هنا، وأنت هنا أيضًا."
+        CoinTier.GHURAR -> "ثلاث ليالٍ والنور يزداد. أصعب الليالي أولها، وقد صارت خلفك."
+        CoinTier.WEEK -> "أسبوع كامل. نصف القمر مضيء الآن، ونصف العتمة صار وراءك."
+        CoinTier.BADR -> "البدر، أكثر ليالي الشهر نورًا. قبل أسبوعين بدا هذا مستحيلًا، والليلة يضيء الصحراء كلها."
+        CoinTier.MONTH -> "عند الصباح يحمد القومُ السُّرى. شهر كامل، وهذا صباحك."
+        CoinTier.TWO_MONTHS -> "أشرقت الشمس. ما كان معركةَ كل ساعة صار اليوم خطوةً عادية في طريقك."
+        CoinTier.SEASON -> "تسعون يومًا. الظلال قصيرة الآن، والصحراء التي خشيتها صارت طريق العودة."
+        CoinTier.HALF_YEAR -> "180 يومًا تحت سماء مفتوحة. الطريق خلفك أطول مما تخيلته يومًا."
+        CoinTier.YEAR -> "365 يومًا. مشيت من أحلك ليلة إلى وضح النهار، خطوة بعد خطوة."
+    } else when (tier) {
+        CoinTier.HILAL -> "أول الضوء أصغره، وهو أيضًا أكثره قيمة."
+        CoinTier.GHURAR -> "ثلاث مرات متتالية. بدأ الليل يرقّ."
+        CoinTier.WEEK -> "أسبوع كامل. هكذا تبدأ العادات بالثبات."
+        CoinTier.BADR -> "أسبوعان: السماء تتورّد."
+        CoinTier.MONTH -> "شهر من الحضور. الجمر يبقى دافئًا الآن."
+        CoinTier.TWO_MONTHS -> "شهران. لم يعد الفجر لحظة عابرة، صار المكان الذي تعيش فيه."
+        CoinTier.SEASON -> "تسعون، ناعمة ومضيئة كاللؤلؤ."
+        CoinTier.HALF_YEAR -> "180 يومًا. صار للضوء ألوان كثيرة."
+        CoinTier.YEAR -> "365 يومًا. الشمس طلعت تمامًا."
+    }
+
+    override fun comebackName(kind: HabitKind): String = if (kind == HabitKind.QUIT) "سهيل" else "نهوض"
+    override fun comebackQuote(kind: HabitKind): String = if (kind == HabitKind.QUIT) {
+        "حين يطلع سهيل يعرف المسافرون أن أشد الحر انتهى. عدت إلى الطريق، وكل خطوة مشيتها من قبل ما زالت محسوبة."
+    } else {
+        "توقفت ثم بدأت من جديد. البداية من جديد هي الجزء الأصعب."
+    }
 
     /** A duration after "بعد": the dual changes case (ساعتان becomes ساعتين). */
     private fun afterPreposition(duration: String): String = com.adhamelgendy.nixura.domain.coach.arAfterPreposition(duration)

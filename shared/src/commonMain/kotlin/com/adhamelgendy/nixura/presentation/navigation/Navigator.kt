@@ -50,6 +50,9 @@ sealed interface Route {
 
     /** "Need help?": offline FAQ about the app's real features. */
     data object Help : Route
+
+    /** Streak rewards: every habit's sky, coins and Sand Bottle. [focusKey] ("q<id>" / "g<id>") opens one habit. */
+    data class Journey(val focusKey: String? = null) : Route
 }
 
 /** Minimal back-stack navigator (no external navigation library). Registered as a Koin singleton. */

@@ -1,5 +1,8 @@
 package com.adhamelgendy.nixura.presentation.strings
 
+import com.adhamelgendy.nixura.domain.reward.CoinTier
+import com.adhamelgendy.nixura.domain.reward.HabitKind
+
 import com.adhamelgendy.nixura.domain.money.CostUnit
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -1218,6 +1221,70 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val todayOfferConfirm: String = "Show it"
     open val notificationAskTodayReason: String = "So NixUra can show today's progress on your lock screen. It never makes a sound."
     // ---- end of UX D ----
+
+    // ---- Streak rewards (docs/STREAK_REWARDS_DESIGN.md) ----
+    open val journeyTitle: String = "Your rewards"
+    open val journeyAll: String = "All habits"
+    open val journeyCoins: String = "Coins"
+    open val journeyBadges: String = "Badges"
+    open val journeyMore: String = "Comebacks and records"
+    open val journeyEmpty: String = "Add a quit or good habit, and its first reward comes after one day."
+    open val journeyNoneYet: String = "Nothing earned yet. The first one comes after one day."
+    open val journeyKeepIt: String = "Keep it"
+    open val journeyPlayAgain: String = "Play again"
+    open val journeyNightJourney: String = "Night Journey"
+    open val journeyDawnBadges: String = "Dawn Badges"
+    open val journeyRecordName: String = "Further Than Ever"
+    open val journeyRecordQuote: String = "You fell, got up, and went further than you had ever gone. The old record was never your limit."
+    open val journeyProfileRow: String = "Rewards"
+    open val journeyEarnedOn: (String) -> String = { "Earned on $it" }
+    open fun journeyNext(coin: String, left: String): String = "Next: $coin in $left"
+    open fun journeyRecordSpan(from: String, to: String): String = "$from → $to"
+    open fun journeyEarnedCount(earned: Int, total: Int): String = "$earned of $total earned"
+    open fun journeyPopupLabel(name: String, count: Int): String =
+        if (count <= 1) "New reward: $name. Open your rewards" else "$count new rewards. Open your rewards"
+
+    /** How long a coin took, always counted in days ("365 days", owner choice), or weeks for a weekly habit. */
+    open fun rewardSpan(units: Int, weekly: Boolean): String = if (weekly) weeksCount(units) else daysCount(units)
+
+    open fun coinName(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "Hilal"; CoinTier.GHURAR -> "Ghurar"; CoinTier.WEEK -> "Half Moon"; CoinTier.BADR -> "Badr"
+        CoinTier.MONTH -> "Dawn"; CoinTier.TWO_MONTHS -> "Sunrise"; CoinTier.SEASON -> "Morning"
+        CoinTier.HALF_YEAR -> "High Sun"; CoinTier.YEAR -> "Full Day"
+    } else when (tier) {
+        CoinTier.HILAL -> "Night"; CoinTier.GHURAR -> "Amethyst"; CoinTier.WEEK -> "Garnet"; CoinTier.BADR -> "Rose"
+        CoinTier.MONTH -> "Ember"; CoinTier.TWO_MONTHS -> "Dawn"; CoinTier.SEASON -> "Pearl"
+        CoinTier.HALF_YEAR -> "Opal"; CoinTier.YEAR -> "Sunrise"
+    }
+
+    open fun coinQuote(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "You crossed your first night. The moon is only a thread tonight, but it is there, and so are you."
+        CoinTier.GHURAR -> "Three nights, and the light is growing. The hardest nights are the first ones, and they are behind you."
+        CoinTier.WEEK -> "A whole week. Half the moon is lit now; half the dark is already behind you."
+        CoinTier.BADR -> "The badr, the brightest night of the month. Two weeks ago this felt impossible; tonight it lights the whole desert."
+        CoinTier.MONTH -> "\"In the morning, the travellers are glad they travelled by night.\" A whole month: this is your morning."
+        CoinTier.TWO_MONTHS -> "The sun is up. What was a fight every hour is now just a step on your road."
+        CoinTier.SEASON -> "Ninety days. The shadows are short now; the desert you feared is the road home."
+        CoinTier.HALF_YEAR -> "180 days under an open sky. The trail behind you is longer than you ever imagined."
+        CoinTier.YEAR -> "365 days. You walked from the darkest night into full day, one step at a time."
+    } else when (tier) {
+        CoinTier.HILAL -> "The first light is the smallest. It is also the one that counts most."
+        CoinTier.GHURAR -> "Three in a row. The night is starting to thin."
+        CoinTier.WEEK -> "A whole week. This is how habits begin to hold."
+        CoinTier.BADR -> "Two weeks: the sky is turning rose."
+        CoinTier.MONTH -> "A month of showing up. The embers stay warm now."
+        CoinTier.TWO_MONTHS -> "Two months. Dawn is not a moment any more, it is where you live."
+        CoinTier.SEASON -> "Ninety, smooth and bright as a pearl."
+        CoinTier.HALF_YEAR -> "180 days. The light has many colours now."
+        CoinTier.YEAR -> "365 days. The sun is all the way up."
+    }
+
+    open fun comebackName(kind: HabitKind): String = if (kind == HabitKind.QUIT) "Suhayl" else "Rise"
+    open fun comebackQuote(kind: HabitKind): String = if (kind == HabitKind.QUIT) {
+        "When Suhayl rose, desert travellers knew the worst heat was over. You are back on the road, and every step you took before still counts."
+    } else {
+        "You stopped, and you started again. Starting again is the hardest part."
+    }
 }
 
 /** One question and its answer on the Help screen. */

@@ -227,6 +227,13 @@ both platform modules. No Room change. Details: `docs/ux-upgrade/A2-app-shortcut
 - **Widgets:** follow the resolved language, its direction (`setLayoutDirection` on the root) and the digit setting; the system Chronometer keeps the device's digits.
 
 
+## Streak rewards (2026-12-05)
+Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/reward` (pure, tested in `RewardRulesTest`) and `presentation/journey`.
+- **Derived, not stored.** `HabitHistories` turns a quit habit's events or a good habit's day logs into one shape (`HabitHistory`: streak runs, current streak); `RewardRules` works out coins, comebacks and Further Than Ever from it. A new kind of habit needs only a new adapter. No Room change (still v10) and no new sync: rewards follow the history that already syncs.
+- **Stored:** only which rewards already had their earned moment (`SeenRewardsRepository`, preferences key `rewards.seen`, this phone only). On the first run after the update everything already earned counts as seen.
+- **Art:** `RewardArt` shows `composeResources/drawable/reward_night_*` (quit, Night Journey) and `reward_dawn_*` (good, Dawn Badges, Sun seal; `dawn_week_*` for weekly habits), exported unchanged from `docs/design/dawn-coins-v2.html`. To change a badge, change the sample and export again.
+- **Entry:** a pop-up on the corner of Home's progress card when something new is earned (`ProgressCardWithRewards`), and a Rewards row on Profile; `Route.Journey(focusKey)` is a pushed screen, not a tab.
+
 ## Store rating card (2026-12-01)
 
 - **What:** Google Play's In-App Review card (Android) or StoreKit's review request (iOS), shown by the store over the

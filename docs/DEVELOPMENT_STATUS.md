@@ -2,6 +2,18 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Streak rewards: Dawn Badges and the corner pop-up (2026-12-05)
+Built from `docs/STREAK_REWARDS_DESIGN.md` (section 10 has the owner's redesign). Every span is counted in days (180 days, 365 days; owner choice), weeks for weekly habits; Further Than Ever uses the flag-and-trail coin from `docs/design/constellation-art-and-record-token.html`. Pictures are 1024 px, so they stay sharp at the 168 dp earned moment.
+- **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever); **Night Journey** coins for quit habits and **Dawn Badges** (Sun seal) for good habits, shipped as pictures exported unchanged from the approved sample `docs/design/dawn-coins-v2.html` (`composeResources/drawable/reward_*.webp`, 31 files, about 1 MB; the Night Journey label is drawn as text so it follows the language); the corner pop-up on Home's progress card (newest unseen reward, the one before peeking, a count; breathes and shines, still with reduced motion) that opens the rewards screen; the rewards screen (habits overview, each habit's nine coins or badges with the ones to come faded, comebacks and records, detail sheet with Play again); the full-screen earned moment, now played on the rewards screen; a Rewards row on Profile. English and Arabic text.
+- **Removed (owner, 2026-12-05):** constellations and their paintings, the Sand Bottle, the flip card.
+- **Verified:** `:shared:testAndroidHostTest` 872 tests, 0 failures; `:androidApp:assembleDebug`; on the Pixel 9 emulator (English and Arabic data): no pop-up on first launch, the corner pop-up with a count and the earlier reward peeking, the earned moments played in order from the rewards screen and the pop-up gone after Keep it, the overview, a habit's nine coins with the ones to come faded, comebacks and records, the Profile row.
+- **Unverified:** the owner's phone was not connected for this round; Arabic on a device; iOS.
+- **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), the share card (owner postponed it).
+
+## Streak rewards: design only (2026-12-03)
+
+Research and four reward directions (Dawn Tokens, Your Sky, Dawn Box, Milestone Moments) plus a recommended blend are in `docs/STREAK_REWARDS_DESIGN.md`, with an interactive prototype in `docs/design/streak-rewards-prototype.html`. **No app code yet:** waiting for the owner to choose a direction and answer the questions at the end of the doc.
+
 ## Google sign-in button missing in release builds (2026-12-03, fixed)
 
 - **Bug:** after the R8 release work (#36) the sign-in screen showed only Facebook. The phone had the release APK.
