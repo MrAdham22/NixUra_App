@@ -2,6 +2,50 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Faster start and lighter memory (2026-12-06, merged)
+
+**Measured on emulators only; the owner's phone still needs a final check** (the owner was away). Emulator times are
+not phone times: each pair below is before vs after on the same emulator, same script, medians.
+
+| | Before | After | Where |
+|---|---|---|---|
+| Release, first frame (`am start -W -S` TotalTime) | 578 ms | 559 ms | clean emulator, guest, no habits, 8 runs each |
+| Release, Home with its data ("Fully drawn") | 1,437 ms | 1,451 ms | same |
+| Release, memory (TOTAL PSS ~10 s after start) | 52.1 MB | 51.8 MB | same |
+| Debug, first frame | 2,401 ms | 1,194 ms | signed-in emulator with the owner's data, 6 runs each |
+| Debug, time to Home with its data | 6,234 ms | 4,982 ms | same |
+| Debug, memory 40 s after start | 82.9 MB | 84.1 MB | same, 3 runs each (ranges overlap: no real change) |
+
+- Release on the clean emulator is **the same speed** (differences are inside the run-to-run noise): it has no habits,
+  so the work moved off the main thread has little to do there. The debug numbers with real data show the gain.
+- Memory at ~10 s in debug read 76.9 vs 85.7 MB, but the 40 s readings show that was garbage-collection timing.
+- Not measured: the reward-art memory saving (needs a reward pop-up; each picture was ~4 MB at full size).
+
+**Found (simpleperf on the phone, earlier):** fuzzy habit-name matching for the notification planner took about a
+third of the main thread's start; Home's quit list waited on the main thread for the catalog index; the Facebook SDK
+start was ~80% of `MainActivity.onCreate`; widgets and "Today" were redone on every start; Compose's resource loader
+kept every decoded reward picture full size for the app's life.
+
+**Done:**
+- `HabitMatcher.outcome` keeps results by text (copy-on-write map, max 256); test `HabitMatcherCacheTest`.
+- `NotificationSyncService` runs on `Dispatchers.Default`; `HabitsViewModel` builds its cards there.
+- `FirstContentSignal`: the notification sync, Facebook SDK start, widget resync and "Today" refresh wait for the first
+  real screen; `MainActivity` then calls `reportFullyDrawn()`.
+- Reward art decoded only as large as drawn (`RewardArtBitmaps`, `inSampleSize` on Android, scaled copy on iOS), last
+  24 kept; test `RewardArtBitmapsTest`. Should look identical: **not checked on a device.**
+- **Baseline profile tried and dropped.** Wildcard rules for all the app's code: first frame ~20-55 ms sooner, Home no
+  sooner, +6.5 MB memory; trimmed to the start path: same speed, +4.2 MB. Left out (owner rule: no memory for no
+  speed). Details in `docs/PLAY_RELEASE.md` A3.
+- Verified: `:shared:testAndroidHostTest` 900 tests, 0 failures; `:androidApp:assembleDebug`,
+  `:androidApp:assembleRelease`. **iOS not compiled** (needs macOS): `RewardArtBitmaps.ios.kt` is unverified; on a
+  Mac run `./gradlew :shared:compileKotlinIosSimulatorArm64 :shared:iosSimulatorArm64Test`.
+
+**Next (owner):** on the phone, install the release APK and check the start feels faster with real data and that
+the reward pop-up and rewards screen look the same. The phone still has `/data/local/tmp/simpleperf` and
+`tracepoint_events` from profiling (delete with `adb shell rm -rf /data/local/tmp/simpleperf
+/data/local/tmp/tracepoint_events`) and a mid-work debug build. Possible later win: Home recomposes every second
+because the 1 s clock is read at the top of `HomeScreen`.
+
 ## First-run guide: rewards teaser and master merge (2026-12-05)
 
 - Merged `master` (streak rewards #43 and #44, widget layout #35, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)

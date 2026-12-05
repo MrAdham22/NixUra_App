@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -77,7 +78,11 @@ class HabitsViewModel(
     val uiState: StateFlow<HabitsUiState> = combine(_uiState, liveTracking, pendingDeletions.pending) { state, tracking, pending ->
         // A habit waiting out its undo window is already gone from the lists.
         state.copy(habits = tracking.filterNot { pending.hides(DeletableItem.BadHabit(it.habit.id)) }.map { it.toCardUi() })
-    }.stateIn(
+    }
+        // Cards, colours and the habit-name matcher (its first use waits for the catalog index) stay off the main
+        // thread, as in GoodHabitsViewModel: on a cold start the main thread waited here for the catalog.
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HabitsUiState(),

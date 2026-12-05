@@ -31,13 +31,21 @@ import kotlin.coroutines.resume
 class AndroidSocialSignIn(
     private val webClientId: String,
     private val facebookConfigured: Boolean,
+    /** Starts the Facebook SDK if it has not started yet (it normally starts right after the first screen). */
+    private val ensureFacebookSdk: () -> Unit = {},
 ) : SocialSignIn {
 
     var activity: ComponentActivity? = null
 
     override fun isAvailable(provider: SocialProvider): Boolean = when (provider) {
         SocialProvider.Google -> webClientId.isNotBlank()
-        SocialProvider.Facebook -> facebookConfigured && FacebookSdk.isInitialized()
+        SocialProvider.Facebook -> facebookConfigured && facebookReady()
+    }
+
+    /** A sign-in screen shown before the SDK's deferred start (the first screen) starts it now. */
+    private fun facebookReady(): Boolean {
+        if (!FacebookSdk.isInitialized()) ensureFacebookSdk()
+        return FacebookSdk.isInitialized()
     }
 
     override suspend fun token(provider: SocialProvider): SocialToken {

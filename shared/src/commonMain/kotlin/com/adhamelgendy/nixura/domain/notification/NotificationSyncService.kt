@@ -9,6 +9,9 @@ import com.adhamelgendy.nixura.domain.repository.EventRepository
 import com.adhamelgendy.nixura.domain.repository.GoodHabitRepository
 import com.adhamelgendy.nixura.domain.repository.HabitTrackingRepository
 import com.adhamelgendy.nixura.domain.repository.PreferencesRepository
+import kotlin.coroutines.CoroutineContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -36,18 +39,23 @@ class NotificationSyncService(
     /** The opt-in "Today" notification (phase D). It follows every re-plan. */
     private val todayBuilder: TodaySummaryBuilder? = null,
     private val today: TodayPresenter = NoOpTodayPresenter,
+    /**
+     * Where [run] plans and arms. Planning writes every reminder's text (habit name matching included) and arming is
+     * one system call per alarm, so it stays off the main thread: on a cold start it held the first screen back.
+     */
+    private val workContext: CoroutineContext = Dispatchers.Default,
 ) {
-    suspend fun run() {
+    suspend fun run() = withContext(workContext) {
         plans().distinctUntilChanged().collect(::apply)
     }
 
     /** Re-arms once, for background work that changed data while no screen is open (alarms are per device). */
-    suspend fun syncOnce() {
+    suspend fun syncOnce() = withContext(workContext) {
         apply(plans().first())
     }
 
     /** Only redraws "Today" (its refresh moment, boot, coming back to the app, "Hide today"). Arms nothing. */
-    suspend fun refreshToday() {
+    suspend fun refreshToday() = withContext(workContext) {
         today.show(plans().first().today)
     }
 

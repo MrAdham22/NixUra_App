@@ -26,6 +26,7 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import com.adhamelgendy.nixura.domain.usecase.ObserveAnyNameHiddenUseCase
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
 
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
     private val googleAuthorizer: AndroidGoogleAuthorizer by inject()
     private val socialSignIn: AndroidSocialSignIn by inject()
     private val appReview: com.adhamelgendy.nixura.review.AndroidAppReview by inject()
+    private val firstContent: com.adhamelgendy.nixura.presentation.startup.FirstContentSignal by inject()
 
     // Google's consent screen for calendar access; the authorizer suspends until it closes.
     private var consentResult: ((ActivityResult) -> Unit)? = null
@@ -69,7 +71,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         super.onCreate(savedInstanceState)
-        (application as NixUraApplication).ensureFacebookSdk()
 
         // Opened from a home-screen widget? Only on a fresh start: after rotation / process restore the
         // navigator already holds (or deliberately reset) the stack and the extras were consumed.
@@ -109,6 +110,7 @@ class MainActivity : ComponentActivity() {
         }
 
         keepHiddenNamesOutOfRecents()
+        reportFullyDrawnWhenContentShows()
 
         setContent {
             val navigator = koinInject<Navigator>()
@@ -125,6 +127,18 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT < 33) return
         setRecentsScreenshotEnabled(false)
         lifecycleScope.launch { anyNameHidden().collect { hidden -> setRecentsScreenshotEnabled(!hidden) } }
+    }
+
+    /**
+     * Tells Android when the first real screen is up (Home with its data), so start-up can be measured to it. Work the
+     * first screen does not need (the Facebook SDK) starts only then.
+     */
+    private fun reportFullyDrawnWhenContentShows() {
+        lifecycleScope.launch {
+            firstContent.shown.first { it }
+            (application as NixUraApplication).ensureFacebookSdk()
+            reportFullyDrawn()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -144,9 +158,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Cheap resync so widgets match what the user just saw in the app.
-        WidgetUpdater.requestRefresh(applicationContext)
-        refreshTodayNotification() // e.g. its type was just switched on in system settings
+        lifecycleScope.launch {
+            // On a cold start, after the first screen is up, so neither competes with it (at once on later starts).
+            firstContent.shown.first { it }
+            // Cheap resync so widgets match what the user just saw in the app.
+            WidgetUpdater.requestRefresh(applicationContext)
+            notificationSync.refreshToday() // e.g. its type was just switched on in system settings
+        }
     }
 
     private fun refreshTodayNotification() {

@@ -76,6 +76,7 @@ fun appModule() = module {
     single<TimeZoneOffsetProvider> { SystemTimeZoneOffsetProvider() }
     single { DayCalculator(get()) }
     single { Navigator() }
+    single { com.adhamelgendy.nixura.presentation.startup.FirstContentSignal() }
 
     // Database access
     single { get<NixUraDatabase>().habitDao() }

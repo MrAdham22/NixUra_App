@@ -56,7 +56,25 @@ internal class HabitMatcher(private val categories: List<HabitCategory>) {
         set.map { Word.of(it) }
     }
 
+    /**
+     * Results by exact text. The same few habit names are matched again and again (every notification re-plan, every
+     * card's coach line, once a second on some screens), and fuzzy matching a name costs milliseconds: on a cold start
+     * it took about a third of the main thread. Results never change (the catalog is fixed), so they are kept; the map
+     * is replaced, never changed, so readers on other threads always see a whole one, and a lost write only costs a
+     * recompute. Cleared when full, so typing in a form cannot grow it without end.
+     */
+    @kotlin.concurrent.Volatile
+    private var cache: Map<String, MatchOutcome> = emptyMap()
+
     fun outcome(raw: String): MatchOutcome {
+        cache[raw]?.let { return it }
+        val result = computeOutcome(raw)
+        val current = cache
+        cache = if (current.size >= CACHE_LIMIT) mapOf(raw to result) else current + (raw to result)
+        return result
+    }
+
+    private fun computeOutcome(raw: String): MatchOutcome {
         val analysis = HabitTextNormalizer.analyze(raw)
         val tokens = analysis.coreTokens
         if (tokens.isEmpty()) return MatchOutcome(analysis, null, null)
@@ -132,6 +150,9 @@ internal class HabitMatcher(private val categories: List<HabitCategory>) {
 
     companion object {
         const val MIN_CONFIDENCE = 0.5f
+
+        /** Most texts [outcome] keeps; far more than the habit names a user has. */
+        private const val CACHE_LIMIT = 256
 
         /** Keywords that are too generic to be decisive on their own; their score is scaled down. */
         val WEAK_KEYWORDS: Set<String> by lazy {
