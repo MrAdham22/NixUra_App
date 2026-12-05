@@ -2,6 +2,53 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Faster start and lighter memory (2026-12-06, PAUSED by the owner, branch `claude/perf-startup-memory-0309ba`)
+
+**Paused** ("let's continue working on making the app faster later"). Committed and pushed, not merged, no PR. The
+owner's phone has a debug build of this branch from mid-work (with temporary timing lines, harmless); data kept.
+
+**Measured (owner's Oppo, debug builds, compiled with `-m speed`, `am start -W -S`, ms after launch):**
+- Before (master + only the "fully drawn" signal, 6 runs): first frame (TotalTime) 981-1444; **Home with its data
+  ("Fully drawn") 4.4-6.0 s**. The 1-2 s the owner feels is the night sky showing; the cards came seconds later.
+- After the first three fixes below (6 runs): first frame 827-1428 (5 of 6 under 900); **Home with data 2.4-2.9 s**
+  (one run 4.2 s right after install). Not re-measured after the reward-art change: the phone dropped off USB.
+- Memory (`dumpsys meminfo` 12 s after start, mid-work build): TOTAL PSS ~174 MB (Java 23, native 41, graphics
+  29 MB). The 2026-12-05 baseline of ~243 MB was taken differently, so there is **no fair memory before/after yet**.
+- Release builds: **not measured.** A throwaway read-only emulator (Pixel_10_Pro, `-read-only`, nothing kept) got
+  2 "before" runs (TotalTime 2371 / 1339 ms) and then hung for lack of PC memory.
+
+**Found (simpleperf on the phone, `ndk/*/simpleperf/app_profiler.py`):**
+1. About a third of the main thread's start-up time was fuzzy habit-name matching (Damerau distance) for the
+   notification planner (`NotificationSyncService` ran on the main thread from `AppRoot`).
+2. Home's quit list was built on the main thread and waited there for the catalog index to finish building.
+3. The Facebook SDK start was ~80% of `MainActivity.onCreate`.
+4. Compose's resource loader keeps every decoded picture for the life of the app, full size: each 1024 px reward
+   coin costs ~4 MB, even as a 36-60 dp coin.
+5. Widgets were redrawn and "Today" re-planned on every start, competing with the first screen.
+
+**Done (uncommitted ideas are under Next):**
+- `HabitMatcher.outcome` keeps results by text (copy-on-write map, max 256, cleared when full); test
+  `HabitMatcherCacheTest`.
+- `NotificationSyncService` plans and arms on `Dispatchers.Default` (`run`, `syncOnce`, `refreshToday`).
+- `HabitsViewModel` builds its cards on `Dispatchers.Default` (as `GoodHabitsViewModel` already did).
+- `FirstContentSignal` (Koin single): Home with its lists read, the sign-in gate, the intro or another opened screen;
+  `MainActivity` calls `reportFullyDrawn()` then. Facebook SDK start, the widget resync, "Today" refresh and the
+  notification sync wait for it; a sign-in screen that needs the Facebook button earlier starts the SDK itself.
+- Reward art decoded only as large as drawn (`RewardArtBitmaps`, `inSampleSize` on Android, scaled copy on iOS),
+  last 24 kept; test `RewardArtBitmapsTest`. Should look identical: **not checked on a device yet.**
+- `androidApp/src/main/baseline-prof.txt`: wildcard rules for the app, Koin, coroutines, Room, SQLite,
+  serialization and Compose resources (profileinstaller already comes with Compose). Release profile after R8:
+  ~22,900 entries (was ~11,600). Its effect on start time is **not measured**.
+- Verified: `:shared:testAndroidHostTest` 898 tests, 0 failures (before the last test file was added);
+  `:androidApp:assembleDebug`, `:androidApp:assembleRelease`. iOS not compiled (needs macOS).
+
+**Next:** run the tests again (new `HabitMatcherCacheTest`); install the clean build on the phone and do the fair
+before/after (both debug APKs, same script: 6 cold starts + meminfo), check the reward pop-up and rewards screen look
+the same; measure release on a throwaway emulator with less else running (or on the phone only if the owner agrees);
+look at Home recomposing every second (the 1 s clock is read at the top of `HomeScreen`), the Oppo font
+replacement cost, and a device-generated baseline profile (`:baselineprofile` module) instead of wildcard rules;
+then update README/PLAY_RELEASE A3 and open the PR.
+
 ## First-run guide: rewards teaser and master merge (2026-12-05)
 
 - Merged `master` (streak rewards #43 and #44, widget layout #35, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)

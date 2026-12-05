@@ -1,0 +1,31 @@
+# NixUra start-up profile (rules, merged by the Android Gradle plugin into the release APK's assets/dexopt/baseline.prof).
+# Android compiles the code listed here ahead of time at install (Google Play) or when androidx.profileinstaller writes
+# it (other installs), so the first launches do not run it slowly in the interpreter. The Compose libraries ship their
+# own profiles; these rules add the app's own code and the libraries on its start path that ship none.
+# Hand-written with wildcards (no device-generated profile yet: see docs/PLAY_RELEASE.md A3).
+
+# The app: Application, MainActivity, Koin modules, view models, screens, domain and data code.
+HSPLcom/adhamelgendy/nixura/**->**(**)**
+Lcom/adhamelgendy/nixura/**;
+
+# Dependency injection.
+HSPLorg/koin/**->**(**)**
+Lorg/koin/**;
+
+# Coroutines and flows (every view model and repository).
+HSPLkotlinx/coroutines/**->**(**)**
+Lkotlinx/coroutines/**;
+
+# Room and the bundled SQLite driver (the first screen waits for its reads).
+HSPLandroidx/room/**->**(**)**
+Landroidx/room/**;
+HSPLandroidx/sqlite/**->**(**)**
+Landroidx/sqlite/**;
+
+# Saved session and settings JSON.
+HSPLkotlinx/serialization/**->**(**)**
+Lkotlinx/serialization/**;
+
+# Compose Multiplatform resources (fonts and pictures read on the first screen).
+HSPLorg/jetbrains/compose/resources/**->**(**)**
+Lorg/jetbrains/compose/resources/**;
