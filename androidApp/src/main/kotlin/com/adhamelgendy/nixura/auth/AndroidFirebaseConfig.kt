@@ -26,6 +26,8 @@ object AndroidFirebaseConfig {
     /** The Firebase project's web OAuth client, used by Google sign-in. Empty if `google-services.json` has none. */
     fun webClientId(context: Context): String = string(context, "default_web_client_id")
 
+    // Looked up by name, so release resource shrinking cannot see these strings: each name read here must also be
+    // listed in res/raw/keep.xml, or a release build loses it (that hid the Google button, 2026-12-03).
     private fun string(context: Context, name: String): String {
         val id = context.resources.getIdentifier(name, "string", context.packageName)
         return if (id == 0) "" else context.getString(id)

@@ -66,7 +66,9 @@ users see ("1.0.1").
 ### A3. R8 (done) and a baseline profile (optional)
 
 - `isMinifyEnabled = true` and `isShrinkResources = true` in `release` (release APK 12.5 MB vs 31.3 MB debug). Keep
-  rules in `androidApp/proguard-rules.pro`.
+  rules in `androidApp/proguard-rules.pro`. Resources read by name (`getIdentifier`, as in `AndroidFirebaseConfig`)
+  must be listed in `androidApp/src/main/res/raw/keep.xml`, or resource shrinking removes them (it removed
+  `default_web_client_id` and hid the Google sign-in button until 2026-12-03).
 - R8 can break code that uses reflection (Room, kotlinx.serialization, Firebase, Facebook SDK): after a change in
   those areas, test the release build on the phone (`.\gradlew.bat :androidApp:assembleRelease`, then
   `adb install -r androidApp\build\outputs\apk\release\androidApp-release.apk`).
