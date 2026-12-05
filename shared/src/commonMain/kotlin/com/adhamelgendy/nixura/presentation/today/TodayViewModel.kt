@@ -24,6 +24,8 @@ data class TodayUiState(
     val offerSeen: Boolean = true,
     val hiddenToday: Boolean = false,
     val goodHabitCount: Int? = null,
+    /** Good habits taken out of Today from their sheet. */
+    val excluded: Set<Long> = emptySet(),
 )
 
 /** The controls of the opt-in "Today" notification: Settings, the habit sheet's row and the one-time offer. */
@@ -48,6 +50,7 @@ class TodayViewModel(
             offerSeen = settings.todayOfferSeen,
             hiddenToday = state.todayHiddenDay == days.dayIndexOf(clock.nowEpochMillis()),
             goodHabitCount = habits.size,
+            excluded = state.todayExcluded,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TodayUiState())
 
@@ -56,6 +59,20 @@ class TodayViewModel(
         viewModelScope.launch {
             if (enabled) device.setTodayHiddenDay(null)
             updateSettings { it.copy(todayNotification = enabled, todayOfferSeen = true) }
+        }
+    }
+
+    /**
+     * The habit sheet's row: shows or hides one habit in Today. Showing a habit while Today is off turns Today on, so
+     * the row also works as the way in.
+     */
+    fun setShownInToday(habitId: Long, shown: Boolean, todayOn: Boolean) {
+        viewModelScope.launch {
+            device.setShownInToday(habitId, shown)
+            if (shown && !todayOn) {
+                device.setTodayHiddenDay(null)
+                updateSettings { it.copy(todayNotification = true, todayOfferSeen = true) }
+            }
         }
     }
 

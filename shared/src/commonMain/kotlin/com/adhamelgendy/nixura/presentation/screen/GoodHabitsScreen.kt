@@ -48,13 +48,13 @@ fun GoodHabitsScreen(navigator: Navigator) {
     val addToHome = rememberAddToHomeAction()
     val reminders = com.adhamelgendy.nixura.presentation.goodhabits.reminders.rememberHabitReminders()
     val today = com.adhamelgendy.nixura.presentation.today.rememberTodaySheetAction()
-    // Long-press sheet of a good habit: Edit, Reminders, Today on lock screen, Add to Home screen (where widgets exist), then Delete.
+    // Long-press sheet of a good habit: Edit, Reminders, Show in Today notification, Add to Home screen (where widgets exist), then Delete.
     fun goodHabitSheetActions(id: Long): List<SheetAction> = listOf(
         SheetAction(s.editHabit, NixIcon.Pencil) { navigator.push(Route.GoodHabitForm(id)) },
     ) + listOfNotNull(
         // Phase C: "Reminders: On · every 2 h", between Edit and Add to Home screen (PLAN.md).
         reminders.sheetAction(id),
-        today, // phase D
+        today?.sheetAction(id), // phase D: "Show in Today notification" for this habit
         addToHome?.let { pin -> SheetAction(s.widgetAddToHome, NixIcon.Home) { pin(WidgetKind.GOOD_QUICK_LOG, id) } },
     )
 

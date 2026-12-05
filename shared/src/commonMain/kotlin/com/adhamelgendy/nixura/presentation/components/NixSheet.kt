@@ -22,6 +22,12 @@ import com.adhamelgendy.nixura.presentation.theme.Nix
 @Composable
 fun NixSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     val c = Nix.colors
+    // The night sky goes Quiet while a sheet is open (owner decision 2026-12-04).
+    val sky = com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky.current
+    androidx.compose.runtime.DisposableEffect(sky) {
+        sky?.holdQuiet()
+        onDispose { sky?.releaseQuiet() }
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

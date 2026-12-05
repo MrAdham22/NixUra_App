@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NixUra streak rewards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design director's review board for the owner: warm, confident, plain words.
+   IDEA: a row of real NixUra phones on the app's own night, one row per reward direction.
+   PICTURE: the phones themselves, live counters ticking, each milestone moment playable.
+   COLOUR and TYPE: the binding six-colour ramp on navy; Roboto (the app's own face), IBM Plex Sans Arabic in RTL.
+   LAYOUT: title and direction switcher, the phone row (scroll-snap), then the system notes. */
+:root{color-scheme:dark;--navy:#1D1A39;--purple:#451952;--plum:#862549;--rose:#AE445A;--orange:#F39F5A;--blush:#E8BCB9;--surface:#262248;--raised:#312C5A;--line:rgba(255,255,255,.12);--t1:#F6EFEE;--t2:#D6CCD6;--t3:#9B94B0;--on:#FFF7F5;--water:#5BB6EC;--water2:#2B64B0;--green:#4CC38A}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:radial-gradient(1200px 520px at 70% -10%,rgba(134,37,73,.35),transparent 70%),var(--navy);color:var(--t1);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+::selection{background:var(--rose);color:var(--on)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:12px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px) 0;max-width:1320px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px;text-wrap:balance;font-weight:900}
+.lede{max-width:68ch;color:var(--t2);margin:0 0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:24px}
+.seg button{border:0;background:transparent;padding:10px 16px;min-height:44px;border-radius:18px;color:var(--t2);font-weight:600;font-size:15px;transition:background .15s}
+.seg button[aria-pressed=true]{background:var(--rose);color:var(--on)}
+.seg button:hover:not([aria-pressed=true]){background:var(--raised)}
+.lang{margin-inline-start:auto}
+.dirhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:end;margin:30px 0 6px}
+.dirhead h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0;letter-spacing:-.02em}
+.dirhead p{margin:6px 0 0;color:var(--t2);max-width:70ch}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--t2);white-space:nowrap}
+.pill.star{background:rgba(243,159,90,.16);border-color:rgba(243,159,90,.4);color:#FFD6B0}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(5vw,16px) 26px;max-width:1320px;margin:0 auto;scrollbar-color:var(--raised) transparent}
+.slot{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;width:292px}
+.cap{text-align:center;max-width:280px}
+.cap b{display:block;font-size:15px}
+.cap span{font-size:13px;color:var(--t3);line-height:1.4;display:block}
+.replay{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:8px 16px;min-height:44px;font-size:14px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.replay:hover{background:var(--raised)}
+.notes{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding:10px max(5vw,16px) 40px;max-width:1320px;margin:0 auto}
+dl{margin:0;display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+dt,dd{padding:11px 0;border-bottom:1px solid var(--line);margin:0}
+dt{font-weight:700;color:var(--blush);font-size:14px;padding-inline-end:12px}
+dd{color:var(--t2);font-size:15px}
+.pc h3{font-size:17px;margin:0 0 8px}
+.pc ul{margin:0 0 20px;padding-inline-start:18px;color:var(--t2);font-size:15px}
+.pc li{margin:4px 0}
+.foot{max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 48px;color:var(--t3);font-size:13px}
+@media(max-width:860px){.notes{grid-template-columns:minmax(0,1fr)}.dirhead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){dl{grid-template-columns:minmax(0,1fr)}dt{border-bottom:0;padding-bottom:0}.lang{margin-inline-start:0}}
+
+/* ===== phone ===== */
+.ph{width:292px;height:612px;border-radius:46px;padding:9px;background:linear-gradient(160deg,#3a3560,#121025);box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08) inset}
+.scr{position:relative;height:100%;border-radius:37px;overflow:hidden;background:var(--navy);font-size:13px;line-height:1.35;color:var(--t1)}
+.scr[dir=rtl]{font-family:"IBM Plex Sans Arabic",Roboto,sans-serif;line-height:1.5}
+.sb{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:12px;font-weight:600;position:relative;z-index:3}
+.sb i{display:flex;gap:5px;font-style:normal;opacity:.9}
+.tb{display:flex;align-items:center;gap:8px;padding:6px 16px 10px;position:relative;z-index:3}
+.tb b{font-size:16px;letter-spacing:-.2px}
+.av{margin-inline-start:auto;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--orange));display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--on)}
+.pad{padding:0 14px;position:relative;z-index:2}
+.h{font-size:21px;font-weight:700;letter-spacing:-.4px;margin:2px 0 10px}
+.sm{font-size:11px;color:var(--t3)}
+.lab{font-size:12px;font-weight:600;color:var(--t3);margin:12px 0 7px;display:flex;justify-content:space-between}
+.lab a{color:var(--blush);text-decoration:none}
+.nav{position:absolute;bottom:10px;inset-inline:10px;height:56px;border-radius:24px;background:var(--surface);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:5;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.nav span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:var(--t3)}
+.nav span.on{color:var(--rose)}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:15px;height:15px}
+/* quit card */
+.qc{position:relative;border-radius:24px;padding:15px 15px 13px;color:var(--ink);background:radial-gradient(160px 120px at 88% 0%,rgba(255,255,255,.18),transparent 70%),linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--edge,rgba(255,255,255,.16));box-shadow:0 12px 26px -12px var(--g2)}
+.qh{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px}
+.qh .more{margin-inline-start:auto;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--ink) 10%,transparent);display:grid;place-items:center}
+.cnt{display:flex;gap:6px;margin:12px 0 10px}
+.cnt div{flex:1;text-align:center;border-radius:12px;padding:6px 0 4px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.cnt b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.1}
+.cnt i{font-style:normal;font-size:10px;font-weight:600;opacity:.8}
+.dots{display:flex;gap:5px;align-items:center;font-size:11.5px;opacity:.92}
+.dots u{width:7px;height:7px;border-radius:50%;border:1.4px solid currentColor;display:inline-block}
+.dots u.f{background:currentColor}
+.dots em{font-style:normal;margin-inline-start:6px}
+.qf{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;opacity:.95}
+.crav{margin-inline-start:auto;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 14%,transparent);border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);font-weight:600;display:inline-flex;gap:4px;align-items:center}
+.prog{height:5px;border-radius:9px;background:color-mix(in srgb,var(--ink) 16%,transparent);margin-top:8px;overflow:hidden}
+.prog s{display:block;height:100%;border-radius:9px;background:var(--ink);opacity:.85}
+/* good habit mini */
+.gh{position:relative;overflow:hidden;border-radius:20px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:10px;margin-top:10px}
+.gh .lq{position:absolute;inset-inline:0;bottom:0;background:linear-gradient(180deg,rgba(91,182,236,.55),rgba(43,100,176,.7))}
+.gh>*{position:relative}
+.gh b{font-size:14px}
+.gh .r{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+.plus{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#5a1a30,var(--rose));display:grid;place-items:center;color:var(--on)}
+.shd{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.14);font-size:10.5px;font-weight:600}
+/* coins */
+.coin{display:inline-block;position:relative}
+.coin svg{display:block}
+.coins{display:flex;gap:10px;align-items:flex-end}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;padding:12px 8px 14px;border-radius:20px;background:linear-gradient(180deg,var(--surface),#201c40);border:1px solid var(--line);position:relative}
+.shelf .c{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--t3);text-align:center}
+.shelf .c.e{color:var(--t2)}
+.ledge{height:6px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(232,188,185,.25),transparent);grid-column:1/-1;margin:-2px 0 2px}
+/* sheet */
+.sheet{position:absolute;inset-inline:0;bottom:0;border-radius:28px 28px 0 0;background:var(--surface);border-top:1px solid var(--line);padding:18px 18px 22px;z-index:6;box-shadow:0 -20px 40px rgba(0,0,0,.45)}
+.grab{width:38px;height:4px;border-radius:4px;background:var(--raised);margin:-6px auto 12px}
+.btn{display:flex;justify-content:center;align-items:center;gap:6px;min-height:42px;border-radius:16px;font-weight:600;font-size:13.5px;border:1px solid transparent;width:100%}
+.btn.p{background:var(--rose);color:var(--on)}
+.btn.s{background:var(--raised);border-color:var(--line);color:var(--t1)}
+.btn.g{background:transparent;color:var(--t2)}
+.two{display:flex;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--t2)}
+.chip.on{background:var(--rose);border-color:transparent;color:var(--on)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+/* moment shared */
+.mo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}
+.big{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.mo .sb{align-self:stretch}
+.mo .txt{padding:0 26px;position:relative;z-index:3}
+.mo .txt p{color:var(--t2);margin:8px 0 0}
+.mo .acts{position:absolute;bottom:22px;inset-inline:20px;z-index:4}
+.fade{opacity:1}
+.play .fade{animation:fadeUp .7s both;animation-delay:var(--d,0s)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
+/* A token mint */
+.rays{position:absolute;top:70px;left:50%;width:520px;height:520px;margin-left:-260px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(243,159,90,.16) 0 6deg,transparent 6deg 18deg);mask:radial-gradient(circle,#000 10%,transparent 62%);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);opacity:.9}
+.play .rays{animation:raysIn 1.8s ease-out both,spin 30s linear infinite}
+@keyframes raysIn{0%,55%{opacity:0;transform:scale(.4)}100%{opacity:.9;transform:scale(1)}}
+@keyframes spin{to{rotate:360deg}}
+.mint{margin-top:118px;perspective:600px;position:relative;z-index:2;cursor:pointer;border:0;background:none;padding:0}
+.mint .face{transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.mint.flip .face{transform:rotateY(180deg)}
+.mint .fr,.mint .bk{backface-visibility:hidden}
+.mint .bk{position:absolute;inset:0;transform:rotateY(180deg)}
+.play .mint .drop{animation:drop 1.6s cubic-bezier(.15,.85,.25,1) both}
+@keyframes drop{0%{transform:translateY(-260px) rotateY(0) scale(.5);opacity:0}15%{opacity:1}70%{transform:translateY(8px) rotateY(1080deg) scale(1.05)}85%{transform:translateY(-6px) rotateY(1080deg)}100%{transform:none}}
+.spark{position:absolute;top:186px;left:50%;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:0;z-index:1}
+.play .spark{animation:burst 1.2s cubic-bezier(.1,.8,.3,1) 1.2s both}
+@keyframes burst{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.4)}}
+/* B sky */
+.sky{position:absolute;inset:0}
+.tw{animation:tw 3s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.25}}
+.play .cl-line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease-in-out .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.play .cl-star{animation:pop .4s both;animation-delay:var(--d)}
+@keyframes pop{0%{opacity:0;r:0}60%{r:3.2}100%{opacity:1}}
+.play .cl-glow{animation:glow 1.2s ease-out 2.9s both}
+@keyframes glow{0%{opacity:0}40%{opacity:1}100%{opacity:.55}}
+.play .shoot{animation:shoot 1.1s ease-in 3.2s both}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(-220px,120px)}}
+.shoot{opacity:0}
+.fly{animation:fly 4s ease-in-out infinite alternate}
+@keyframes fly{to{transform:translate(6px,-8px);opacity:.3}}
+/* C pick */
+.picks{display:flex;gap:10px;margin-top:22px;perspective:700px;position:relative;z-index:2}
+.pk{width:78px;height:112px;border:0;padding:0;background:none;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.pk>div{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:10.5px;font-weight:600;border:1px solid rgba(255,255,255,.2)}
+.pk .bkc{background:radial-gradient(circle at 50% 35%,rgba(243,159,90,.5),transparent 60%),linear-gradient(160deg,var(--purple),var(--navy));color:var(--blush)}
+.pk .frc{transform:rotateY(180deg);background:var(--surface);color:var(--t1);padding:8px}
+.pk.open{transform:rotateY(180deg) translateY(-8px)}
+.picks.done .pk:not(.open){opacity:.25}
+.play .pk{animation:deal .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+@keyframes deal{from{transform:translateY(160px) rotate(var(--r)) scale(.6);opacity:0}}
+.sw{width:54px;height:36px;border-radius:9px;border:1px solid rgba(255,255,255,.2)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{border-radius:14px;background:var(--surface);border:1px solid var(--line);padding:7px;display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--t2);position:relative}
+.tile .sw{width:100%;height:44px}
+.tile.eq{border-color:var(--rose);box-shadow:0 0 0 1px var(--rose) inset}
+.tile.lk .sw{filter:saturate(.25) brightness(.55)}
+.lock{position:absolute;top:12px;inset-inline-end:12px;color:var(--t1)}
+.new{position:absolute;top:-6px;inset-inline-start:-4px;background:var(--orange);color:var(--navy);font-size:9px;font-weight:700;padding:2px 6px;border-radius:999px}
+.toast{display:flex;gap:8px;align-items:center;padding:9px 12px;border-radius:16px;background:var(--raised);border:1px solid rgba(243,159,90,.4);font-size:12px;margin-bottom:10px}
+/* D */
+.sun{position:absolute;inset:0;background:linear-gradient(0deg,var(--blush) 0%,var(--orange) 22%,var(--rose) 44%,var(--plum) 64%,var(--purple) 80%,var(--navy) 100%);transform:translateY(35%)}
+.play .sun{animation:rise 2.2s cubic-bezier(.3,.7,.2,1) both}
+@keyframes rise{from{transform:translateY(100%)}}
+.roll{height:56px;overflow:hidden;font-size:56px;font-weight:900;letter-spacing:-2px;line-height:56px;font-variant-numeric:tabular-nums}
+.roll>div{transform:translateY(-56px)}
+.play .roll>div{animation:roll .7s cubic-bezier(.3,1.4,.4,1) 1.2s both}
+@keyframes roll{from{transform:translateY(0)}}
+.share{width:150px;height:230px;border-radius:20px;margin:16px auto 0;background:radial-gradient(120px 90px at 80% 10%,rgba(255,255,255,.35),transparent),linear-gradient(160deg,var(--rose),var(--orange));color:var(--navy);display:flex;flex-direction:column;justify-content:space-between;padding:14px;text-align:start;box-shadow:0 18px 30px -10px rgba(0,0,0,.5);position:relative;z-index:3}
+.play .share{animation:slideUp .8s cubic-bezier(.2,.9,.3,1.2) 2.1s both}
+@keyframes slideUp{from{transform:translateY(260px) rotate(-8deg)}}
+.edge{animation:breathe 2.6s ease-in-out infinite alternate}
+@keyframes breathe{from{box-shadow:0 0 0 1px rgba(255,214,176,.3),0 0 18px -4px rgba(243,159,90,.4)}to{box-shadow:0 0 0 2px rgba(255,214,176,.7),0 0 30px 0 rgba(243,159,90,.65)}}
+.path{position:relative;padding-inline-start:38px}
+.path:before{content:"";position:absolute;inset-inline-start:15px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--blush),var(--rose) 45%,var(--raised) 55%)}
+.node{position:relative;padding:7px 0 9px}
+.node i{position:absolute;inset-inline-start:-31px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--raised);border:2px solid var(--line)}
+.node.l i{background:radial-gradient(circle at 35% 30%,#fff,var(--c));border-color:transparent;box-shadow:0 0 12px var(--c)}
+.node.n i{border-color:var(--orange);background:var(--navy);animation:breathe 1.6s ease-in-out infinite alternate}
+.node b{font-size:13.5px}.node p{margin:1px 0 0;font-size:11.5px;color:var(--t3)}
+.node .fact{margin-top:5px;padding:7px 9px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:11px;color:var(--t2)}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head><body>
+<header class="band">
+<h1>Streak rewards for NixUra, four ways</h1>
+<p class="lede">Each direction is a complete reward system, shown on real NixUra screens: where it lives on Home, where you collect it, the milestone moment (press Replay), and what happens after a slip. Pick one, or keep the blend at the end. Switch the phones to Arabic to check right-to-left.</p>
+<div class="bar">
+<div class="seg" id="dirs" role="group" aria-label="Direction"></div>
+<div class="seg lang" role="group" aria-label="Phone language"><button data-l="en" aria-pressed="true">English</button><button data-l="ar" aria-pressed="false">عربي</button></div>
+</div>
+</header>
+<main id="main"></main>
+<p class="foot">Sample data on every phone: one quit habit (smoking) at 12 days with a 21-day best, a water habit, 86 clean days in total. Counters tick live. Rarity, prices and recovery facts are placeholders for the owner to confirm; nothing here is a real user number.</p>
+<script>
+{
+const I={
+chain:'<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M12 4v3M12 17v3"/>',
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15z"/><path d="M5 19l8-8"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+spark:'<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+flame:'<path d="M12 21c4 0 7-2.7 7-6.6 0-3.6-2.6-5.7-4-8.4-.6 2-1.8 3-3 3.4C12.6 6.6 11.5 4.3 9 3c.3 3.4-4 6-4 11.4C5 18.3 8 21 12 21z"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+share:'<path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+shield:'<path d="M12 3l7 3v5c0 5-3.4 8.6-7 10-3.6-1.4-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+play:'<path d="M7 4l13 8-13 8z"/>',
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+heart:'<path d="M12 20s-8-4.6-8-10.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.4 12 20 12 20z"/>',
+wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>'
+};
+const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+let L='en';
+const AR={
+smoking:'التدخين',water:'شرب الماء',home:'الرئيسية',quit:'إقلاع',build:'عادات',events:'مناسبات',coach:'المرشد',
+gm:'مساء الخير',d:'ي',h:'س',m:'د',s:'ث',days:'يوم',next14:'التالي: أسبوعان · ١ي ١٩س',best:'أطول سلسلة لك حتى الآن',crav:'رغبة؟',
+best21:'الأفضل: ٢١ يومًا',nextTok:'الوسام التالي عند ١٤ يومًا · ١ي ١٩س',yourTok:'أوسمتك',seeShelf:'الرف',w24:'٢ من ٤',seal:'ختم الأسبوع ٣',
+shelf:'رف الأوسمة',allH:'كل العادات',quitTok:'أوسمة الإقلاع',rise:'أوسمة العودة',seals:'أختام العادات',riseL:'عودة',weekSeal:'أسبوع كامل',
+ear:'حصلت عليه',left:'باقٍ ١ي ١٩س',mintT:'وسام الوردة',mintP:'أسبوعان من الصمود. هذا الوسام لك إلى الأبد.',shelfBtn:'ضعه على الرف',shareBtn:'مشاركة',tapFlip:'المس الوسام لتقلبه',
+earnedOn:'٣ ديسمبر ٢٠٢٦',myQuit:'إقلاعي',slipT:'سُجّلت الزلّة',slipP:'أوسمتك الأربعة باقية لك. لا شيء يُمحى.',riseNext:'وسام العودة بعد ٢٤ ساعة',riseDesc:'العودة: بعد الزلّة، عند ١ و٣ و٧ أيام',nextTok1:'الوسام التالي بعد يوم',talk:'تحدّث عنها',okay:'أنا بخير',
+skyTitle:'سمائي',stars:'نجمة مضيئة',consts:'أبراج',key:'المفتاح',bird:'الطائر',kept:'محفوظة',tonight:'سماء الليلة',lit86:'٨٦ نجمة مضيئة للأبد',of30:'١٢ من ٣٠ نجمة · المفتاح',
+keyDone:'اكتمل برج المفتاح',keyP:'ثلاثون ليلة متتالية. سيبقى في سمائك إلى الأبد.',seeSky:'سمائي',flies:'اليراعات: أيام الماء المكتملة',
+skySlip:'سماؤك لا تُظلم أبدًا',skySlipP:'كل نجمة أضأتها باقية. أول نجمة جديدة تظهر بعد ٢٤ ساعة.',
+newRamp:'لون بطاقة جديد: الشفق',coll:'مجموعتي',ramps:'ألوان البطاقة',looks:'مظهر التطبيق',icons:'الأيقونات',fx:'تأثيرات',eqp:'مُستخدم',at14:'عند ١٤ يومًا',at30:'عند ٣٠ يومًا',at60:'عند ٦٠ يومًا',
+aurora:'الشفق',ember:'الجمر',ocean:'المحيط',dawn:'من الليل إلى الفجر',rosegold:'ذهب وردي',bloom:'زهر الليل',
+boxT:'صندوق الفجر',boxP:'اختر بطاقة واحدة من ثلاث',useNow:'استخدمه الآن',later:'لاحقًا',glowDig:'أرقام متوهجة',trail:'أثر النجوم',
+collSafe:'مجموعتك في أمان',collSafeP:'لا شيء يُقفل مرة أخرى. صندوق العودة بعد ٣ أيام.',
+tomorrow:'غدًا: أسبوعان',restDays:'يوما راحة محفوظان',journey:'رحلتك',j1:'يوم',j3:'٣ أيام',j7:'أسبوع',j14:'أسبوعان',j30:'شهر',j60:'شهران',in:'بعد ١ي ١٩س',
+f7:'من خط التعافي: التنفس يصبح أسهل.',done:'تم',twoW:'أسبوعان',free:'من الحرية',welcome:'أهلًا بعودتك',welcomeP:'اليوم الأول من جديد، وقد عدت. هذا أصعب جزء.',shieldUsed:'يوم راحة حفظ سلسلة الماء (٩ أيام)',
+blendT:'وسام جديد في سمائك',blendP:'أسبوعان. أُضيف إلى رفك، وأضاءت ١٤ نجمة.',
+};
+const t=(k,en)=>L==='ar'&&AR[k]?AR[k]:en;
+const num=n=>L==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
+
+/* colour helpers: the real streak ramp */
+const STOPS=[[0,'#1D1A39'],[1,'#451952'],[3,'#862549'],[7,'#AE445A'],[14,'#F39F5A'],[30,'#E8BCB9']];
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toH=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,f)=>toH(hx(a).map((v,i)=>v+(hx(b)[i]-v)*f));
+function rampAt(d){for(let i=0;i<STOPS.length-1;i++){const[a,c1]=STOPS[i],[b,c2]=STOPS[i+1];if(d<b)return mix(c1,c2,(d-a)/(b-a))}return STOPS[5][1]}
+const lum=h=>{const[r,g,b]=hx(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+function cardVars(d,custom){const c=custom?mix('#1D1A39',custom,.3+.7*Math.min(1,d/30)):rampAt(d);const g1=mix(c,'#1D1A39',.5);const ink=lum(c)>.36?'#1D1A39':'#FFF7F5';return `--g1:${g1};--g2:${c};--ink:${ink}`}
+
+/* live counters */
+const T0=Date.now();
+function cnt(base){return `<div class="cnt live" data-b="${base}">${['d','h','m','s'].map(u=>`<div><b>0</b><i>${t(u,u)}</i></div>`).join('')}</div>`}
+function tick(){const e=Math.floor((Date.now()-T0)/1000);document.querySelectorAll('.live').forEach(el=>{let s=+el.dataset.b+e;const v=[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60];el.querySelectorAll('b').forEach((b,i)=>b.textContent=num(i?String(v[i]).padStart(2,'0'):v[i]))})}
+setInterval(tick,1000);
+
+function quitCard(o={}){const d=o.days??12;const base=o.base??(d*86400+4*3600+37*60);const stage=STOPS.filter(s=>d>=s[0]).length;
+return `<div class="qc ${o.cls||''}" style="${cardVars(d,o.color)}">${o.badge||''}
+<div class="qh">${ic('chain','ic s')}<span>${t('smoking','Smoking')}</span><span class="more">${ic('more','ic s')}</span></div>
+${cnt(base)}
+<div class="dots">${STOPS.map((s,i)=>`<u class="${i<stage?'f':''}"></u>`).join('')}<em>${o.next||t('next14','Next: 2 weeks · 1d 19h')}</em></div>
+${o.mid||''}
+<div class="qf">${ic('flame','ic s')}<span>${o.foot||t('best21','Best: 21 days')}</span><span class="crav">${ic('spark','ic s')}${t('crav','Craving?')}</span></div></div>`}
+function waterCard(extra=''){return `<div class="gh"><div class="lq" style="height:50%"></div>${ic('drop')}<div><b>${t('water','Drink water')}</b><div class="sm" style="color:var(--t2)">${t('w24','2 of 4')}</div></div><div class="r">${extra}<span class="plus">+</span></div></div>`}
+const sb=()=>`<div class="sb"><span>${num('9:41')}</span><i>${ic('bars','ic s')}</i></div>`;
+const tb=()=>`<div class="tb">${ic('chain')}<b>NixUra</b><span class="av">A</span></div>`;
+const nav=(on=0)=>`<div class="nav">${[['home','Home'],['chain','Quit','quit'],['leaf','Build','build'],['cal','Events','events'],['spark','Coach','coach']].map((n,i)=>`<span class="${i===on?'on':''}">${ic(n[0])}${t(n[2]||'home',n[1])}</span>`).join('')}</div>`;
+const scr=(inner,o='')=>`<div class="ph"><div class="scr" dir="${L==='ar'?'rtl':'ltr'}" ${o}>${inner}</div></div>`;
+
+/* coins: material follows the card ramp, never prayer gold */
+const TIERS={1:['#7C76B8','#2E2A5A','#16132E','Night'],3:['#B07AD0','#5A2470','#2A1038','Amethyst'],7:['#E07A9E','#862549','#43112A','Garnet'],14:['#F6B0B8','#AE445A','#5E1F30','Rose'],30:['#FFD8B0','#F39F5A','#8E4416','Ember'],60:['#FFF0E2','#F5B98A','#AE445A','Dawn'],90:['#FFFFFF','#E8BCB9','#8E5E6C','Pearl'],180:['#FFFFFF','#C9A8E8','#AE445A','Opal'],365:['#FFF7F5','#F39F5A','#451952','Sunrise']};
+const TN={Night:'ليل',Amethyst:'جمشت',Garnet:'عقيق',Rose:'وردة',Ember:'جمر',Dawn:'فجر',Pearl:'لؤلؤ',Opal:'أوبال',Sunrise:'شروق'};
+let gid=0;
+function coin(day,st='e',sz=54,ring){const id='g'+(gid++);const[a,b,c]=TIERS[day]||TIERS[1];const lbl=num(day);
+if(st==='l')return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#221E42" stroke="rgba(255,255,255,.10)" stroke-width="2"/><circle cx="50" cy="50" r="36" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="#4A4470">${lbl}</text></svg>`;
+if(st==='n')return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="rgba(174,68,90,.10)" stroke="${b}" stroke-width="3" stroke-dasharray="6 6"/><circle cx="50" cy="50" r="45" fill="none" stroke="${a}" stroke-width="4" stroke-dasharray="${2*Math.PI*45*.86} 999" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="${a}">${lbl}</text></svg>`;
+const opal=day===180?`<stop offset=".5" stop-color="#F3B0C0"/>`:'';
+return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><defs><radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/>${opal}<stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient><linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
+<circle cx="50" cy="52" r="46" fill="rgba(0,0,0,.35)"/><circle cx="50" cy="50" r="46" fill="url(#${id}r)"/><circle cx="50" cy="50" r="40" fill="url(#${id})"/><circle cx="50" cy="50" r="33" fill="none" stroke="${ring||a}" stroke-opacity=".55" stroke-width="1.5" ${ring?'stroke-dasharray="3 4"':''}/>
+<path d="M30 30 A28 28 0 0 1 62 24" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+<text x="50" y="${sz>80?58:59}" text-anchor="middle" font-size="${String(day).length>2?24:30}" font-weight="900" fill="${lum(b)>.4?'#3A1A2A':'#FFF7F5'}">${lbl}</text></svg>`}
+const coinBack=(sz)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#5E1F30"/><circle cx="50" cy="50" r="40" fill="#AE445A"/><circle cx="50" cy="50" r="33" fill="none" stroke="#F6B0B8" stroke-opacity=".5"/><text x="50" y="44" text-anchor="middle" font-size="9" font-weight="700" fill="#FFF7F5">${t('myQuit','My quit')}</text><text x="50" y="58" text-anchor="middle" font-size="8" fill="#FFF7F5" opacity=".85">${t('earnedOn','3 Dec 2026')}</text><path d="M40 68h20" stroke="#FFF7F5" stroke-opacity=".5"/></svg>`;
+
+/* constellations */
+function samp(v,n){const seg=[];let tot=0;for(let i=1;i<v.length;i++){const l=Math.hypot(v[i][0]-v[i-1][0],v[i][1]-v[i-1][1]);seg.push(l);tot+=l}const out=[];for(let k=0;k<n;k++){let dd=tot*k/(n-1),i=0;while(i<seg.length-1&&dd>seg[i]){dd-=seg[i];i++}const f=seg[i]?Math.min(1,dd/seg[i]):0;out.push([v[i][0]+(v[i+1][0]-v[i][0])*f,v[i][1]+(v[i+1][1]-v[i][1])*f])}return out}
+const KEY=(()=>{const h=[];for(let a=0;a<=8;a++){const r=a/8*Math.PI*2;h.push([30-22*Math.cos(r),50-22*Math.sin(r)])}return h.concat([[52,50],[150,50],[150,68],[140,68],[140,57],[130,57],[130,68],[122,68]])})();
+const BIRD=[[0,40],[30,18],[55,38],[80,8],[110,30],[140,20],[120,46],[80,56],[40,50],[0,40]];
+const ARC=(()=>{const a=[];for(let i=0;i<=10;i++){const r=Math.PI*(.15+i/10*.7);a.push([60-55*Math.cos(r),70-55*Math.sin(r)])}return a})();
+function constel(pts,lit,x,y,s,o={}){const P=samp(pts,30).map(p=>[x+p[0]*s,y+p[1]*s]);const L2=P.slice(0,lit);
+const line=L2.length>1?`<polyline class="${o.anim?'cl-line':''}" pathLength="1" points="${L2.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${o.col||'#E8BCB9'}" stroke-opacity="${o.op??.55}" stroke-width="1"/>`:'';
+return `${o.anim?`<polyline class="cl-glow" style="opacity:0" points="${L2.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#F39F5A" stroke-width="5" stroke-opacity=".35" filter="url(#bl)"/>`:''}${line}${P.map((p,i)=>i<lit?`<circle class="${o.anim?'cl-star':''}" style="--d:${(.5+i*.08).toFixed(2)}s" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===lit-1&&o.last?2.8:1.9}" fill="#FFF7F5" ${o.dim?'opacity=".7"':''} filter="url(#gl)"/>`:`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1" fill="#9B94B0" opacity=".35"/>`).join('')}`}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t2=Math.imul(seed^seed>>>15,1|seed);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296}}
+function skyBg(w,h,o={}){const r=rng(o.seed||7);let st='';for(let i=0;i<(o.n||70);i++){const x=r()*w,y=r()*h*(o.top||.75);st+=`<circle class="${i%5?'':'tw'}" style="animation-delay:${(r()*3).toFixed(1)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r()*.9+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.5+.2).toFixed(2)}"/>`}
+return `<defs><filter id="gl" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bl"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14112B"/><stop offset=".55" stop-color="#1D1A39"/><stop offset=".78" stop-color="#451952"/><stop offset=".9" stop-color="#862549"/><stop offset="1" stop-color="#F39F5A"/></linearGradient></defs><rect width="${w}" height="${h}" fill="${o.fill||'url(#skg)'}"/>${st}`}
+const dunes=(w,h)=>`<path d="M0 ${h-70} C60 ${h-100} 110 ${h-60} 170 ${h-82} S260 ${h-70} ${w} ${h-90} V${h} H0z" fill="#16132E"/><path d="M0 ${h-40} C80 ${h-66} 160 ${h-30} ${w} ${h-56} V${h} H0z" fill="#0F0D22"/>`;
+function flies(w,h,n){const r=rng(3);let s='';for(let i=0;i<n;i++)s+=`<circle class="fly" style="animation-delay:${(r()*4).toFixed(1)}s" cx="${(r()*w).toFixed(0)}" cy="${(h-30-r()*60).toFixed(0)}" r="1.8" fill="#9EE6C2" filter="url(#gl)"/>`;return s}
+
+/* ================= screens ================= */
+const S={
+/* ---------- A: Dawn Tokens ---------- */
+aHome:()=>scr(`${sb()}${tb()}<div class="pad"><div class="h">${t('gm','Good evening')}</div>
+${quitCard({badge:`<span class="coin" style="position:absolute;top:-14px;inset-inline-end:46px">${coin(7,'e',40)}</span>`,mid:`<div class="prog"><s style="width:86%"></s></div><div class="sm" style="color:inherit;opacity:.85;margin-top:5px">${t('nextTok','Next token at 14 days · 1d 19h')}</div>`})}
+<div class="lab"><span>${t('yourTok','Your tokens')}</span><a>${t('seeShelf','Shelf')} ›</a></div>
+<div class="coins">${coin(1,'e',46)}${coin(3,'e',46)}${coin(7,'e',46)}${coin(14,'n',46)}${coin(30,'l',46)}</div>
+${waterCard(`<span class="shd">${ic('star','ic s')}${num(3)}</span>`)}</div>${nav(0)}`),
+aShelf:()=>scr(`${sb()}<div class="pad"><div class="h">${t('shelf','Token shelf')}</div>
+<div class="tabs"><span class="chip on">${t('smoking','Smoking')}</span><span class="chip">${t('allH','All habits')}</span></div>
+<div class="lab" style="margin-top:4px"><span>${t('quitTok','Quit tokens')}</span><span>${num(3)}/9</span></div>
+<div class="shelf">${[[1,'e'],[3,'e'],[7,'e'],[14,'n']].map(([d,s])=>`<div class="c ${s}">${coin(d,s,52)}<span>${s==='n'?t('left','1d 19h left'):(L==='ar'?TN[TIERS[d][3]]:TIERS[d][3])}</span></div>`).join('')}<div class="ledge"></div>
+${[30,60,90,180].map(d=>`<div class="c">${coin(d,'l',52)}<span>${num(d)} ${t('days','days')}</span></div>`).join('')}<div class="ledge"></div></div>
+<div class="lab"><span>${t('rise','Comeback tokens')}</span><span>${num(2)}</span></div>
+<div class="coins">${coin(1,'e',44,'#F6B0B8')}${coin(3,'e',44,'#F6B0B8')}<span class="sm" style="align-self:center">${t('riseDesc','Rise: after a slip, at 1, 3 and 7 days back')}</span></div>
+<div class="lab"><span>${t('seals','Good-habit seals')}</span><span>${num(3)}</span></div>
+<div class="coins">${[1,2,3].map(()=>`<svg width="40" height="44" viewBox="0 0 40 44"><path d="M20 2l17 10v20L20 42 3 32V12z" fill="#1B5A6E" stroke="#5BB6EC" stroke-width="2"/><path d="M20 12s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z" fill="#5BB6EC"/></svg>`).join('')}<span class="sm" style="align-self:center">${t('weekSeal','Perfect week')}</span></div>
+</div>${nav(-1)}`),
+aMoment:()=>scr(`<div class="mo" style="background:radial-gradient(400px 360px at 50% 30%,#3A1530,#1D1A39 70%)">${sb()}<div class="rays"></div>
+${Array.from({length:16},(_,i)=>{const a=i/16*Math.PI*2,r=90+(i%3)*28;return `<span class="spark" style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--c:${['#F39F5A','#E8BCB9','#AE445A','#FFF7F5'][i%4]}"></span>`}).join('')}
+<button class="mint" aria-label="Turn the token over" onclick="this.classList.toggle('flip')"><div class="drop"><div class="face"><div class="fr">${coin(14,'e',150)}</div><div class="bk">${coinBack(150)}</div></div></div></button>
+<div class="txt"><div class="big fade" style="--d:1.5s">${num(14)} ${t('days','days')}</div><b class="fade" style="--d:1.7s;display:block;margin-top:8px;font-size:17px">${t('mintT','Rose token')}</b><p class="fade" style="--d:1.9s">${t('mintP','Two weeks of holding on. This one is yours for good.')}</p><p class="sm fade" style="--d:2.2s">${t('tapFlip','Tap the token to turn it over')}</p></div>
+<div class="acts fade" style="--d:2.3s"><div class="btn p">${t('shelfBtn','Put it on the shelf')}</div><div class="two"><div class="btn s">${ic('share','ic s')}${t('shareBtn','Share')}</div></div></div></div>`),
+aSlip:()=>scr(`${sb()}${tb()}<div class="pad">${quitCard({days:0,base:0,next:t('nextTok1','Next token at 1 day'),foot:t('best21','Best: 21 days')})}</div>
+<div class="sheet"><div class="grab"></div><b style="font-size:17px">${t('slipT','Slip recorded')}</b><p style="color:var(--t2);margin:6px 0 12px">${t('slipP','Your 4 tokens stay yours. Nothing is taken away.')}</p>
+<div class="coins">${coin(1,'e',42)}${coin(3,'e',42)}${coin(7,'e',42)}${coin(14,'e',42)}</div>
+<div class="toast" style="margin:14px 0 0">${coin(1,'n',30)}<span>${t('riseNext','Rise token in 24 hours')}</span></div>
+<div class="two"><div class="btn p">${t('talk','Talk it through')}</div><div class="btn s">${t('okay',"I'm okay")}</div></div></div>`),
+
+/* ---------- B: Your Sky ---------- */
+bHome:()=>scr(`<svg class="sky" viewBox="0 0 274 594" style="height:190px">${skyBg(274,190,{n:40,top:1,fill:'url(#hz)'})}<defs><linearGradient id="hz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14112B"/><stop offset=".7" stop-color="#2A1F4E"/><stop offset="1" stop-color="#1D1A39"/></linearGradient></defs></svg>
+${sb()}${tb()}<div class="pad"><div class="h">${t('gm','Good evening')}</div>
+${quitCard({mid:`<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 8px;border-radius:12px;background:rgba(20,17,43,.55)"><svg viewBox="0 0 170 84" style="width:84px;height:42px;flex:none">${skyBg(0,0,{n:0,fill:'none'})}${constel(KEY,12,8,6,.95,{last:1})}</svg><div class="sm" style="color:#FFF7F5">${ic('star','ic s')} ${t('of30','12 of 30 stars · The Key')}</div></div>`})}
+<div class="lab"><span>${t('tonight',"Tonight's sky")}</span><a>${t('seeSky','My sky')} ›</a></div>
+<div style="border-radius:20px;overflow:hidden;border:1px solid var(--line);height:96px;position:relative"><svg viewBox="0 0 264 96" width="100%" height="96" preserveAspectRatio="xMidYMid slice">${skyBg(264,96,{n:40,seed:11})}${constel(BIRD,30,10,14,.55)}${constel(KEY,12,140,10,.62,{last:1})}${dunes(264,140)}${flies(264,96,6)}</svg><span class="chip" style="position:absolute;bottom:8px;inset-inline-start:8px">${ic('star','ic s')}${t('lit86','86 stars lit for good')}</span></div>
+${waterCard()}</div>${nav(0)}`),
+bSky:()=>scr(`<svg class="sky" viewBox="0 0 274 594">${skyBg(274,594,{n:110,seed:5})}
+${constel(BIRD,30,22,120,.85)}<text x="80" y="185" fill="#D6CCD6" font-size="9" text-anchor="middle">${t('bird','The Bird')} · ${L==='ar'?'٢ مارس – ١ أبريل':'Mar 2 – Apr 1'}</text>
+${constel(ARC,15,150,210,.9,{dim:1,col:'#9B94B0'})}<text x="205" y="262" fill="#9B94B0" font-size="9" text-anchor="middle">${L==='ar'?'١٥ نجمة · محفوظة':'Oct 4 – 19 · 15 stars, kept'}</text>
+${constel(KEY,12,40,300,1.25,{last:1})}<text x="135" y="410" fill="#FFF7F5" font-size="10" font-weight="700" text-anchor="middle">${t('key','The Key')} · ${num(12)}/${num(30)}</text>
+${dunes(274,594)}${flies(274,594,14)}</svg>
+${sb()}<div class="pad"><div class="h">${t('skyTitle','My sky')}</div><div class="tabs"><span class="chip">${ic('star','ic s')}${num(86)} ${t('stars','stars lit')}</span><span class="chip">${num(3)} ${t('consts','constellations')}</span></div></div>
+<div class="pad" style="position:absolute;bottom:80px;inset-inline:0"><span class="chip" style="background:rgba(15,13,34,.8)">${ic('leaf','ic s')}${t('flies','Fireflies: water days done')}</span></div>${nav(-1)}`),
+bMoment:()=>scr(`<div class="mo"><svg class="sky" viewBox="0 0 274 594">${skyBg(274,594,{n:90,seed:9})}${constel(KEY,30,22,150,1.45,{anim:1,op:.8})}
+<g class="shoot"><line x1="250" y1="60" x2="275" y2="45" stroke="#FFF7F5" stroke-width="1.5"/><circle cx="250" cy="60" r="2" fill="#fff"/></g>${dunes(274,594)}</svg>
+${sb()}<div class="txt" style="margin-top:300px"><div class="big fade" style="font-size:30px;--d:3s">${t('keyDone','The Key is complete')}</div><p class="fade" style="--d:3.3s">${t('keyP','Thirty nights in a row. It stays in your sky forever.')}</p></div>
+<div class="acts fade" style="--d:3.5s"><div class="btn p">${t('seeSky','See my sky')}</div><div class="two"><div class="btn s">${ic('share','ic s')}${t('shareBtn','Share')}</div></div></div></div>`),
+bSlip:()=>scr(`<svg class="sky" viewBox="0 0 274 594">${skyBg(274,594,{n:100,seed:5})}${constel(BIRD,30,22,110,.8,{dim:1})}${constel(KEY,12,40,220,1.25,{dim:1,col:'#9B94B0'})}<text x="135" y="330" fill="#D6CCD6" font-size="9.5" text-anchor="middle">${L==='ar'?'٢١ نوفمبر – ٣ ديسمبر · ١٢ نجمة، محفوظة':'Nov 21 – Dec 3 · 12 stars, kept'}</text>
+<circle cx="200" cy="380" r="3" fill="none" stroke="#F39F5A" stroke-dasharray="2 2"/>${dunes(274,594)}</svg>${sb()}
+<div class="sheet"><div class="grab"></div><b style="font-size:17px">${t('skySlip','Your sky never goes dark')}</b><p style="color:var(--t2);margin:6px 0 12px">${t('skySlipP','Every star you lit stays. Your next first star appears in 24 hours.')}</p><div class="two"><div class="btn p">${t('talk','Talk it through')}</div><div class="btn s">${t('okay',"I'm okay")}</div></div></div>`),
+
+/* ---------- C: Dawn Box unlocks ---------- */
+cHome:()=>scr(`${sb()}${tb()}<div class="pad"><div class="h">${t('gm','Good evening')}</div>
+<div class="toast">${ic('spark','ic s')}<span>${t('newRamp','New card colour unlocked: Aurora')}</span></div>
+${quitCard({color:'#3FB8AF',cls:'aur'})}
+${waterCard()}<div class="lab"><span>${t('coll','My collection')}</span><a>${num(5)}/${num(18)} ›</a></div>
+<div class="grid3">${[['linear-gradient(135deg,#1D1A39,#AE445A,#E8BCB9)'],['linear-gradient(135deg,#123B4A,#3FB8AF,#C9F0E8)'],['linear-gradient(135deg,#3A1208,#E06A2A,#FFD8B0)']].map(([g])=>`<div class="tile"><div class="sw" style="background:${g};height:30px"></div></div>`).join('')}</div></div>${nav(0)}`),
+cColl:()=>scr(`${sb()}<div class="pad"><div class="h">${t('coll','My collection')}</div>
+<div class="tabs"><span class="chip on">${t('ramps','Card colours')}</span><span class="chip">${t('looks','App looks')}</span><span class="chip">${t('icons','Icons')}</span></div>
+<div class="grid3">${[['dawn','Night Into Dawn','linear-gradient(135deg,#1D1A39,#AE445A,#E8BCB9)','eq'],['aurora','Aurora','linear-gradient(135deg,#123B4A,#3FB8AF,#C9F0E8)','new'],['ember','Ember','linear-gradient(135deg,#3A1208,#E06A2A,#FFD8B0)',''],['ocean','Ocean','linear-gradient(135deg,#0E1E46,#2B64B0,#BFE3F7)','lk','at14','at 14 days'],['rosegold','Rose gold','linear-gradient(135deg,#3B1622,#C7797A,#F6D9CF)','lk','at30','at 30 days'],['bloom','Night bloom','linear-gradient(135deg,#1A0F2E,#8A4FC4,#F0C6E8)','lk','at60','at 60 days']].map(([k,n,g,s,ak,at])=>`<div class="tile ${s==='eq'?'eq':''} ${s==='lk'?'lk':''}">${s==='new'?`<span class="new">NEW</span>`:''}<div class="sw" style="background:${g}"></div>${s==='lk'?`<span class="lock">${ic('lock','ic s')}</span>`:''}<b style="font-size:10.5px;color:var(--t1)">${t(k,n)}</b><span>${s==='eq'?t('eqp','In use'):s==='lk'?t(ak,at):''}</span></div>`).join('')}</div>
+<div class="lab"><span>${t('icons','App icons')}</span></div>
+<div style="display:flex;gap:10px">${[['#1D1A39','#862549',''],['#3B1622','#E8BCB9',''],['#1D1A39','#F39F5A','lk']].map(([a,b,s])=>`<div class="tile ${s}" style="flex:1;align-items:center"><div class="sw" style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,${a},${b});display:grid;place-items:center;color:#FFF7F5">${ic('chain')}</div></div>`).join('')}</div>
+<div class="lab"><span>${t('fx','Effects')}</span></div><div class="tabs"><span class="chip">${ic('spark','ic s')}${t('glowDig','Glowing digits')}</span><span class="chip">${ic('lock','ic s')}${t('trail','Star trail on tap')}</span></div></div>${nav(-1)}`),
+cMoment:()=>scr(`<div class="mo" style="background:radial-gradient(360px 300px at 50% 35%,#3A1846,#1D1A39 70%)">${sb()}
+<div class="txt" style="margin-top:40px"><div class="sm fade" style="color:var(--blush);font-weight:700;font-size:12px">${num(14)} ${t('days','days')}</div><div class="big fade" style="font-size:30px;margin-top:4px">${t('boxT','Dawn box')}</div><p class="fade">${t('boxP','Pick one of three cards')}</p></div>
+<div class="picks">${[['ocean','Ocean','linear-gradient(135deg,#0E1E46,#2B64B0,#BFE3F7)',-12],['glowDig','Glowing digits','linear-gradient(135deg,#2A1F4E,#F39F5A)',0],['bloom','Night bloom','linear-gradient(135deg,#1A0F2E,#8A4FC4,#F0C6E8)',12]].map(([k,n,g,r],i)=>`<button class="pk" style="--d:${.2+i*.15}s;--r:${r}deg" onclick="const p=this.parentNode;if(p.classList.contains('done'))return;this.classList.add('open');p.classList.add('done');p.closest('.mo').querySelector('.reveal').style.opacity=1"><div class="bkc">${ic('spark')}<span>?</span></div><div class="frc"><div class="sw" style="background:${g}"></div><span>${t(k,n)}</span></div></button>`).join('')}</div>
+<div class="reveal" style="opacity:0;transition:opacity .5s .5s;width:100%;padding:24px 20px 0">${quitCard({days:14,color:'#2B64B0'})}</div>
+<div class="acts"><div class="btn p">${t('useNow','Use it now')}</div><div class="two"><div class="btn g">${t('later','Keep it for later')}</div></div></div></div>`),
+cSlip:()=>scr(`${sb()}${tb()}<div class="pad">${quitCard({days:0,base:0,color:'#3FB8AF',next:L==='ar'?'التالي: يوم':'Next: 1 day',foot:t('best21','Best: 21 days')})}</div>
+<div class="sheet"><div class="grab"></div><b style="font-size:17px">${t('collSafe','Your collection is safe')}</b><p style="color:var(--t2);margin:6px 0 12px">${t('collSafeP','Nothing locks again. A comeback box opens after 3 days back.')}</p>
+<div class="grid3">${['linear-gradient(135deg,#1D1A39,#AE445A,#E8BCB9)','linear-gradient(135deg,#123B4A,#3FB8AF,#C9F0E8)','linear-gradient(135deg,#3A1208,#E06A2A,#FFD8B0)'].map(g=>`<div class="tile"><div class="sw" style="background:${g};height:30px"></div></div>`).join('')}</div>
+<div class="two"><div class="btn p">${t('talk','Talk it through')}</div><div class="btn s">${t('okay',"I'm okay")}</div></div></div>`),
+
+/* ---------- D: Moments ---------- */
+dHome:()=>scr(`${sb()}${tb()}<div class="pad"><div class="h">${t('gm','Good evening')}</div>
+${quitCard({days:13,base:13*86400+20*3600+12*60,cls:'edge',next:t('tomorrow','Tomorrow: 2 weeks')})}
+${waterCard(`<span class="shd">${ic('shield','ic s')}${num(2)}</span>`)}<div class="sm" style="margin-top:6px">${ic('shield','ic s')} ${t('restDays','2 rest days saved for your water streak')}</div>
+<div class="lab"><span>${t('journey','Your journey')}</span><a>›</a></div>
+<div style="display:flex;gap:6px;align-items:center">${[1,3,7,14,30].map((d,i)=>`<span style="flex:1;height:8px;border-radius:8px;background:${i<3?rampAt(d+1):i===3?'linear-gradient(90deg,#F39F5A 92%,#312C5A 92%)':'var(--raised)'}"></span>`).join('')}</div></div>${nav(0)}`),
+dJourney:()=>scr(`${sb()}<div class="pad"><div class="h">${t('journey','Your journey')}</div><div class="path">
+${[['j1','1 day','Nov 22','l',1],['j3','3 days','Nov 24','l',3],['j7','1 week','Nov 28','l',7,1],['j14','2 weeks',t('in','in 1d 19h'),'n',14],['j30','1 month','','',30],['j60','2 months','','',60]].map(([k,n,dt,s,d,f])=>`<div class="node ${s}" style="--c:${rampAt(d)}"><i></i><b>${t(k,n)}</b><p>${dt}</p>${f?`<div class="fact">${ic('wind','ic s')} ${t('f7','From the recovery timeline: breathing gets easier.')}</div>`:''}</div>`).join('')}</div></div>${nav(-1)}`),
+dMoment:()=>scr(`<div class="mo"><div class="sun"></div>${sb()}
+<div class="txt" style="margin-top:46px;color:#FFF7F5"><div class="roll" aria-label="14"><div><div>${num(13)}</div><div>${num(14)}</div></div></div><div class="fade" style="--d:1.6s;font-weight:700;font-size:16px">${t('days','days')} ${t('free','free')}</div></div>
+<div class="share"><div style="display:flex;gap:6px;align-items:center;font-weight:700">${ic('chain','ic s')}NixUra</div><div><div style="font-size:42px;font-weight:900;line-height:1">${num(14)}</div><div style="font-weight:700">${t('days','days')} ${t('free','free')}</div><div style="font-size:11px;opacity:.8;margin-top:4px">${t('myQuit','My quit')}</div></div></div>
+<div class="acts fade" style="--d:2.6s"><div class="btn p">${ic('share','ic s')}${t('shareBtn','Share')}</div><div class="two"><div class="btn s">${t('done','Done')}</div></div></div></div>`),
+dSlip:()=>scr(`<div class="mo" style="background:radial-gradient(300px 260px at 50% 40%,#3A1846,#1D1A39 70%)">${sb()}
+<div style="margin-top:110px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#E8BCB9,#AE445A 60%,#451952);box-shadow:0 0 60px rgba(232,188,185,.35);display:grid;place-items:center;color:#FFF7F5" class="fade">${ic('heart')}</div>
+<div class="txt" style="margin-top:18px"><div class="big fade" style="font-size:28px;--d:.3s">${t('welcome','Welcome back')}</div><p class="fade" style="--d:.5s">${t('welcomeP',"Day 1 again, and you came back. That's the hardest part.")}</p></div>
+<div class="toast fade" style="--d:.8s;margin:22px 20px 0">${ic('shield','ic s')}<span>${t('shieldUsed','A rest day kept your water streak (9 days)')}</span></div>
+<div class="acts fade" style="--d:1s"><div class="btn p">${t('talk','Talk it through')}</div><div class="two"><div class="btn s">${t('okay',"I'm okay")}</div></div></div></div>`),
+
+/* ---------- Blend ---------- */
+xHome:()=>scr(`<svg class="sky" viewBox="0 0 274 594" style="height:190px">${skyBg(274,190,{n:40,top:1,fill:'#16132E'})}</svg>${sb()}${tb()}<div class="pad"><div class="h">${t('gm','Good evening')}</div>
+${quitCard({badge:`<span style="position:absolute;top:-14px;inset-inline-end:46px">${coin(7,'e',40)}</span>`,mid:`<div class="prog"><s style="width:86%"></s></div><div class="sm" style="color:inherit;opacity:.85;margin-top:5px">${t('nextTok','Next token at 14 days · 1d 19h')}</div>`})}
+${waterCard(`<span class="shd">${ic('shield','ic s')}${num(2)}</span>`)}
+<div class="lab"><span>${t('tonight',"Tonight's sky")}</span><a>${t('seeSky','My sky')} ›</a></div>
+<div style="border-radius:20px;overflow:hidden;border:1px solid var(--line);height:96px;position:relative"><svg viewBox="0 0 264 96" width="100%" height="96" preserveAspectRatio="xMidYMid slice">${skyBg(264,96,{n:40,seed:11})}${constel(BIRD,30,10,14,.55)}${constel(KEY,12,140,10,.62,{last:1})}${dunes(264,140)}${flies(264,96,6)}</svg><span class="chip" style="position:absolute;bottom:8px;inset-inline-start:8px">${ic('star','ic s')}${t('lit86','86 stars lit for good')}</span></div></div>${nav(0)}`),
+xMoment:()=>S.aMoment().replace(/radial-gradient\(400px[^"]*/,'radial-gradient(400px 360px at 50% 30%,#2A1F4E,#14112B 70%)').replace(t('mintP','Two weeks of holding on. This one is yours for good.'),t('blendP','Two weeks. Added to your shelf, and 14 stars lit in your sky.')),
+xShelf:()=>S.aShelf(),
+xSlip:()=>S.dSlip()
+};
+
+const D=[
+{id:'tokens',name:'Dawn Tokens',idea:'A minted token for every milestone, kept forever on a shelf. Like recovery chips, in the colours of the card ramp.',effort:'Medium',
+screens:[['aHome','Home','The latest token sits on the card; the next one fills on a thin bar.'],['aShelf','Token shelf (Profile)','Earned tokens glow, the next is outlined, the rest wait as dark slots.'],['aMoment','Milestone moment','The token drops, spins and lands. Tap to turn it over.',1],['aSlip','After a slip','The card restarts; every token stays. A Rise token starts counting.']],
+rows:[['Earned','A token at 1, 3, 7, 14, 30, 60, 90, 180 and 365 days, then every year. Nine materials that follow the card ramp: Night, Amethyst, Garnet, Rose, Ember, Dawn, Pearl, Opal, Sunrise. Prayer gold is never used.'],['Rarity','By depth, not by luck: the later the token, the rarer the material. No percentages until there are real users.'],['Where it shows','A small token pinned on the quit card, a row on Home, the shelf in Profile, the latest token on the quit widget, the milestone notification.'],['After a slip','Tokens are never taken back. Each token is earned once per habit (no farming by slipping). Rise tokens at 1, 3 and 7 days after a slip reward coming back, not slipping.'],['Good habits','Hex seals: one per perfect week and per 4, 12 and 52 weeks in a row.'],['Arabic and RTL','Shelf mirrors; token numbers follow the digit setting; material names translated.'],['Later premium','Engraving a word on the back, animated finishes, a glass display case.'],['Data','One table of earned tokens (habit, tier, date); a Room migration, synced.']],
+pros:['Instantly understood: it is the recovery-chip tradition people already respect.','Collectible and finite: empty slots pull you toward the next one.','Small to build: one table, one shelf, one animation.'],
+cons:['Familiar: many apps have badges, so the craft of the coin carries it.','Long gaps after 90 days (180, 365) need Rise and seal tokens to keep it alive.']},
+{id:'sky',name:'Your Sky',idea:'Every clean day lights a star. Each streak draws a constellation, and your sky keeps every star you ever lit.',effort:'Large',
+screens:[['bHome','Home','A sky band over Home, and the card shows the constellation forming.'],['bSky','My sky','Every streak is a constellation. Fireflies on the dunes are good-habit days.'],['bMoment','Milestone moment','At 30 days the lines draw between the stars and a shooting star crosses.',1],['bSlip','After a slip','The unfinished constellation stays lit with its dates. A new one begins.']],
+rows:[['Earned','One star per clean day per quit habit. 30 stars complete a constellation (a key, a bird, a broken chain...). Longer streaks start the next shape. Good-habit done days become fireflies.'],['When','Daily, so there is something new every night, plus big moments at 7, 14 and 30.'],['Where it shows','A sky band at the top of Home, a mini constellation on each quit card, a full-screen My Sky, a sky widget.'],['After a slip','Nothing goes dark. The constellation in progress is kept, dated and lit; the next one starts with its first star after 24 hours. The total star count only goes up.'],['Good habits','Fireflies by default; a weekly goal met adds a lantern on the dunes.'],['Arabic and RTL','A beautiful fit: many star names come from Arabic. Constellation names in Arabic; the sky itself does not need to mirror.'],['Later premium','Horizons (sea, desert, mountains), constellation shapes, aurora nights.'],['Data','None new for stars: they are worked out from the history, like card colours. Only the chosen shapes need storing.']],
+pros:['Owns the brand: it is "Night Into Dawn" made literal, and no competitor has it.','Daily reward without a single new rule: it reads straight from the clean-day history.','Kindest after a slip: the sky never loses a star.'],
+cons:['The most drawing work (sky, constellations, widget) and needs care on low-end phones.','Less obvious "trophy" value than tokens; needs a clear first-run explanation.']},
+{id:'box',name:'Dawn Box',idea:'Milestones open a box: pick one of three face-down cards and unlock real looks for the app.',effort:'Medium',
+screens:[['cHome','Home','The card wears a colour you unlocked, with a toast for the new one.'],['cColl','My collection','Card colours, app looks, icons and effects. Locked ones say when they open.'],['cMoment','Milestone moment','Three cards are dealt. Tap one to flip it (try it).',1],['cSlip','After a slip','Everything you unlocked stays. A comeback box opens after 3 days.']],
+rows:[['Earned','A Dawn box at each milestone you reach for the first time (1, 3, 7, 14, 30, 60, 90, 180, 365). Pick one of three: a card colour ramp, an app look, an icon, or an effect.'],['When','At milestones only; the choice is the hook (surprise plus control).'],['Where it shows','Everywhere you customise: the cards and widgets wear the ramp, the launcher wears the icon.'],['After a slip','Nothing locks again. Boxes open only at new personal bests, so slipping can never be farmed. One comeback box after 3 days back, at most once a month.'],['Good habits','A box at 4 and 12 perfect weeks.'],['Arabic and RTL','Card flip mirrors; names translated.'],['Later premium','The natural paid layer: extra packs of looks. Everything earned stays free forever.'],['Data','A table of unlocked items and the equipped ones; migration and sync.']],
+pros:['Rewards you can feel every day: your card really looks different.','Pick-one-of-three is the strongest hook of the four.','Builds the shop for a future paid plan.'],
+cons:['Ramps outside the six colours stretch the binding palette (owner question).','Launcher icons need owner artwork for each variant.','Cosmetic rewards say less about the person than tokens or stars.']},
+{id:'moments',name:'Milestone Moments',idea:'No collection: big, beautiful moments at the right time, a journey path, a share card, and rest days for good habits.',effort:'Small to medium',
+screens:[['dHome','Home','The card glows the day before a milestone. Good habits carry rest-day shields.'],['dJourney','Journey path','Every milestone as a lit stop with its date and a fact from the recovery timeline.'],['dMoment','Milestone moment','A sunrise fills the screen, the counter rolls over, a share card slides up.',1],['dSlip','After a slip','A "welcome back" moment after 24 hours. A rest day protects a good-habit streak.']],
+rows:[['Earned','Moments, not objects: the full-screen sunrise at each milestone, the journey path, a share card, a monthly recap.'],['When','Anticipation the day before (the card edge glows), the moment itself, the recap on the 1st of each month.'],['Where it shows','Quit card glow, the habit detail journey, milestone notification, share sheet.'],['After a slip','A soft welcome back at 24 hours. Quit habits never get freezes (that would bend the truth of clean time).'],['Good habits','Rest days: one earned per 7 days in a row, two at most, used by themselves on a missed day. A missed day can be repaired the next day by doing both.'],['Arabic and RTL','Share card in Arabic; counter roll mirrors.'],['Later premium','Share card styles, animated recap.'],['Data','Rest days need a small table; moments are worked out from history.'],['Privacy','The share card says "My quit" unless the user shows the name, through OutsideAppPrivacy.']],
+pros:['Smallest build and the most emotional peak.','Rest days fix the real problem of good-habit streaks.','Share cards bring new users without ads.'],
+cons:['Nothing to collect between milestones, so weaker as a daily hook.','A moment seen once is gone; needs the recap to bring it back.']},
+{id:'blend',name:'Recommended blend',idea:'Your Sky as the daily world, Dawn Tokens as the milestone object, the sunrise moment and share card from Milestone Moments, and rest days for good habits. Dawn Box waits for the paid plan.',effort:'Large, in three steps',star:1,
+screens:[['xHome','Home','The token on the card, rest-day shields on good habits, tonight\'s sky below.'],['xShelf','Token shelf','Tokens in Profile, beside the sky.'],['xMoment','Milestone moment','The token lands on the night sky; its stars light up at the same time.',1],['xSlip','After a slip','Welcome back: tokens and stars stay, a Rise token starts.']],
+rows:[['Step 1','Milestone moments, tokens and the shelf, rest days for good habits. Ships the core feeling fast.'],['Step 2','Your Sky: the Home band, My Sky screen and constellations.'],['Step 3','Dawn Box looks as the first paid-plan content, with the earned ones staying free.'],['Why','Tokens give the trophy, the sky gives the daily pull, moments give the peak, and nothing is ever taken away after a slip.']],
+pros:['Every part answers one need: daily pull, a long goal, a peak and kindness after a slip.','Can ship in steps, each one complete.'],
+cons:['The largest total effort.','Needs one clear rule set so tokens, stars and rest days never feel like three systems.']}
+];
+
+let cur='tokens';
+const dirs=document.getElementById('dirs');
+dirs.innerHTML=D.map(d=>`<button data-d="${d.id}" aria-pressed="${d.id===cur}">${d.name}</button>`).join('');
+dirs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;render();try{localStorage.setItem('nx-dir',cur)}catch(_){}} );
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;document.querySelectorAll('.lang button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+try{const s=localStorage.getItem('nx-dir');if(s&&D.some(d=>d.id===s))cur=s}catch(_){}
+function play(el){el.classList.remove('play');void el.offsetWidth;el.classList.add('play');el.querySelectorAll('.flip,.open,.done').forEach(x=>x.classList.remove('flip','open','done'));el.querySelectorAll('.reveal').forEach(x=>x.style.opacity=0)}
+function render(){gid=0;const d=D.find(x=>x.id===cur);dirs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===cur));
+document.getElementById('main').innerHTML=`<div class="band" style="padding-top:0"><div class="dirhead"><div><h2>${d.name}</h2><p>${d.idea}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${d.star?'<span class="pill star">'+ic('star','ic s')+'My recommendation</span>':''}<span class="pill">Effort: ${d.effort}</span></div></div></div>
+<div class="row">${d.screens.map(([k,n,c,m])=>`<div class="slot"><div class="mwrap ${m?'play':''}" data-m="${m?1:''}">${S[k]()}</div><div class="cap"><b>${n}</b><span>${c}</span></div>${m?`<button class="replay">${ic('play','ic s')}Replay</button>`:''}</div>`).join('')}</div>
+<div class="notes"><dl>${d.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl><div class="pc"><h3>What works</h3><ul>${d.pros.map(p=>`<li>${p}</li>`).join('')}</ul><h3>What to watch</h3><ul>${d.cons.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>`;
+document.querySelectorAll('.replay').forEach(b=>b.addEventListener('click',()=>play(b.closest('.slot').querySelector('.mwrap'))));
+tick()}
+render();
+}
+</script>
+</body></html>

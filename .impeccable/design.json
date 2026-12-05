@@ -132,6 +132,16 @@
           "#F1F0F4"
         ]
       },
+      "frost": {
+        "role": "neutral",
+        "displayName": "Frost",
+        "canonical": "rgba(38, 34, 72, 0.5)"
+      },
+      "frost-edge": {
+        "role": "neutral",
+        "displayName": "Frost Edge",
+        "canonical": "rgba(255, 255, 255, 0.24)"
+      },
       "text-primary": {
         "role": "neutral",
         "displayName": "Moon White",

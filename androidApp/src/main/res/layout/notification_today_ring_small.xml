@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One small ring of the collapsed "Today" notification: the habit's glyph, its first letter, or "+N". -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ring_root"
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:layout_marginEnd="8dp">
+
+        <ProgressBar
+            android:id="@+id/ring_water"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="22dp"
+            android:maxWidth="22dp"
+            android:minHeight="22dp"
+            android:maxHeight="22dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_water"
+            android:visibility="gone" />
+        <ProgressBar
+            android:id="@+id/ring_prayer"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="22dp"
+            android:maxWidth="22dp"
+            android:minHeight="22dp"
+            android:maxHeight="22dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_prayer"
+            android:visibility="gone" />
+        <ProgressBar
+            android:id="@+id/ring_other"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:minWidth="22dp"
+            android:maxWidth="22dp"
+            android:minHeight="22dp"
+            android:maxHeight="22dp"
+            android:indeterminate="false"
+            android:progressDrawable="@drawable/today_ring_other"
+            android:visibility="gone" />
+        <ImageView
+            android:id="@+id/ring_glyph"
+            android:layout_width="11dp"
+            android:layout_height="11dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/ring_initial"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:textColor="@color/today_ring_other"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/ring_more"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textAppearance="@style/TextAppearance.Compat.Notification.Line2"
+            android:textSize="8sp"
+            android:visibility="gone" />
+</FrameLayout>

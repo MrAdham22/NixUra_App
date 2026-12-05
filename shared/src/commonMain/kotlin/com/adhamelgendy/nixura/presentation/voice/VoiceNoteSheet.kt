@@ -106,7 +106,6 @@ fun VoiceNoteHost(navigator: Navigator) {
                         vm.onClose()
                         navigator.push(Route.Auth.Login)
                     })
-                    VoiceStage.NeedsConsent -> AiConsentContent(onAgree = vm::onConsent, onDecline = vm::onClose)
                     VoiceStage.NeedsPermission -> Message(NixIcon.Mic, s.voiceAllowMicTitle, s.voiceAllowMicBody, s.voiceAllowMic, vm::onAskPermission)
                     is VoiceStage.Recording -> {
                         Text(s.voiceListening, style = NixType.Heading, color = Nix.colors.textPrimary)
@@ -166,34 +165,6 @@ private fun Message(icon: NixIcon, title: String, body: String, action: String, 
     Text(body, style = NixType.Body, color = c.textSecondary, textAlign = TextAlign.Center)
     Spacer(Modifier.height(18.dp))
     NixButton(action, onAction, Modifier.fillMaxWidth())
-}
-
-/** The "may NixUra use online AI?" question. Shared by the coach chat and the voice note sheet. */
-@Composable
-fun AiConsentContent(onAgree: () -> Unit, onDecline: () -> Unit) {
-    val c = Nix.colors
-    val s = LocalStrings.current
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(64.dp).clip(CircleShape).background(c.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-            NixIconView(NixIcon.Sparkle, c.accent, size = 30.dp)
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(s.aiConsentTitle, style = NixType.Heading, color = c.textPrimary, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(10.dp))
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            s.aiConsentPoints.forEach { point ->
-                Row {
-                    NixIconView(NixIcon.Tick, c.accentWarm, Modifier.padding(top = 2.dp), size = 16.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Text(point, style = NixType.Small, color = c.textSecondary)
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        NixButton(s.aiConsentAgree, onAgree, Modifier.fillMaxWidth(), icon = NixIcon.Sparkle)
-        Spacer(Modifier.height(8.dp))
-        NixButton(s.aiConsentDecline, onDecline, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary)
-    }
 }
 
 /** The round microphone: rings breathe outwards, and the core swells with the user's voice. */

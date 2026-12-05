@@ -52,14 +52,14 @@ class SettingsViewModel(
         update { it.copy(usageStatsEnabled = enabled) }
     }
 
-    /** The real AI coach: the user's consent to send messages and habit data to online AI services. */
-    fun onAiCoach(enabled: Boolean) = update { it.copy(aiCoachConsent = enabled) }
-
     fun onCheckInMinutes(minutes: Int) = update { it.copy(dailyCheckInMinutes = minutes) }
 
     fun onLanguage(code: String) = update { it.copy(languageCode = code) }
 
     fun onDigits(style: DigitStyle) = update { it.copy(digitStyle = style) }
+
+    fun onNightSky(enabled: Boolean) = update { it.copy(nightSkyEnabled = enabled) }
+    fun onGlassNavBar(enabled: Boolean) = update { it.copy(glassNavBar = enabled) }
 
     /** "Rate NixUra": opens the store page; after that the app stops showing the rating card by itself. */
     fun onRateApp() {

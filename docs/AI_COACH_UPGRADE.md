@@ -86,9 +86,10 @@ class AiCoachResponder(
    streak lengths, good-habit progress, next event).
 4. **Bind it** in `di/AppModules.kt`:
    `single<CoachResponder> { AiCoachResponder(get(), RuleBasedCoachResponder(get(), get()), get()) }`
-5. **Add a consent switch** in Settings ("Use online AI — your messages and habit names are sent to a
-   server") and only bind/use `AiCoachResponder` when it is on. Update the privacy policy and the
-   Play Store *Data safety* form accordingly. Today the app collects and uploads nothing.
+5. **Consent** (changed 2026-12-03, owner decision): there is no consent switch. Signed-in users always
+   get the AI; the sign-up and sign-in screens say what is sent (`authAiNote` under the Terms / Privacy
+   links) and the Terms of Use (item 4) and Privacy Policy cover it. Guests keep the offline coach.
+   Keep the privacy policy and the Play Store *Data safety* form in step with what is sent.
 6. **Android manifest**: add `<uses-permission android:name="android.permission.INTERNET" />`.
 7. **Test**: offline mode (must fall back cleanly), slow network (typing indicator already exists),
    rate-limit errors, and crisis messages.

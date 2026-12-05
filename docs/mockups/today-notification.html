@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today notification options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Roboto:wght@400;500&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a design review handed to the app's owner: plain, direct, one decision.
+   IDEA: a phone's notification shade, pinned side by side like proof sheets.
+   PICTURE: real-size notification cards (360px), dark and light shade, collapsed and expanded.
+   COLOUR and TYPE: NixUra night navy #1D1A39 and blush #E8BCB9 for the page; Roboto inside the cards, as the phone draws them.
+   LAYOUT: one band per option: verdict, then a sideways strip of phone columns that snaps. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1f0,#1D1A39);--ink:light-dark(#1D1A39,#f3e9e8);--soft:light-dark(#5d5470,#c9b9c4);--line:light-dark(#e3d6d6,#3a3460);--rose:#AE445A;--amber:#F39F5A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:800}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:800}
+p{max-width:68ch;margin:0 0 10px}
+.lede{color:var(--soft)}
+.pick{display:inline-block;background:var(--rose);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;vertical-align:middle;margin-inline-start:8px}
+.pc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:4px 28px;max-width:900px;font-size:15px;color:var(--soft)}
+.pc b{color:var(--ink)}
+.strip{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 2px 12px;margin-top:14px}
+.col{flex:none;width:min(360px,86vw);scroll-snap-align:start;border-radius:28px;padding:14px 10px 18px;display:flex;flex-direction:column;gap:14px}
+.col.dk{background:linear-gradient(160deg,#2c4a63,#3f5c48 70%,#6b6a38)}
+.col.lt{background:linear-gradient(160deg,#dfe7ef,#eef0e6 70%,#f3ead6)}
+.cap{font-size:13px;font-weight:600;padding:0 8px;color:#fff;opacity:.9}
+.lt .cap{color:#33304a}
+.nav{display:flex;gap:10px;margin-top:4px}
+.nav button{min-height:44px;min-width:44px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Figtree,sans-serif;padding:0 16px;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+/* the card as the phone draws it */
+.n{border-radius:24px;padding:14px 18px 16px;font:15px/1.35 Roboto,sans-serif;--t1:#fff;--t2:#d6d6d6;--card:#3c3c3e;--track:#5a5a5e;--btn:#4c4c50;background:var(--card);color:var(--t1)}
+.lt .n{--t1:#1c1b1f;--t2:#55545a;--card:#fff;--track:#e4e1e6;--btn:#efedf1}
+.hd{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t2);margin-bottom:8px}
+.hd svg{flex:none}.hd .ch{margin-inline-start:auto;width:34px;height:24px;border-radius:12px;background:var(--btn);display:grid;place-items:center;font-size:12px}
+.tt{font-weight:500;font-size:16px;color:var(--t1)}
+.tx{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{height:4px;border-radius:2px;background:var(--track);margin-top:10px;overflow:hidden}.pb i{display:block;height:100%;background:#E8BCB9}
+.lt .pb i{background:#AE445A}
+.il{color:var(--t2);display:flex;justify-content:space-between;gap:12px;line-height:1.6}
+.il span:last-child{white-space:nowrap}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts span{background:var(--btn);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;white-space:nowrap}
+.seg{display:flex;gap:4px;margin-top:10px}.seg i{flex:1;height:6px;border-radius:3px;background:var(--track);overflow:hidden;position:relative}
+.seg i b{position:absolute;inset-block:0;inset-inline-start:0;border-radius:3px}
+.row{display:grid;grid-template-columns:20px minmax(0,1fr) 92px 44px;align-items:center;gap:10px;margin-top:9px}
+.row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ct{text-align:end;color:var(--t2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--track);overflow:hidden}.bar b{display:block;height:100%;border-radius:3px}
+.meta{display:flex;align-items:center;gap:8px;color:var(--t2);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sep{border-top:1px solid var(--track);margin:12px 0 4px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.top .tx{flex:none}
+.rings{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.rg{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;font-size:13px;color:var(--t2)}
+.rg{overflow:hidden}.rg .nm{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar{font-family:"Noto Sans Arabic",Roboto,sans-serif}
+.note{font-size:14px;color:var(--soft);margin-top:6px}
+table{border-collapse:collapse;width:100%;max-width:900px;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+th{font-weight:600}
+</style>
+</head>
+<body>
+<section class="band">
+<h1>A calmer “Today” notification</h1>
+<p class="lede">Three ways to stop it reading like a pile of text, shown at real phone size on a ColorOS-style shade, dark and light, collapsed and expanded. Swipe each strip sideways. Sample data matches the screenshot: four habits, one done, next reminder Drink water at 8:40 PM, an event in 3 days.</p>
+<p class="lede">All three fix the same basics: no ticking “35:50” timer in the header (it was a countdown to the next reminder), a collapsed line that never wraps, names starting with a capital letter, unfinished habits first, and no event or quit-habit names anywhere.</p>
+</section>
+<div id="opts"></div>
+<section class="band">
+<h2>Side by side</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Option</th><th>Visual progress</th><th>Risk on ColorOS / other skins</th><th>Work</th></tr></thead>
+<tbody>
+<tr><td>A · Tidy text</td><td>One thin bar (collapsed only)</td><td>None: system templates</td><td>Small</td></tr>
+<tr><td>B · Habit bars</td><td>A bar per habit, in its own colour</td><td>Low: the system keeps the header and buttons, we draw only the middle</td><td>Medium</td></tr>
+<tr><td>C · Rings</td><td>A ring per habit</td><td>Medium: rings get cramped past 4 habits and names cut off</td><td>Medium–large</td></tr>
+</tbody></table></div>
+<p class="note">Sample content, drawn to look like the phone; the real shade's corners, fonts and button shapes come from the phone itself.</p>
+</section>
+<script>
+{
+const H=[ // unfinished first, done last
+ {n:'Drink water',ar:'شرب الماء',c:2,t:4,k:'w'},
+ {n:'Dandruff shampoo',ar:'شامبو القشرة',c:1,t:3,k:'o'},
+ {n:'Workout',ar:'تمرين',c:1,t:3,k:'o'},
+ {n:'Pray',ar:'الصلاة',c:5,t:5,k:'p'}];
+const col={w:['#5BB6EC','#2F86C4'],p:['#F1B451','#B9790F'],o:['#4CC38A','#2F9E6B']};
+const c=(k,lt)=>col[k][lt?1:0];
+const logo=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A66BEA" stroke-width="2.4" stroke-linecap="round"><path d="M4 20V5l8 14V4M15 4l5 16M20 4l-2 6"/></svg>`;
+const hd=(open,ar)=>`<div class="hd">${logo}<span>NixUra · ${ar?'اليوم':'Today'}</span><span class="ch">${open?'⌃':'⌄'}</span></div>`;
+const acts=ar=>ar?`<div class="acts"><span>+١ كوب · ٥٠٠ مل</span><span>إخفاء اليوم</span></div>`:`<div class="acts"><span>+1 glass · 500 ml</span><span>Hide today</span></div>`;
+const glyph=(k,col,s=16)=>k==='w'?`<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M8 1.5C6 5 3.5 7.4 3.5 10a4.5 4.5 0 0 0 9 0C12.5 7.4 10 5 8 1.5z" fill="${col}"/></svg>`
+ :k==='p'?`<svg width="${s}" height="${s}" viewBox="0 0 16 16"><path d="M10.5 2a6 6 0 1 0 3.5 10.6A5 5 0 0 1 10.5 2z" fill="${col}"/></svg>`
+ :`<svg width="${s}" height="${s}" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="${col}"/></svg>`;
+const clock=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>`;
+const cal=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></svg>`;
+const ad=s=>s.replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const cnt=(h,ar)=>h.c>=h.t?'✓':(ar?ad(`${h.c}/${h.t}`):`${h.c}/${h.t}`);
+
+// A · Tidy text: system templates only
+const A={
+ col:lt=>`<div class="n">${hd(0)}<div class="tt">1 of 4 done</div><div class="tx">Next: Drink water · 8:40 PM</div><div class="pb"><i style="width:25%"></i></div></div>`,
+ exp:lt=>`<div class="n">${hd(1)}<div class="tt">1 of 4 done</div>${H.map(h=>`<div class="il"><span>${h.n}</span><span>${h.c>=h.t?'Done ✓':h.c+' of '+h.t}</span></div>`).join('')}<div class="il"><span>Next: Drink water · 8:40 PM</span></div><div class="il"><span>Event in 3 days</span></div>${acts()}</div>`};
+
+// B · Habit bars: DecoratedCustomViewStyle, we draw the middle only
+const seg=lt=>`<div class="seg">${H.map(h=>`<i><b style="width:${100*h.c/h.t}%;background:${c(h.k,lt)}"></b></i>`).join('')}</div>`;
+const B={
+ col:(lt,ar)=>`<div class="n"${ar?' dir="rtl"':''}>${hd(0,ar)}<div class="top"><span class="tt">${ar?'تم ١ من ٤':'1 of 4 done'}</span><span class="tx">${ar?'التالي ٨:٤٠ م':'Next 8:40 PM'}</span></div>${seg(lt)}</div>`,
+ exp:(lt,ar)=>`<div class="n${ar?' ar':''}"${ar?' dir="rtl"':''}>${hd(1,ar)}<div class="tt">${ar?'تم ١ من ٤':'1 of 4 done'}</div>${H.map(h=>`<div class="row">${glyph(h.k,c(h.k,lt))}<span class="nm">${ar?h.ar:h.n}</span><span class="bar"><b style="width:${100*h.c/h.t}%;background:${c(h.k,lt)}"></b></span><span class="ct">${cnt(h,ar)}</span></div>`).join('')}<div class="sep"></div><div class="meta">${clock}<span>${ar?'التالي: شرب الماء · ٨:٤٠ م':'Next: Drink water · 8:40 PM'}</span></div><div class="meta">${cal}<span>${ar?'مناسبة بعد ٣ أيام':'Event in 3 days'}</span></div>${acts(ar)}</div>`};
+
+// C · Rings
+const ring=(h,lt,s,inner)=>{const r=s/2-4,L=2*Math.PI*r,f=L*h.c/h.t;return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}"><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="4"/><circle cx="${s/2}" cy="${s/2}" r="${r}" fill="none" stroke="${c(h.k,lt)}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${f} ${L}" transform="rotate(-90 ${s/2} ${s/2})"/>${inner?`<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-size="13" fill="var(--t1)" font-family="Roboto">${cnt(h)}</text>`:`<g transform="translate(${s/2-7} ${s/2-7})">${glyph(h.k,c(h.k,lt),14)}</g>`}</svg>`};
+const C={
+ col:lt=>`<div class="n">${hd(0)}<div class="top"><span class="tt">1 of 4 done</span><span class="tx">Next 8:40 PM</span></div><div class="rings" style="justify-content:flex-start;gap:14px">${H.map(h=>ring(h,lt,30,0)).join('')}</div></div>`,
+ exp:lt=>`<div class="n">${hd(1)}<div class="tt">1 of 4 done</div><div class="rings">${H.map(h=>`<div class="rg">${ring(h,lt,54,1)}<span class="nm">${h.n}</span></div>`).join('')}</div><div class="sep"></div><div class="meta">${clock}<span>Next: Drink water · 8:40 PM</span></div><div class="meta">${cal}<span>Event in 3 days</span></div>${acts()}</div>`};
+
+const O=[
+ {id:'a',name:'A · Tidy text',o:A,d:'Keep Android’s own templates, but give them a hierarchy: a short title, one line for what is next, and a thin progress bar. Expanded becomes a clean list (InboxStyle) with counts lined up on the end side.',
+  pro:'Works the same on every phone and skin; follows dark and light by itself; least code.',con:'Still mostly text. The expanded list cannot colour each habit or draw a bar per habit.'},
+ {id:'b',name:'B · Habit bars',pick:1,o:B,d:'Android keeps its own header, icon and buttons (DecoratedCustomViewStyle); NixUra draws only the middle. Collapsed: the title with the next time on the end side, and one bar segment per habit in its colour. Expanded: a row per habit with its glyph, name, bar and count, then the next reminder and the event on quiet lines with small icons.',
+  pro:'Progress you see at a glance, the same colours as the habit cards, the system header keeps it native on ColorOS, mirrors for Arabic.',con:'Custom layout to keep inside Android’s height limit (shows at most 4 habits plus “+N more”); needs checking on the phone in both shades.'},
+ {id:'c',name:'C · Rings',o:C,d:'Same frame as B, but each habit is a small ring like a fitness tracker. Collapsed shows the rings with glyphs; expanded shows bigger rings with the count inside and the name under.',
+  pro:'The most “dashboard” look; strong at a glance with 2–4 habits.',con:'Names under rings cut off quickly (“Dandruff sh…”); 5+ habits do not fit a row; rings drawn in a notification are fiddly to keep crisp.'}];
+
+const frames=(o,id)=>[
+ ['dk','Dark · collapsed / lock screen',o.col(0)],['dk','Dark · expanded',o.exp(0)],
+ ['lt','Light · collapsed / lock screen',o.col(1)],['lt','Light · expanded',o.exp(1)],
+ ...(id==='b'?[['dk','Arabic · dark',o.col(0,1)+o.exp(0,1)],['lt','Arabic · light',o.exp(1,1)]]:[])];
+
+// More than 4 habits in C: Android cannot scroll sideways in a notification, so two ways instead
+const H6=[H[0],H[1],H[2],{n:'Read 20 pages',ar:'',c:0,t:1,k:'o'},H[3],{n:'Stretch',ar:'',c:2,t:2,k:'o'}];
+const ringsOf=(list,lt,s)=>list.map(h=>`<div class="rg">${ring(h,lt,s,1)}<span class="nm">${h.n}</span></div>`).join('');
+const C6={
+ rows:lt=>`<div class="n">${hd(1)}<div class="tt">2 of 6 done</div><div class="rings" style="display:grid;grid-template-columns:repeat(4,1fr);row-gap:10px">${ringsOf(H6,lt,48)}</div><div class="sep"></div><div class="meta">${clock}<span>Next: Drink water · 8:40 PM</span></div>${acts()}</div>`,
+ page:(lt,p)=>`<div class="n">${hd(1)}<div class="top"><span class="tt">2 of 6 done</span><span class="tx">${p+1} / 2</span></div><div class="rings" style="align-items:center">${`<span class="acts" style="margin:0"><span style="padding:8px 12px;opacity:${p?1:.35}">‹</span></span>`}${ringsOf(H6.slice(p*4,p*4+4),lt,50)}${`<span class="acts" style="margin:0"><span style="padding:8px 12px;opacity:${p?.35:1}">›</span></span>`}</div><div class="sep"></div><div class="meta">${clock}<span>Next: Drink water · 8:40 PM</span></div>${acts()}</div>`};
+const over=`<section class="band" id="more-habits"><hr style="margin-bottom:24px"><h2>C with 6 habits: two ways</h2><p><b>1 · Two rows.</b> Up to 8 rings in two rows of 4, a little smaller; past 8, the last ring becomes “+N”. Everything is visible at once, no taps.</p><p><b>2 · Pages with arrows.</b> 4 rings per page; tapping ‹ or › redraws the notification with the next 4. It feels close to swiping, but each tap is a small redraw and the system may still reset it to page 1 when it refreshes.</p><div class="strip" id="s-m">${[['dk','1 · Two rows · dark',C6.rows(0)],['lt','1 · Two rows · light',C6.rows(1)],['dk','2 · Pages · page 1',C6.page(0,0)],['dk','2 · Pages · page 2',C6.page(0,1)],['lt','2 · Pages · light',C6.page(1,0)]].map(f=>`<div class="col ${f[0]}"><div class="cap">${f[1]}</div>${f[2]}</div>`).join('')}</div><div class="nav"><button data-s="m" data-d="-1" aria-label="Previous">‹</button><button data-s="m" data-d="1" aria-label="Next">›</button></div></section>`;
+
+document.getElementById('opts').innerHTML=over+O.map(x=>`<section class="band" id="option-${x.id}"><hr style="margin-bottom:24px"><h2>${x.name}${x.pick?'<span class="pick">Recommended</span>':''}</h2><p>${x.d}</p><div class="pc"><p><b>Good:</b> ${x.pro}</p><p><b>Weak:</b> ${x.con}</p></div><div class="strip" id="s-${x.id}">${frames(x.o,x.id).map(f=>`<div class="col ${f[0]}"><div class="cap">${f[1]}</div>${f[2]}</div>`).join('')}</div><div class="nav"><button data-s="${x.id}" data-d="-1" aria-label="Previous">‹</button><button data-s="${x.id}" data-d="1" aria-label="Next">›</button></div></section>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const s=document.getElementById('s-'+b.dataset.s);s.scrollBy({left:(+b.dataset.d)*(s.firstElementChild.offsetWidth+20),behavior:'smooth'})});
+}
+</script>
+</body>
+</html>

@@ -58,6 +58,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.adhamelgendy.nixura.presentation.theme.Nix
+import com.adhamelgendy.nixura.presentation.components.sky.FROST_PAINT_ALPHA
+import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
+import com.adhamelgendy.nixura.presentation.components.sky.frostRim
+import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
+import androidx.compose.ui.graphics.graphicsLayer
 import com.adhamelgendy.nixura.presentation.theme.NixType
 
 @Composable
@@ -73,9 +78,29 @@ fun NixCard(
     onLongClick: (() -> Unit)? = null,
     /** Lifts the card off the page with a soft shadow whose glow takes this color (DESIGN.md, Elevation & Depth). */
     lift: Color? = null,
+    /**
+     * Frosted glass over the night sky: the blurred sky shows through the card. On by default for plain surface cards;
+     * a painted card (good-habit fill, event gradient) opts in and keeps its painting slightly see-through. Quit cards
+     * never do: their colour is earned light. No effect without the sky (light theme, setting off, sheets, dialogs).
+     */
+    frosted: Boolean = paint == null && color == Nix.colors.surface,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(shapeRadius)
+    if (frosted && LocalNightSky.current != null) {
+        // No lift: a shadow would show through the glass.
+        Box(
+            modifier
+                .then(if (onClick != null) Modifier.pressable(pressedScale = 0.98f, onLongClick = onLongClick, onClick = onClick) else Modifier)
+                .clip(shape)
+                .then(if (borderColor == Nix.colors.border) Modifier.frostRim(shape) else Modifier.border(1.dp, borderColor, shape)),
+        ) {
+            FrostedBackdrop(shape, color, Modifier.matchParentSize())
+            if (paint != null) Spacer(Modifier.matchParentSize().graphicsLayer { alpha = FROST_PAINT_ALPHA; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }.then(paint))
+            Column(Modifier.padding(padding), content = content)
+        }
+        return
+    }
     Column(
         modifier = modifier
             .then(if (onClick != null) Modifier.pressable(pressedScale = 0.98f, onLongClick = onLongClick, onClick = onClick) else Modifier)
@@ -247,8 +272,11 @@ fun NixTextField(
     maxLength: Int = 200,
     focusRequester: FocusRequester? = null,
     visualTransformation: VisualTransformation = VisualTransformation.None,
+    /** Frosted glass over the night sky (the Coach chat input); solid without the sky. */
+    frosted: Boolean = false,
 ) {
     val c = Nix.colors
+    val frost = frosted && LocalNightSky.current != null
     Column(modifier) {
         if (label != null) {
             Text(label, style = NixType.SmallStrong, color = c.textSecondary)
@@ -264,16 +292,19 @@ fun NixTextField(
             cursorBrush = SolidColor(c.accent),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             decorationBox = { inner ->
+                val shape = RoundedCornerShape(14.dp)
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(c.surfaceRaised)
-                        .border(1.dp, c.border, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                        .clip(shape)
+                        .then(if (frost) Modifier else Modifier.background(c.surfaceRaised))
+                        .then(if (frost) Modifier.frostRim(shape) else Modifier.border(1.dp, c.border, shape)),
                 ) {
-                    if (value.isEmpty()) Text(placeholder, style = NixType.Body, color = c.textMuted)
-                    inner()
+                    if (frost) FrostedBackdrop(shape, c.surfaceRaised, Modifier.matchParentSize())
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
+                        if (value.isEmpty()) Text(placeholder, style = NixType.Body, color = c.textMuted)
+                        inner()
+                    }
                 }
             },
         )

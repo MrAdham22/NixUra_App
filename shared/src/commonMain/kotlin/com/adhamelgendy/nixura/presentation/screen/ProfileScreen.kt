@@ -117,6 +117,16 @@ fun ProfileScreen(navigator: Navigator) {
             ScoreCard(s.disciplineScoreTitle, s.disciplineScoreBody, stats.disciplineScore, c.positive, if (stats.goodHabitCount > 0) s.disciplineWaiting else s.noGoodHabitsYet, Modifier.weight(1f).fillMaxHeight()) { scoreSheet = ScoreKind.Discipline }
         }
 
+        // The rewards screen: every coin and badge (Home also opens it when a new one pops up).
+        NixCard(Modifier.fillMaxWidth(), onClick = { navigator.push(Route.Journey()) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(s.journeyProfileRow, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
+                com.adhamelgendy.nixura.presentation.components.NixIconView(
+                    com.adhamelgendy.nixura.presentation.components.NixIcon.Chevron, c.textMuted, size = 16.dp,
+                )
+            }
+        }
+
         SectionLabel(s.profileTotals)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(s.statClearDays, stats.totalClearDays.toString(), Modifier.weight(1f), info = s.infoClearDays)
