@@ -35,7 +35,9 @@ class NixUraApplication : Application() {
 
     /**
      * Facebook Login is only used from the app screens, so its SDK starts with [MainActivity], not here: a widget tap,
-     * a reminder alarm or a boot also start this process and must not pay ~120 ms for it (phase A1).
+     * a reminder alarm or a boot also start this process and must not pay ~120 ms for it (phase A1). MainActivity
+     * starts it once the first screen is up (it was ~80% of the activity's start-up work), and a sign-in screen that
+     * asks for the Facebook button before that starts it on the spot ([AndroidSocialSignIn]).
      * Facebook's own start-up provider is removed from the manifest so a build without a client token cannot crash.
      */
     fun ensureFacebookSdk() {
@@ -64,7 +66,7 @@ class NixUraApplication : Application() {
                 single { ApiConfig(BuildConfig.NIXURA_API_BASE_URL, allowCleartext = BuildConfig.DEBUG) }
                 // Accounts: Firebase project settings from google-services.json, and the Google / Facebook sheets.
                 single<FirebaseConfig> { AndroidFirebaseConfig.of(applicationContext) }
-                single { AndroidSocialSignIn(AndroidFirebaseConfig.webClientId(applicationContext), BuildConfig.FACEBOOK_ENABLED) }
+                single { AndroidSocialSignIn(AndroidFirebaseConfig.webClientId(applicationContext), BuildConfig.FACEBOOK_ENABLED, ::ensureFacebookSdk) }
                 single<SocialSignIn> { get<AndroidSocialSignIn>() }
                 single<UsageStats> { FirebaseUsageStats(applicationContext) }
                 single<com.adhamelgendy.nixura.domain.coach.ai.VoiceRecorder> { voiceRecorder }

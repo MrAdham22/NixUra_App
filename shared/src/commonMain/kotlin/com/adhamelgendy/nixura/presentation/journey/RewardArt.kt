@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -22,7 +23,6 @@ import com.adhamelgendy.nixura.presentation.components.Text
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import nixura.shared.generated.resources.Res
 import nixura.shared.generated.resources.allDrawableResources
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * A reward's picture. The pictures are exported, unchanged, from the approved sample (docs/design/dawn-coins-v2.html:
@@ -36,7 +36,10 @@ import org.jetbrains.compose.resources.painterResource
 fun RewardArt(kind: HabitKind, reward: Reward, weekly: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val key = artKey(kind, reward, weekly)
     Box(modifier.size(size)) {
-        Res.allDrawableResources[key]?.let { Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize()) }
+        Res.allDrawableResources[key]?.let { resource ->
+            val sidePx = with(LocalDensity.current) { size.roundToPx() }
+            Image(rememberRewardArt(key, resource, sidePx), contentDescription = null, modifier = Modifier.fillMaxSize())
+        }
         // The record coin (the trail past the old flag) has no label, as in its sample.
         if (kind == HabitKind.QUIT && reward !is Reward.Record) NightLabel(reward, weekly, size)
     }

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsetsSides
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import com.adhamelgendy.nixura.presentation.navigation.screenNameOf
 import com.adhamelgendy.nixura.domain.analytics.UsageStats
 import androidx.compose.ui.graphics.Color
@@ -145,7 +146,11 @@ fun AppRoot() {
         snapshotFlow { screenNameOf(navigator.current) }.distinctUntilChanged().collect { usageStats.logScreen(it) }
     }
     val sync = koinInject<NotificationSyncService>()
-    LaunchedEffect(Unit) { sync.run() }
+    val firstContent = koinInject<com.adhamelgendy.nixura.presentation.startup.FirstContentSignal>()
+    LaunchedEffect(Unit) {
+        firstContent.shown.first { it } // re-planning every reminder waits until the first screen is up
+        sync.run()
+    }
 
     // Cloud sync: acts only while signed in. Guests stay completely offline.
     val cloudSync = koinInject<SyncCoordinator>()
@@ -252,7 +257,6 @@ fun AppRoot() {
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
                 ) {
                     // Start-up is "fully drawn" when a real screen shows; Home says so itself once its lists are read.
-                    val firstContent = koinInject<com.adhamelgendy.nixura.presentation.startup.FirstContentSignal>()
                     if (inGate || guideActive || (inMainApp && navigator.current != Route.Home)) {
                         LaunchedEffect(Unit) { firstContent.contentShown() }
                     }
