@@ -4,14 +4,14 @@
 
 ## First-run guide: rewards teaser and master merge (2026-12-05)
 
-- Merged `master` (streak rewards #43, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)
+- Merged `master` (streak rewards #43 and #44, widget layout #35, night sky #42, Today rings #41, Settings cleanup #39, Google sign-in fix #38)
   into the guide branch; conflicts in AppShell, Settings, strings, navigation and docs kept both sides.
 - **Rewards teaser** (owner: explain, show at most one or two, keep the rest a surprise): a 4th intro page
   "Every day clear earns something" and an 11th help topic "Rewards" (opens the rewards screen), both with
   `RewardsTeaser`: the first Night Journey coin, the first Dawn Badge and a locked "?". English and Arabic.
 - **Home:** while a new reward pops up on the progress card's corner, the "Your scores" tip waits (`TipHost(busy)`),
   so the spotlight never cuts through the pop-up; the voice tip can still show.
-- **Verified:** `:shared:testAndroidHostTest` 891 tests, 0 failures; `:androidApp:assembleDebug`. Installed on the
+- **Verified:** `:shared:testAndroidHostTest` 896 tests, 0 failures (after the second master merge); `:androidApp:assembleDebug`. Installed on the
   owner's phone (debug, compiled after install): the merged app with the night sky and the reward pop-up runs; the
   Rewards help topic and the new intro page look right. **Unverified:** the scores tip waiting for the pop-up (the
   phone had already seen that tip), Arabic on a device, iOS.
@@ -43,6 +43,9 @@ score and "Just say it" tips land on the right elements, the Getting started car
 data, and "How NixUra works" opens. **Unverified:** the intro pages (the phone had already
 finished the old guide; replay them from Help > Replay the intro), tips on the other screens, the voice step from the
 intro, Arabic layout on a device; iOS not compiled (needs macOS: `:shared:compileKotlinIosSimulatorArm64`).
+## Rewards still to come are a mystery (2026-12-05)
+- **Owner:** locked rewards must not be visible ("a question mark, or a dark thing", to make the user curious). Every coin or badge not earned yet is now a `MysteryReward` tile: a dark Night Into Dawn disc with "?" (؟ in Arabic), no art, colour or name; only the aim shows ("Reach 30 days"). The next one to unlock glows and catches the light now and then (still with reduced motion). "Next: Badr in 7 days" became "Next reward in 7 days". Screen readers hear "Locked reward, reach 30 days". The earned moment is now a reveal: the "?" tile drops in and turns into the reward when it turns edge-on. `MysteryReward` is public so the guide's rewards teaser can use the same look.
+- **Verified:** `:shared:testAndroidHostTest` 882 tests, 0 failures; `:androidApp:assembleDebug`; installed on the owner's Oppo (compiled with `-m speed`). The owner's phone had 6 unseen rewards waiting in the corner pop-up; they were left for the owner to open, so the mystery tiles and the reveal were **not looked at on a device** yet. iOS unverified.
 
 ## Streak rewards: Dawn Badges and the corner pop-up (2026-12-05)
 Built from `docs/STREAK_REWARDS_DESIGN.md` (section 10 has the owner's redesign). Every span is counted in days (180 days, 365 days; owner choice), weeks for weekly habits; Further Than Ever uses the flag-and-trail coin from `docs/design/constellation-art-and-record-token.html`. Pictures are 1024 px, so they stay sharp at the 168 dp earned moment.
@@ -618,11 +621,23 @@ Branch `claude/nixora-bugs-features-plan-9a1220`. Plan and ownership for all fou
 - **Verified:** `:shared:testAndroidHostTest` passes (475 tests, new `CoachActionRulesTest` and `ApplyCoachActionsUseCaseTest`) and `:androidApp:assembleDebug` builds.
 - **Not verified:** nothing was seen running. The only device attached was an emulator (not the owner's phone) that stopped answering adb, so `installDebug` could not finish. The owner checks on the phone: record a voice note, tap the pencil, change the count, the date and the category, keep, add, and see the corrected habit and event saved. iOS not compiled (no Mac; the code is all in `commonMain`).
 
+## Widgets planned with the upright size (2026-11-29)
+
+- **Bug:** on Pixel-style launchers the prayer widget lost its five prayer arches (and other widgets hid rows: the event date, "Clear for" and money saved on the quit counter, the water progress bar and streak row), although the widget had room. `WidgetRenderer.sizeDp` planned the layout with `OPTION_APPWIDGET_MIN_WIDTH` x `OPTION_APPWIDGET_MIN_HEIGHT`; the min height is the **landscape** height, far shorter in portrait on those launchers, while the painted background already used the portrait max height. The owner's Oppo launcher reports equal min and max sizes, so it looked right there.
+- **Fix:** new `domain/widget/WidgetSizing.currentSizeDp` (pure, shared): min width x max height upright, max width x min height sideways, with fallbacks. `sizeDp` and `paintSizePx` both use it, so layout and background always agree.
+- **Verified:** `WidgetSizingTest` (5 tests, one reproduces the bug: arches off with the landscape height, on with the upright one); all widget tests pass (`:shared:testAndroidHostTest --tests "com.adhamelgendy.nixura.domain.widget.*"`: 104 tests). `:androidApp:installDebug` on the Pixel 9 emulator: the 3x2 prayer widget shows the named arches and week strip; event, quit and water widgets show their full rows. **Not yet checked on the owner's phone** (Oppo: min = max, so no change expected) and not in landscape (the layout is re-planned only when the launcher sends new options).
+
 ## README screenshots refresh (2026-11-20, branch `claude/nixura-readme-update-2f4f49`)
 
 - **Fixed:** the README gallery was broken: a changelog note had been pasted into the table's header row, so captions sat beside the pictures. The gallery is now HTML tables with each caption directly under its image, grouped into sections (day at a glance, progress and countdowns, coach and widgets, adding things, light theme, getting started) plus a new **Arabic (العربية)** section with six right-to-left screens.
 - **New screenshots and hero banner** from the current `master` UI: `:androidApp:assembleDebug` built and installed on the Pixel 9 emulator; demo data written into the emulator's database (4 quit habits, 4 good habits with 45 days of history, 4 events). The widgets picture is still the one from 2026-11-14 (not retaken). `prayer.png` was removed (the prayer card shows on the Build screenshot).
 - No app code changed.
+
+## README screenshots: milestones and current widgets (2026-11-29)
+
+- `docs/screenshots/widgets.png` retaken with the current widget designs (event countdown, quit counter, prayer, water) and `docs/screenshots/quit-milestones.png` added (recovery milestones of a quit habit, "10 of 13 reached"); `docs/screenshots/event-detail.png` added (the event screen with category, date and reminders). The prayer widget was widened to the water widget's size for the widgets picture. "Progress and countdowns" now has two rows (quit analysis, milestones, prayer analysis; events, event details). Notifications were allowed on the emulator only while capturing the event screen, then revoked. Then: `docs/screenshots/slip-support.png` added (the support sheet right after a slip, "Your first slip"), and the widgets picture retaken with the widget-size fix (PR #35), which shows the prayer arches, the event date, the quit counter's money saved and the water widget's full rows.
+- Taken on the Pixel 9 emulator with the installed debug build of 2026-11-28 (master `fa2158b` era) and English demo data written into a **copy** of its Room v10 database. The emulator's own data was backed up first and restored afterwards (database files identical to the backup). No app code changed.
+- 2026-12-01: `master` (#36) already carried the same four pictures (same screens, saved differently), so the merge kept `master`'s files; this change now adds only the README rows and the alt text.
 
 ## README, screenshots and official app icon (2026-11-14, branch `claude/nixura-repo-enhancement-3a1a93`)
 

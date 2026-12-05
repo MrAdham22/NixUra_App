@@ -59,7 +59,8 @@ class ArabicCoverageTest {
             com.adhamelgendy.nixura.domain.reward.CoinTier.entries.forEach { add(a.coinName(k, it) to e.coinName(k, it)); add(a.coinQuote(k, it) to e.coinQuote(k, it)) }
             add(a.comebackName(k) to e.comebackName(k)); add(a.comebackQuote(k) to e.comebackQuote(k))
         }
-        add(a.journeyEarnedOn("x") to e.journeyEarnedOn("x")); add(a.journeyNext("x", "y") to e.journeyNext("x", "y"))
+        add(a.journeyEarnedOn("x") to e.journeyEarnedOn("x")); add(a.journeyNextMystery("y") to e.journeyNextMystery("y"))
+        add(a.journeyLockedHint("x") to e.journeyLockedHint("x")); add(a.journeyLockedLabel("x") to e.journeyLockedLabel("x"))
         add(a.journeyEarnedCount(2, 9) to e.journeyEarnedCount(2, 9)); add(a.journeyPopupLabel("x", 1) to e.journeyPopupLabel("x", 1))
         add(a.journeyPopupLabel("x", 3) to e.journeyPopupLabel("x", 3))
         listOf(1, 14, 180, 365).forEach { add(a.rewardSpan(it, false) to e.rewardSpan(it, false)); add(a.rewardSpan(it, true) to e.rewardSpan(it, true)) }

@@ -52,8 +52,13 @@ Taken on the Android app (Pixel 9 emulator) on 2026-11-20 with demo data. The wi
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/quit-detail.png" width="240" alt="Quit habit analysis" /><br /><sub><b>Quit habit analysis</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/quit-milestones.png" width="240" alt="Recovery milestones" /><br /><sub><b>Recovery milestones</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/prayer-detail.png" width="240" alt="Prayer habit analysis" /><br /><sub><b>Prayer habit analysis</b></sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><img src="docs/screenshots/events.png" width="240" alt="Event countdowns" /><br /><sub><b>Event countdowns</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/event-detail.png" width="240" alt="Event details and reminders" /><br /><sub><b>Event details and reminders</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/slip-support.png" width="240" alt="Support right after a slip" /><br /><sub><b>Support right after a slip</b></sub></td>
   </tr>
 </table>
 
@@ -63,7 +68,7 @@ Taken on the Android app (Pixel 9 emulator) on 2026-11-20 with demo data. The wi
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/coach.png" width="240" alt="Offline coach" /><br /><sub><b>Offline coach</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/coach-chat.png" width="240" alt="Coach reply with a progress card" /><br /><sub><b>Coach reply with a progress card</b></sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/widgets.png" width="240" alt="Android home-screen widgets" /><br /><sub><b>Android home-screen widgets</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/widgets.png" width="240" alt="Android home-screen widgets: event countdown, quit counter with money saved, prayer with its five prayers, water" /><br /><sub><b>Android home-screen widgets</b></sub></td>
   </tr>
 </table>
 

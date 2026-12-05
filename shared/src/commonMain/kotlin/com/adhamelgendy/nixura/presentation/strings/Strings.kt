@@ -1415,7 +1415,11 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val journeyRecordQuote: String = "You fell, got up, and went further than you had ever gone. The old record was never your limit."
     open val journeyProfileRow: String = "Rewards"
     open val journeyEarnedOn: (String) -> String = { "Earned on $it" }
-    open fun journeyNext(coin: String, left: String): String = "Next: $coin in $left"
+    open fun journeyNextMystery(left: String): String = "Next reward in $left"
+    open val journeyLockedName: String = "???"
+    open val journeyMysteryMark: String = "?"
+    open fun journeyLockedHint(span: String): String = "Reach $span"
+    open fun journeyLockedLabel(span: String): String = "Locked reward, reach $span"
     open fun journeyRecordSpan(from: String, to: String): String = "$from → $to"
     open fun journeyEarnedCount(earned: Int, total: Int): String = "$earned of $total earned"
     open fun journeyPopupLabel(name: String, count: Int): String =

@@ -163,21 +163,23 @@ internal fun EarnedMomentHost(vm: JourneyViewModel, moments: List<EarnedMoment>)
     }
 }
 
-/** The coin drops in and turns twice, like the sample's "Play the moment" (still, with reduced motion). */
+/**
+ * The coin drops in and turns twice, like the sample's "Play the moment" (still, with reduced motion). With
+ * [fromMystery] it is the reveal: it drops in as the mystery tile and becomes the reward when it turns edge-on.
+ */
 @Composable
-internal fun SpinningCoin(kind: HabitKind, reward: Reward, weekly: Boolean) {
+internal fun SpinningCoin(kind: HabitKind, reward: Reward, weekly: Boolean, fromMystery: Boolean = false) {
     val reduced = rememberReducedMotion()
     val turn = remember { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(Unit) { if (!reduced) turn.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) }
-    RewardArt(
-        kind, reward, weekly, 168.dp,
-        Modifier.graphicsLayer {
-            val t = turn.value
-            rotationY = 720f * t
-            scaleX = 0.7f + 0.3f * t; scaleY = scaleX
-            translationY = -60f * density * (1f - t)
-            alpha = (t / 0.45f).coerceIn(0f, 1f)
-            cameraDistance = 14f * density
-        },
-    )
+    LaunchedEffect(Unit) { if (!reduced) turn.animateTo(1f, tween(if (fromMystery) 1900 else 1400, easing = FastOutSlowInEasing)) }
+    val t = turn.value
+    val layer = Modifier.graphicsLayer {
+        rotationY = 720f * t
+        scaleX = 0.7f + 0.3f * t; scaleY = scaleX
+        translationY = -60f * density * (1f - t)
+        alpha = (t / 0.3f).coerceIn(0f, 1f)
+        cameraDistance = 14f * density
+    }
+    // Edge-on at 450°: the mystery side turns away and the reward comes round.
+    if (fromMystery && 720f * t < 450f) MysteryReward(168.dp, layer, next = true) else RewardArt(kind, reward, weekly, 168.dp, layer)
 }
