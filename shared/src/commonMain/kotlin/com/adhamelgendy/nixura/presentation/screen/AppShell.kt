@@ -1,6 +1,13 @@
 package com.adhamelgendy.nixura.presentation.screen
 
 import com.adhamelgendy.nixura.presentation.components.LocalAnimationsRunning
+import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
+import com.adhamelgendy.nixura.presentation.components.sky.NightSkyHost
+import com.adhamelgendy.nixura.presentation.components.sky.SkyCopy
+import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
+import com.adhamelgendy.nixura.presentation.components.sky.LocalGlassNavBar
+import com.adhamelgendy.nixura.presentation.components.sky.frostSource
+import com.adhamelgendy.nixura.presentation.navigation.skyStrength
 import androidx.compose.runtime.derivedStateOf
 import kotlin.math.abs
 import androidx.compose.foundation.interaction.DragInteraction
@@ -223,7 +230,8 @@ fun AppRoot() {
             val inMainApp = state.loaded && session !is SessionState.Loading && authPromptSeen != null && !inGate
             val guideActive = inMainApp && !state.settings.guideCompleted
             val guideTargets = remember { GuideTargets() }
-            Box(Modifier.fillMaxSize().background(Nix.colors.background)) {
+            // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
+            NightSkyHost(enabled = state.settings.nightSkyEnabled, glassNavBar = state.settings.glassNavBar) {
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -277,13 +285,19 @@ private fun MainContent(navigator: Navigator) {
     // All pager tabs share one state (Route.Home stands for "the tab host"), so swiping/tapping between them never
     // animates the whole screen; only entering/leaving the host (detail screens, Profile, Settings, the Coach) does.
     val host: Route = if (MainTabs.isPagerTab(route)) Route.Home else route
+    val sky = LocalNightSky.current
+    androidx.compose.runtime.SideEffect { sky?.show(host.skyStrength()) }
+    LaunchedEffect(host, sky) { sky?.settleScroll() }
     AnimatedContent(
         targetState = NavEntry(host, navigator.stack.size),
         contentKey = { it.route },
         transitionSpec = { navTransition(reducedMotion) },
         label = "route",
     ) { entry ->
-        Box(Modifier.fillMaxSize().background(Nix.colors.background)) {
+        // Over the sky the screens are see-through; while one slides over another, each carries a still copy of the
+        // sky so the two never show through each other (as the solid background did).
+        Box(Modifier.fillMaxSize().then(if (sky == null) Modifier.background(Nix.colors.background) else Modifier)) {
+            if (sky != null && transition.isRunning) SkyCopy(Modifier.matchParentSize())
             if (entry.route == Route.Home) {
                 TabsHost(navigator, initialTab = if (MainTabs.isPagerTab(navigator.current)) navigator.current else Route.Home)
             } else {
@@ -374,13 +388,16 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
     // The bar floats over the pages: they run to the bottom edge and scroll behind it (owner, 2026-11-23).
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
+    // The glass bar shows the pages under it, blurred, as they scroll by.
+    val pages = remember { FrostSource() }
+    val glassBar = LocalGlassNavBar.current
     Column(Modifier.fillMaxSize()) {
         TopBar(navigator)
         Box(Modifier.weight(1f).fillMaxWidth()) {
         CompositionLocalProvider(LocalFloatingBarInset provides barHeight) {
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().frostSource(pages, enabled = glassBar),
             // Neighbours are pre-composed so a swipe never reveals an empty page; farther pages are disposed
             // (their scroll positions are saved by the pager and restored when they return).
             beyondViewportPageCount = 1,
@@ -424,6 +441,7 @@ private fun TabsHost(navigator: Navigator, initialTab: Route) {
             modifier = Modifier.guideTarget(GuideTarget.NavBar),
             position = { pagerState.currentPage + pagerState.currentPageOffsetFraction },
             reducedMotion = reducedMotion,
+            behind = if (glassBar) pages else null,
             onSelect = { index ->
                 val tab = MainTabs.barTabs[index]
                 if (tab != navigator.current) {
