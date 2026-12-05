@@ -248,3 +248,17 @@ Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/re
   `androidApp/.../review/AndroidAppReview.kt` (`com.google.android.play:review-ktx`, activity set by MainActivity),
   `iosMain/.../data/review/IosAppReview.kt`. Settings → About → "Rate NixUra" opens the store page.
 - **Privacy:** nothing is sent by the app; the counters stay on the phone.
+
+## Start-up order and picture memory (2026-12-06)
+
+- `presentation/startup/FirstContentSignal` (Koin single) turns on once the first real screen shows: Home with its
+  lists read, the sign-in gate, the intro, or another opened screen. Work that the first screen does not need waits
+  for it: the notification sync (`AppRoot`), the Facebook SDK start, the widget resync and the "Today" refresh
+  (`MainActivity`), which then calls `reportFullyDrawn()`. A sign-in screen that needs the Facebook button earlier
+  starts the SDK itself (`AndroidSocialSignIn`).
+- Heavy work stays off the main thread: `NotificationSyncService` runs on `Dispatchers.Default`, `HabitsViewModel`
+  builds its cards there, and `HabitMatcher` keeps recent results by text.
+- Reward pictures are decoded only as large as they are drawn and the last 24 are kept (`presentation/journey/
+  RewardArtBitmaps`); Compose's own `painterResource` kept every 1024 px picture at full size for the app's life.
+- No hand-written baseline profile: measured, it cost 4-6.5 MB of memory for no real speed (see
+  `docs/PLAY_RELEASE.md` A3).

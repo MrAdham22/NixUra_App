@@ -63,7 +63,7 @@ keytool -printcert -jarfile androidApp\build\outputs\bundle\release\androidApp-r
 Every later upload needs a **higher `versionCode`** (2, 3, ...) in `androidApp/build.gradle.kts`. `versionName` is what
 users see ("1.0.1").
 
-### A3. R8 (done) and a baseline profile (optional)
+### A3. R8 (done) and a baseline profile (tried, left out)
 
 - `isMinifyEnabled = true` and `isShrinkResources = true` in `release` (release APK 12.5 MB vs 31.3 MB debug). Keep
   rules in `androidApp/proguard-rules.pro`. Resources read by name (`getIdentifier`, as in `AndroidFirebaseConfig`)
@@ -75,8 +75,14 @@ users see ("1.0.1").
 - **Compile it after an `adb install`**, or it runs uncompiled and feels laggy until Android compiles it overnight
   (measured 2026-12-01 on the owner's phone: 46% janky frames before, 3.4% after):
   `adb shell cmd package compile -m speed -f com.adhamelgendy.nixura`. Installs from Google Play do not need this.
-- A baseline profile would make the first launch faster, also for Play installs (module `:baselineprofile` + the
-  Baseline Profile Gradle plugin). Not needed to publish; a good first update.
+- **Baseline profile: tried on 2026-12-06 and left out on purpose.** Hand-written wildcard rules
+  (`androidApp/src/main/baseline-prof.txt`) for the app and its start-path libraries were measured on a clean emulator
+  with the release build: the first frame came about 20-55 ms sooner and Home with its data no sooner, while the app
+  used 4 MB (start-path rules only) to 6.5 MB (all the app's code) more memory the whole time it runs. Not worth it for
+  an app meant to stay light, so the release APK keeps only the Compose libraries' own profiles (already included).
+- A profile generated on a device (module `:baselineprofile` + the Baseline Profile Gradle plugin) lists only what
+  start-up really runs and might pay off; measure memory too before keeping one. Run it only on a throwaway emulator:
+  it reinstalls the app, so never on the owner's phone or the signed-in emulator.
 
 ### A4. Publish the legal pages
 
