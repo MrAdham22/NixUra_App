@@ -8,7 +8,7 @@
   into the guide branch; conflicts in AppShell, Settings, strings, navigation and docs kept both sides.
 - **Rewards teaser** (owner: explain, show at most one or two, keep the rest a surprise): a 4th intro page
   "Every day clear earns something" and an 11th help topic "Rewards" (opens the rewards screen), both with
-  `RewardsTeaser`: the first Night Journey coin, the first Dawn Badge and a locked "?". English and Arabic.
+  `RewardsTeaser`: the first Night Journey coin, the first Dawn Badge and one locked reward drawn as the rewards screen's dark "?" mystery tile (`MysteryReward`, #44; never the badge art). English and Arabic.
 - **Home:** while a new reward pops up on the progress card's corner, the "Your scores" tip waits (`TipHost(busy)`),
   so the spotlight never cuts through the pop-up; the voice tip can still show.
 - **Verified:** `:shared:testAndroidHostTest` 896 tests, 0 failures (after the second master merge); `:androidApp:assembleDebug`. Installed on the
