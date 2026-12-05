@@ -9,12 +9,14 @@ import kotlinx.coroutines.flow.Flow
  * @param pausedUntilEpochMillis "Pause habit reminders" in Settings: none before this moment, on this phone.
  * @param snoozes habit id → when the snoozed reminder shows again.
  * @param todayHiddenDay the day "Today" was dismissed on: it stays away for that day.
+ * @param todayExcluded good habits the user took out of the Today notification (the habit sheet's row).
  */
 data class ReminderDeviceState(
     val location: GeoPoint? = null,
     val pausedUntilEpochMillis: Long? = null,
     val snoozes: Map<Long, Long> = emptyMap(),
     val todayHiddenDay: Long? = null,
+    val todayExcluded: Set<Long> = emptySet(),
 )
 
 /** Stores [ReminderDeviceState] and the record of handled notification buttons. */
@@ -31,6 +33,9 @@ interface ReminderDeviceRepository {
 
     /** "Hide today" or a swipe: the Today notification stays away for [day]. `null` brings it back. */
     suspend fun setTodayHiddenDay(day: Long?)
+
+    /** The habit sheet's "Show in Today notification": [shown] false leaves [habitId] out of Today, on this phone. */
+    suspend fun setShownInToday(habitId: Long, shown: Boolean)
 
     /**
      * Records that the button [token] was handled. Returns false when it already was: Android can deliver the same

@@ -72,6 +72,9 @@ class NixUraApplication : Application() {
                 single { AndroidGoogleAuthorizer(applicationContext) }
                 single<GoogleAuthorizer> { get<AndroidGoogleAuthorizer>() }
                 single<com.adhamelgendy.nixura.domain.reminder.DeviceLocationGateway> { deviceLocation }
+                // Google Play's rating card; MainActivity hands it the activity while it is alive.
+                single { com.adhamelgendy.nixura.review.AndroidAppReview(applicationContext) }
+                single<com.adhamelgendy.nixura.domain.review.AppReviewGateway> { get<com.adhamelgendy.nixura.review.AndroidAppReview>() }
             },
         )
         // Usage stats: apply the stored choice (on by default, can be turned off in Settings > Privacy).

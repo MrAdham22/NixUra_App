@@ -1,5 +1,8 @@
 package com.adhamelgendy.nixura.presentation.strings
 
+import com.adhamelgendy.nixura.domain.reward.CoinTier
+import com.adhamelgendy.nixura.domain.reward.HabitKind
+
 import com.adhamelgendy.nixura.domain.money.CostUnit
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -10,7 +13,6 @@ import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.notification.LockScreenCopy
 import com.adhamelgendy.nixura.domain.notification.TodayCopy
 import com.adhamelgendy.nixura.presentation.util.formatClockMinutes
-import com.adhamelgendy.nixura.domain.notification.TodayClock
 
 /**
  * All user-visible UI text. Defaults are English. To add a language, subclass it and override only
@@ -386,7 +388,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val coachTitleOffline: String = "Coach"
     open val coachInputHint: String = "Ask for help, a plan or motivation…"
     open val coachOfflineNote: String = "Replies are generated on your device. Private, but not a substitute for professional care."
-    open val coachModeOfflineShort: String = "Offline · private, on your device"
     open val coachPickHabit: String = "Choose a habit to talk about"
 
     // ---- Agent 4: what happens if I stop for ... ----
@@ -421,9 +422,15 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val languageSystem: String = "System default"
     open val digitsTitle: String = "Digits"
     open val digitsHint: String = "How numbers are shown. Your saved data does not change."
+    open val nightSkyTitle: String = "Night sky background"
+    open val nightSkyHint: String = "Stars behind the app in the dark theme."
+    open val glassNavTitle: String = "Glass nav bar"
+    open val glassNavHint: String = "The bottom bar is frosted glass, with or without the night sky."
     open val digitsWestern: String = "123"
     open val digitsArabic: String = "١٢٣"
     open val guideReplayHint: String = "A 30-second tour of the app."
+    open val rateAppTitle: String = "Rate NixUra"
+    open val rateAppHint: String = "A quick rating in the store helps others find NixUra."
     open val privacyAndData: String = "Privacy and data"
     open val quitScoreTitle: String = "Breaking free"
     open val quitScoreBody: String = "How far you are toward 30 days clear, on average"
@@ -522,6 +529,9 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val authShowPassword: String = "Show password"
     open val authHidePassword: String = "Hide password"
     open val authAgreeText: String = "By creating an account you agree to the"
+    open val authSignInAgreeText: String = "By signing in you agree to the"
+    // The AI coach comes with every account (owner decision 2026-12-03): this is where the user agrees to it.
+    open val authAiNote: String = "Your account includes the AI coach: your coach messages, voice notes, habit names with their numbers, and event titles and dates are sent to online AI services to write replies. Never your name, email or account. AI can be wrong, and it is not a doctor."
     open val authTermsLink: String = "Terms of Use"
     open val authPrivacyLink: String = "Privacy Policy"
     open val authAnd: String = "and"
@@ -570,7 +580,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val errEmailInUse: String = "This email already has a NixUra account. Sign in instead, with your password or with Google or Facebook if you used one."
     open val errRecentLogin: String = "For your safety, sign out, sign back in, then try again."
     open val usageStatsToggle: String = "Share anonymous usage stats"
-    open val usageStatsHint: String = "Things like which screens are opened and how often, to help improve NixUra. Never your habits, notes or chats. You can turn it off anytime."
     open fun errLocked(seconds: Int?): String =
         if (seconds == null) "Too many attempts. Try again later." else "Too many attempts. Try again in ${(seconds + 59) / 60} min."
     open val errRateLimited: String = "Too many requests. Please wait a moment."
@@ -811,20 +820,12 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open fun agoDays(n: Long): String = "$n d ago"
 
     // --- AI coach, progress cards and voice notes
-    open val aiConsentTitle: String = "Turn on the AI coach?"
-    open val aiConsentPoints: List<String> = listOf(
-        "Your messages, voice notes, habit names with their numbers, and event titles and dates are sent to online AI services to write the reply.",
-        "Your name, email and account are never sent. Voice recordings are not kept on your phone.",
-        "AI can be wrong, and it is not a doctor. You can switch it off in Settings at any time; the offline coach always works.",
-    )
-    open val aiConsentAgree: String = "Turn on AI coach"
-    open val aiConsentDecline: String = "Keep the offline coach"
-    open val aiSettingTitle: String = "AI coach"
-    open val aiSettingHint: String = "Real AI replies and voice notes. Sends your messages and habit data to online AI services. Needs an account."
     // The header already says "AI Coach"; the line under it says only what is new.
     open val coachModeAi: String = "Online"
     open fun coachModeAiLeft(left: Int): String = if (left == 1) "1 message left today" else "$left messages left today"
     open val coachModeGuest: String = "Offline · sign in for real AI replies"
+    open val coachGuestAiTitle: String = "Get the AI coach"
+    open val coachGuestAiBody: String = "Sign in for real AI replies and voice notes. The offline coach stays here for you either way."
     open val coachNoticeLimit: String = "You've used today's AI messages. The offline coach answers until tomorrow."
     open val coachNoticeResting: String = "The AI coach is resting right now, so the offline coach answered."
     open val coachNoticeOffline: String = "No internet, so the offline coach answered."
@@ -1199,13 +1200,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
         1L -> "Quit streak: 1 day"
         else -> "Quit streak: $days days"
     }
-    override fun todayMetricDone(): String = "Done"
-    override fun todayMetricNext(label: String): String = "Next: $label"
-    override fun todayMetricClock(minutesOfDay: Int): TodayClock {
-        val hour = minutesOfDay / 60
-        val minute = (minutesOfDay % 60).toString().padStart(2, '0')
-        return TodayClock("${if (hour % 12 == 0) 12 else hour % 12}:$minute", if (hour < 12) am else pm)
-    }
+    override fun todayRingMore(): String = "more"
+    override fun todayNextShort(minutesOfDay: Int): String = "Next ${formatClockMinutes(minutesOfDay, this)}"
     override fun todayHide(): String = "Hide today"
     override fun todayActionPrayed(prayer: Prayer): String = "${prayerName(prayer)} prayed ✓"
 
@@ -1216,7 +1212,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val todayChannelOff: String = "Turned off in system settings."
     open val todayStreakTitle: String = "Show quit streaks on Today"
     open val todayStreakHint: String = "Your longest current streak, never the habit's name."
-    open fun todaySheetRow(on: Boolean): String = "$todaySettingTitle: ${if (on) "On" else "Off"}"
+    /** A good habit's sheet row: is this habit in the Today notification? */
+    open fun todaySheetRow(on: Boolean): String = "Show in Today notification: ${if (on) "On" else "Off"}"
     open val todayOfferTitle: String = "Show today's progress on the lock screen?"
     open val todayOfferBody: String =
         "One silent notification with your good habits and what's next. Never a quit habit's or an event's name. " +
@@ -1224,6 +1221,70 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     open val todayOfferConfirm: String = "Show it"
     open val notificationAskTodayReason: String = "So NixUra can show today's progress on your lock screen. It never makes a sound."
     // ---- end of UX D ----
+
+    // ---- Streak rewards (docs/STREAK_REWARDS_DESIGN.md) ----
+    open val journeyTitle: String = "Your rewards"
+    open val journeyAll: String = "All habits"
+    open val journeyCoins: String = "Coins"
+    open val journeyBadges: String = "Badges"
+    open val journeyMore: String = "Comebacks and records"
+    open val journeyEmpty: String = "Add a quit or good habit, and its first reward comes after one day."
+    open val journeyNoneYet: String = "Nothing earned yet. The first one comes after one day."
+    open val journeyKeepIt: String = "Keep it"
+    open val journeyPlayAgain: String = "Play again"
+    open val journeyNightJourney: String = "Night Journey"
+    open val journeyDawnBadges: String = "Dawn Badges"
+    open val journeyRecordName: String = "Further Than Ever"
+    open val journeyRecordQuote: String = "You fell, got up, and went further than you had ever gone. The old record was never your limit."
+    open val journeyProfileRow: String = "Rewards"
+    open val journeyEarnedOn: (String) -> String = { "Earned on $it" }
+    open fun journeyNext(coin: String, left: String): String = "Next: $coin in $left"
+    open fun journeyRecordSpan(from: String, to: String): String = "$from → $to"
+    open fun journeyEarnedCount(earned: Int, total: Int): String = "$earned of $total earned"
+    open fun journeyPopupLabel(name: String, count: Int): String =
+        if (count <= 1) "New reward: $name. Open your rewards" else "$count new rewards. Open your rewards"
+
+    /** How long a coin took, always counted in days ("365 days", owner choice), or weeks for a weekly habit. */
+    open fun rewardSpan(units: Int, weekly: Boolean): String = if (weekly) weeksCount(units) else daysCount(units)
+
+    open fun coinName(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "Hilal"; CoinTier.GHURAR -> "Ghurar"; CoinTier.WEEK -> "Half Moon"; CoinTier.BADR -> "Badr"
+        CoinTier.MONTH -> "Dawn"; CoinTier.TWO_MONTHS -> "Sunrise"; CoinTier.SEASON -> "Morning"
+        CoinTier.HALF_YEAR -> "High Sun"; CoinTier.YEAR -> "Full Day"
+    } else when (tier) {
+        CoinTier.HILAL -> "Night"; CoinTier.GHURAR -> "Amethyst"; CoinTier.WEEK -> "Garnet"; CoinTier.BADR -> "Rose"
+        CoinTier.MONTH -> "Ember"; CoinTier.TWO_MONTHS -> "Dawn"; CoinTier.SEASON -> "Pearl"
+        CoinTier.HALF_YEAR -> "Opal"; CoinTier.YEAR -> "Sunrise"
+    }
+
+    open fun coinQuote(kind: HabitKind, tier: CoinTier): String = if (kind == HabitKind.QUIT) when (tier) {
+        CoinTier.HILAL -> "You crossed your first night. The moon is only a thread tonight, but it is there, and so are you."
+        CoinTier.GHURAR -> "Three nights, and the light is growing. The hardest nights are the first ones, and they are behind you."
+        CoinTier.WEEK -> "A whole week. Half the moon is lit now; half the dark is already behind you."
+        CoinTier.BADR -> "The badr, the brightest night of the month. Two weeks ago this felt impossible; tonight it lights the whole desert."
+        CoinTier.MONTH -> "\"In the morning, the travellers are glad they travelled by night.\" A whole month: this is your morning."
+        CoinTier.TWO_MONTHS -> "The sun is up. What was a fight every hour is now just a step on your road."
+        CoinTier.SEASON -> "Ninety days. The shadows are short now; the desert you feared is the road home."
+        CoinTier.HALF_YEAR -> "180 days under an open sky. The trail behind you is longer than you ever imagined."
+        CoinTier.YEAR -> "365 days. You walked from the darkest night into full day, one step at a time."
+    } else when (tier) {
+        CoinTier.HILAL -> "The first light is the smallest. It is also the one that counts most."
+        CoinTier.GHURAR -> "Three in a row. The night is starting to thin."
+        CoinTier.WEEK -> "A whole week. This is how habits begin to hold."
+        CoinTier.BADR -> "Two weeks: the sky is turning rose."
+        CoinTier.MONTH -> "A month of showing up. The embers stay warm now."
+        CoinTier.TWO_MONTHS -> "Two months. Dawn is not a moment any more, it is where you live."
+        CoinTier.SEASON -> "Ninety, smooth and bright as a pearl."
+        CoinTier.HALF_YEAR -> "180 days. The light has many colours now."
+        CoinTier.YEAR -> "365 days. The sun is all the way up."
+    }
+
+    open fun comebackName(kind: HabitKind): String = if (kind == HabitKind.QUIT) "Suhayl" else "Rise"
+    open fun comebackQuote(kind: HabitKind): String = if (kind == HabitKind.QUIT) {
+        "When Suhayl rose, desert travellers knew the worst heat was over. You are back on the road, and every step you took before still counts."
+    } else {
+        "You stopped, and you started again. Starting again is the hardest part."
+    }
 }
 
 /** One question and its answer on the Help screen. */

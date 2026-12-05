@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NixUra token options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* A review board for one decision: which token family NixUra mints at each quit milestone.
+   Five families, each a full set of nine tiers plus a comeback token, shown big, as a row, and on a real Profile shelf. */
+:root{color-scheme:dark;--navy:#1D1A39;--purple:#451952;--plum:#862549;--rose:#AE445A;--orange:#F39F5A;--blush:#E8BCB9;--surface:#262248;--raised:#312C5A;--line:rgba(255,255,255,.12);--t1:#F6EFEE;--t2:#D6CCD6;--t3:#9B94B0;--on:#FFF7F5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1100px 500px at 75% -8%,rgba(134,37,73,.3),transparent 70%),#17142f;color:var(--t1);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:12px}
+.ar{font-family:"IBM Plex Sans Arabic",sans-serif;direction:rtl;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(28px,4vw,52px) max(5vw,16px) 56px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;letter-spacing:-.03em;margin:0 0 12px;font-weight:900;text-wrap:balance}
+.lede{max-width:72ch;color:var(--t2);margin:0 0 24px}
+.fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:28px}
+.fam{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:14px;text-align:start;display:flex;gap:12px;align-items:center;transition:background .2s,border-color .2s}
+.fam:hover{background:var(--raised)}
+.fam[aria-pressed=true]{border-color:var(--rose);background:linear-gradient(135deg,rgba(174,68,90,.22),rgba(69,25,82,.25))}
+.fam b{display:block;font-size:15px}.fam span{font-size:12.5px;color:var(--t3);line-height:1.35;display:block}
+.fam svg{flex:none}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+.hero{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;padding:24px;border-radius:28px;background:radial-gradient(400px 260px at 20% 40%,rgba(243,159,90,.10),transparent 70%),var(--surface);border:1px solid var(--line)}
+.big{perspective:700px;border:0;background:none;padding:0;justify-self:center}
+.big .spin{transition:transform 1s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.big.flip .spin{transform:rotateY(360deg)}
+.big svg{filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+.hero h2{font-size:clamp(26px,3vw,34px);margin:0;letter-spacing:-.02em;line-height:1.1}
+.hero .arn{font-size:20px;color:var(--blush);margin:2px 0 8px;display:block}
+.hero .when{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(243,159,90,.15);color:#FFD6B0;font-size:13px;font-weight:600;margin-bottom:10px}
+.hero p{color:var(--t2);margin:0 0 8px;max-width:56ch}
+.tiers{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:16px 0 8px}
+.tier{border:1px solid transparent;background:none;border-radius:16px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--t3);line-height:1.2;text-align:center}
+.tier:hover{background:var(--surface)}
+.tier[aria-pressed=true]{border-color:var(--line);background:var(--surface);color:var(--t1)}
+.tier b{font-size:11.5px;color:var(--t2);font-weight:600}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}
+.why>div{padding:16px 18px;border-radius:20px;border:1px solid var(--line);background:rgba(38,34,72,.5)}
+.why h3{margin:0 0 6px;font-size:14px;color:var(--blush)}
+.why p{margin:0;color:var(--t2);font-size:14.5px}
+.rise{display:flex;gap:14px;align-items:center}.rise>span{flex:none;display:block;line-height:0}.hero .arn{text-align:start}
+/* phone */
+.ph{width:300px;height:628px;border-radius:46px;padding:9px;background:linear-gradient(160deg,#3a3560,#121025);box-shadow:0 30px 60px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.08) inset;position:sticky;top:20px}
+.scr{position:relative;height:100%;border-radius:37px;overflow:hidden;background:radial-gradient(260px 200px at 80% 0%,rgba(134,37,73,.35),transparent 70%),var(--navy);font-size:13px;line-height:1.35}
+.sb{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:12px;font-weight:600}
+.body{position:absolute;inset:30px 0 0;overflow-y:auto;scrollbar-width:none;padding:6px 14px 80px}
+.body::-webkit-scrollbar{display:none}
+.tb{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tb b{font-size:16px}
+.av{margin-inline-start:auto;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--orange));display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--on)}
+.qc{position:relative;border-radius:24px;padding:14px;color:var(--on);background:radial-gradient(160px 120px at 88% 0%,rgba(255,255,255,.18),transparent 70%),linear-gradient(135deg,#E07A3A,#F39F5A);border:1px solid rgba(255,255,255,.16);box-shadow:0 14px 30px -12px #F39F5A}
+.qc .pin{position:absolute;top:-10px;inset-inline-end:14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.qh{font-weight:700;font-size:15px}
+.cnt{display:flex;gap:6px;margin:12px 0 8px}
+.cnt div{flex:1;text-align:center;border-radius:12px;padding:6px 0 4px;background:rgba(255,255,255,.12)}
+.cnt b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.cnt i{font-style:normal;font-size:10px;font-weight:600;opacity:.85}
+.sm{font-size:11.5px;opacity:.9}
+.lab{font-size:12px;font-weight:600;color:var(--t3);margin:16px 0 8px;display:flex;justify-content:space-between}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;padding:14px 8px;border-radius:20px;background:linear-gradient(180deg,var(--surface),#1f1b40);border:1px solid var(--line)}
+.shelf .c{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--t3);text-align:center;line-height:1.2}
+.shelf .c.e{color:var(--t2)}.shelf .c.n{color:#FFD6B0}
+.combo{display:flex;gap:12px;align-items:center;padding:12px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.combo b{display:block;font-size:13px}.combo span{font-size:11.5px;color:var(--t3)}
+.nav{position:absolute;bottom:10px;inset-inline:10px;height:56px;border-radius:24px;background:rgba(38,34,72,.92);border:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;font-size:9px;color:var(--t3)}
+.nav .on{color:var(--rose)}
+.notes{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.notes h3{font-size:16px;margin:0 0 8px;color:var(--blush)}
+.notes ul{margin:0;padding-inline-start:18px;color:var(--t2);font-size:14.5px}.notes li{margin:5px 0}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.ph{position:relative;top:0;margin:0 auto}}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.tiers{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.big .spin{transition:none}}
+</style></head>
+<body><div class="wrap">
+<h1>Token options: five families to choose from</h1>
+<p class="lede">Each family is a full set: nine tokens from 1 day to 1 year, names in English and Arabic, and a comeback token for returning after a slip. Pick a family, then tap a tier to see it big (tap the big token to spin it). The phone shows your Profile shelf at 30 days in that family. Every token is drawn in code, so it works offline and costs nothing to ship.</p>
+<div class="fams" id="fams" role="group" aria-label="Token family"></div>
+<div class="stage">
+  <div>
+    <div class="hero">
+      <button class="big" id="big" aria-label="Spin the token"><div class="spin" id="bigsvg"></div></button>
+      <div><span class="when" id="when"></span><h2 id="nm"></h2><span class="arn ar" id="arn"></span><p id="line"></p></div>
+    </div>
+    <div class="tiers" id="tiers" role="group" aria-label="Tier"></div>
+    <div class="why">
+      <div><h3>The idea</h3><p id="idea"></p></div>
+      <div><h3>After a slip</h3><div class="rise"><span id="risesvg"></span><p id="rise"></p></div></div>
+      <div><h3>Strengths and risks</h3><p id="pc"></p></div>
+    </div>
+  </div>
+  <div class="ph"><div class="scr"><div class="sb"><span>21:48</span><span>5G 82%</span></div><div class="body" id="phone"></div>
+    <div class="nav"><span>Home</span><span>Events</span><span>Coach</span><span class="on">Profile</span></div></div></div>
+</div>
+<section class="notes">
+  <div><h3>My pick as designer</h3><ul>
+    <li><b>Moon Phases</b> for quit habits: the moon really grows from a thin hilal to the full badr in about 30 days, so the 30-day token is a real full moon. The slip story is the kindest: every month starts again with a new moon.</li>
+    <li><b>Star Rosettes</b> as the good-habit seals (perfect weeks, 4, 12 and 52 weeks), so the two kinds of habit never look alike.</li>
+    <li>Runner-up: <b>Lights</b>, the most literal fit for "Night Into Dawn".</li></ul></div>
+  <div><h3>What stays the same in every family</h3><ul>
+    <li>Earned once per habit, never taken away.</li>
+    <li>The latest token pins to the quit card and the widget.</li>
+    <li>The habit name stays hidden outside the app unless you choose to show it.</li></ul></div>
+  <div><h3>Colours</h3><ul>
+    <li>Tiers follow the card ramp: navy, purple, plum, rose, orange, blush.</li>
+    <li>Opal / Kunzite (lilac) and the 1-year tokens step a little outside the six colours. Say if they must stay inside.</li>
+    <li>No gold anywhere: gold stays reserved for the prayer habit.</li></ul></div>
+</section>
+</div>
+<script>
+const DAYS=['1 day','3 days','7 days','14 days','30 days','60 days','90 days','6 months','1 year'];
+// tier materials: dark, mid, light (ramp order)
+const M=[['#17142f','#3B3570','#A39DDB'],['#240c2e','#5E2A74','#C9A2E4'],['#320b1e','#862549','#E27C9A'],['#43121f','#AE445A','#F4A7B4'],['#5a2410','#E07A3A','#FFC48F'],['#6a3a1c','#F39F5A','#FFE2C2'],['#5a4448','#D9B3B0','#FFF4F1'],['#352c5e','#B6A3E0','#F3EEFF'],['#862549','#F39F5A','#FFF6EC']];
+let uid=0;const id=()=>'g'+(uid++);
+const rad=(cx,cy,r,a)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+const poly=p=>p.map(q=>q.map(v=>v.toFixed(2)).join(',')).join(' ');
+function shell(inner,defs=''){return `<svg viewBox="0 0 100 100"><defs>${defs}</defs>${inner}</svg>`}
+function lockSlot(i){return shell(`<circle cx="50" cy="50" r="44" fill="#15122b" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/><circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,.06)"/><text x="50" y="55" text-anchor="middle" font-size="13" font-weight="700" fill="rgba(255,255,255,.22)" font-family="Roboto">${['1','3','7','14','30','60','90','6M','1Y'][i]}</text>`)}
+function nextRing(svg){return svg.replace('<svg ','<svg style="opacity:.42" ')}
+
+/* ---------- 1. Dawn Coins ---------- */
+function coin(i){const [d,m,l]=M[i],g=id(),r=id();const ink=i>=5?'#4a1f2c':'#FFF7F5';
+ const ticks=[...Array(36)].map((_,k)=>{const a=k/36*Math.PI*2,[x1,y1]=rad(50,50,39.5,a),[x2,y2]=rad(50,50,k%3?42:43.5,a);return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${l}" stroke-width=".8" opacity=".55"/>`}).join('');
+ const lab=['1','3','7','14','30','60','90','6','1'][i],unit=['DAY','DAYS','DAYS','DAYS','DAYS','DAYS','DAYS','MONTHS','YEAR'][i];
+ const defs=`<radialGradient id="${g}" cx="34%" cy="28%" r="80%"><stop offset="0" stop-color="${l}"/><stop offset=".5" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`+(i==8?`<linearGradient id="${r}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#AE445A"/><stop offset=".5" stop-color="#F39F5A"/><stop offset="1" stop-color="#E8BCB9"/></linearGradient>`:'');
+ return shell(`<circle cx="50" cy="50" r="46" fill="url(#${g})"/><circle cx="50" cy="50" r="45.2" fill="none" stroke="${i==8?`url(#${r})`:l}" stroke-width="1.6" opacity=".8"/>${ticks}<circle cx="50" cy="50" r="37" fill="none" stroke="${d}" stroke-width="1" opacity=".5"/>
+ <path d="M50 22 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="${ink}" opacity=".8"/>
+ <text x="50" y="${i>=7?62:63}" text-anchor="middle" font-family="Roboto" font-weight="900" font-size="${lab.length>1?26:30}" fill="${ink}">${lab}</text>
+ <text x="50" y="74" text-anchor="middle" font-family="Roboto" font-weight="700" font-size="6.5" letter-spacing="1.5" fill="${ink}" opacity=".8">${unit}</text>
+ <ellipse cx="38" cy="26" rx="16" ry="7" fill="#fff" opacity=".14" transform="rotate(-25 38 26)"/>`,defs)}
+function coinRise(){return coin(3).replace('>14</text>','>↑</text>').replace('>DAYS<','>RISE<')}
+
+/* ---------- 2. Moon Phases ---------- */
+const FR=[.07,.22,.5,.8,1,1,1,1,1];
+function moonPath(f){if(f>=1)return'M50 20 A30 30 0 1 1 49.99 20Z';const rx=Math.abs(1-2*f)*30;return`M50 20 A30 30 0 0 1 50 80 A${rx.toFixed(2)} 30 0 0 ${f<.5?0:1} 50 20Z`}
+function moon(i,newMoon){const [d,m,l]=M[i],g=id(),h=id(),r=id();
+ const defs=`<radialGradient id="${g}" cx="62%" cy="38%" r="70%"><stop offset="0" stop-color="#FFF8F3"/><stop offset=".7" stop-color="${i>=4?l:'#F3E4E1'}"/><stop offset="1" stop-color="${i>=4?m:'#CDBBC6'}"/></radialGradient>
+ <radialGradient id="${h}"><stop offset=".55" stop-color="${l}" stop-opacity=".35"/><stop offset="1" stop-color="${l}" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${r}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#AE445A"/><stop offset=".5" stop-color="#F39F5A"/><stop offset="1" stop-color="#E8BCB9"/></linearGradient>`;
+ let x=`<circle cx="50" cy="50" r="46" fill="#120f26"/><circle cx="50" cy="50" r="45" fill="none" stroke="${i==8?`url(#${r})`:m}" stroke-width="2.2"/>`;
+ // tiny stars in the dark field
+ x+=[[22,26],[78,24],[18,64],[84,70],[30,84],[70,86]].map(([a,b],k)=>`<circle cx="${a}" cy="${b}" r="${k%2?.6:.9}" fill="#fff" opacity=".5"/>`).join('');
+ if(i>=4)x+=`<circle cx="50" cy="50" r="42" fill="url(#${h})"/>`;
+ if(i>=5)x+=`<circle cx="50" cy="50" r="38" fill="none" stroke="${l}" stroke-width=".8" opacity=".7"/>`;
+ if(i>=6)x+=[0,1,2,3].map(k=>{const [a,b]=rad(50,50,38,k*Math.PI/2-Math.PI/2);return`<path d="M${a} ${b-2.6} l2 2.6 -2 2.6 -2 -2.6z" fill="${l}"/>`}).join('');
+ if(i==7)x+=`<path d="M12 50 A38 38 0 0 1 88 50" fill="none" stroke="#F39F5A" stroke-width="2" stroke-linecap="round"/>`;
+ if(i==8){x+=`<circle cx="50" cy="50" r="38" fill="none" stroke="url(#${r})" stroke-width="2"/>`;const [a,b]=rad(50,50,38,-.75);x+=`<circle cx="${a}" cy="${b}" r="3.2" fill="#F39F5A" stroke="#120f26" stroke-width="1"/>`}
+ x+=`<circle cx="50" cy="50" r="30" fill="#2a2550"/><circle cx="44" cy="44" r="4" fill="#25204a"/><circle cx="58" cy="60" r="5" fill="#25204a"/>`;
+ if(newMoon)x+=`<circle cx="50" cy="50" r="30" fill="none" stroke="#FFE2C2" stroke-width="1.4" opacity=".9"/><circle cx="50" cy="50" r="33" fill="none" stroke="#F39F5A" stroke-width=".6" opacity=".5"/>`;
+ else x+=`<path d="${moonPath(FR[i])}" fill="url(#${g})"/>`+(FR[i]>=.5?`<circle cx="57" cy="42" r="3.4" fill="#000" opacity=".06"/><circle cx="62" cy="58" r="4.5" fill="#000" opacity=".06"/><circle cx="48" cy="64" r="2.6" fill="#000" opacity=".05"/>`:'');
+ return shell(x,defs)}
+
+/* ---------- 3. Lights ---------- */
+function light(i,rek){const [d,m,l]=M[i],g=id(),gl=id(),fl=id();
+ const defs=`<radialGradient id="${g}" cx="50%" cy="60%" r="65%"><stop offset="0" stop-color="${m}" stop-opacity=".55"/><stop offset="1" stop-color="#14112b"/></radialGradient>
+ <radialGradient id="${gl}"><stop offset="0" stop-color="#FFE2C2" stop-opacity="${.25+i*.07}"/><stop offset="1" stop-color="#F39F5A" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${fl}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F39F5A"/><stop offset="1" stop-color="#FFF4E6"/></linearGradient>`;
+ const flame=(x,y,s)=>`<path d="M${x} ${y-14*s} C${x+7*s} ${y-5*s} ${x+6*s} ${y+2*s} ${x} ${y+3*s} C${x-6*s} ${y+2*s} ${x-7*s} ${y-5*s} ${x} ${y-14*s}Z" fill="url(#${fl})"/>`;
+ let x=`<circle cx="50" cy="50" r="46" fill="url(#${g})"/><circle cx="50" cy="50" r="45" fill="none" stroke="${l}" stroke-width="1.4" opacity=".55"/><circle cx="50" cy="48" r="${22+i*2.2}" fill="url(#${gl})"/>`;
+ const ink='#FFF4F1';
+ const G=[
+  ()=>`<path d="M50 36 L52.5 47.5 64 50 52.5 52.5 50 64 47.5 52.5 36 50 47.5 47.5Z" fill="${ink}"/>`,
+  ()=>`<path d="M36 62 C36 54 44 50 50 51 C58 50 65 55 64 62 C63 67 38 67 36 62Z" fill="#5a2410"/><path d="M40 60 C42 55 47 54 50 55 C55 54 60 56 60 60Z" fill="#F39F5A"/><circle cx="46" cy="58" r="1.6" fill="#FFE2C2"/><circle cx="54" cy="57" r="1.2" fill="#FFE2C2"/>${flame(50,48,.55)}`,
+  ()=>`<rect x="44" y="50" width="12" height="24" rx="2" fill="${ink}" opacity=".92"/><rect x="40" y="73" width="20" height="4" rx="2" fill="${l}" opacity=".8"/><line x1="50" y1="50" x2="50" y2="46" stroke="#4a1f2c" stroke-width="1"/>${flame(50,44,.8)}`,
+  ()=>`<circle cx="50" cy="25" r="2.6" fill="none" stroke="${ink}" stroke-width="1.4"/><path d="M44 38 L50 28 L56 38Z" fill="${l}"/><path d="M41 38 L59 38 L63 53 L59 69 L41 69 L37 53Z" fill="#4a1f2c" stroke="${ink}" stroke-width="1.4"/><path d="M44 42 L56 42 L59 53 L56 65 L44 65 L41 53Z" fill="#F39F5A" opacity=".9"/><path d="M50 42 V65 M41 53 H59" stroke="#4a1f2c" stroke-width="1.2"/><path d="M45 69 h10 l-2 5 h-6z" fill="${l}"/>`,
+  ()=>`<path d="M50 78 V56" stroke="${l}" stroke-width="5" stroke-linecap="round"/><path d="M41 50 L59 50 L56 58 L44 58Z" fill="${ink}"/>${flame(50,46,1.25)}`,
+  ()=>`<path d="M51 33 L84 22 L84 42Z" fill="#FFE2C2" opacity=".35"/><path d="M49 33 L16 22 L16 42Z" fill="#FFE2C2" opacity=".25"/><path d="M44 76 L56 76 L53.5 40 L46.5 40Z" fill="${ink}"/><path d="M45.2 58 L54.8 58 L54.4 52 L45.6 52Z M44.4 70 L55.6 70 L55.2 64 L44.8 64Z" fill="#AE445A"/><rect x="45" y="31" width="10" height="9" rx="1.5" fill="#FFE2C2"/><path d="M44 31 L50 25 L56 31Z" fill="#AE445A"/><path d="M36 78 H64" stroke="${l}" stroke-width="2.4" stroke-linecap="round"/>`,
+  ()=>{let p=[];for(let k=0;k<16;k++){const r=k%2?7:(k%4?16:24);p.push(rad(50,50,r,k/16*Math.PI*2-Math.PI/2))}return`<polygon points="${poly(p)}" fill="${ink}"/><circle cx="50" cy="50" r="4" fill="#FFE2C2"/>`},
+  ()=>{let rays='';for(let k=0;k<7;k++){const a=Math.PI+k/6*Math.PI,[x1,y1]=rad(50,62,20,a),[x2,y2]=rad(50,62,30,a);rays+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFE2C2" stroke-width="2.2" stroke-linecap="round"/>`}
+   return`${rays}<path d="M34 62 A16 16 0 0 1 66 62Z" fill="#F39F5A"/><path d="M20 62 H80" stroke="${ink}" stroke-width="2" stroke-linecap="round"/><path d="M28 69 H72 M36 75 H64" stroke="${ink}" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>`},
+  ()=>{let rays='';for(let k=0;k<12;k++){const a=k/12*Math.PI*2,[x1,y1]=rad(50,50,19,a),[x2,y2]=rad(50,50,k%2?26:31,a);rays+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#FFE2C2" stroke-width="2.4" stroke-linecap="round"/>`}
+   return`${rays}<circle cx="50" cy="50" r="15" fill="url(#${fl})"/><circle cx="50" cy="50" r="15" fill="none" stroke="#FFF4E6" stroke-width="1"/>`}];
+ x+=rek?`<path d="M50 74 V54" stroke="${l}" stroke-width="3" stroke-linecap="round"/><path d="M47 58 C43 52 49 48 46 42" fill="none" stroke="#9B94B0" stroke-width="1.2" opacity=".7"/>${flame(54,52,.7)}`:G[i]();
+ return shell(x,defs)}
+
+/* ---------- 4. Gem Cuts ---------- */
+const GC=[['#1a1630','#3a3462','#8c86c0'],...M.slice(1)];
+const hx=c=>[1,3,5].map(k=>parseInt(c.slice(k,k+2),16)),mixc=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,k)=>Math.round(v+(B[k]-v)*t).toString(16).padStart(2,'0')).join('')};
+function brilliant(outline,n,[d,m,l]){
+ // light from the top-left: each facet is shaded by the direction it faces
+ const L=-Math.PI*.75,sh=(a,k)=>{const t=Math.min(1,(Math.cos(a-L)+1)/2*k);return t<.5?mixc(d,m,t*2):mixc(m,l,(t-.5)*2)};
+ const ang=k=>k/(2*n)*Math.PI*2-Math.PI/2,O=[...Array(2*n)].map((_,k)=>outline(ang(k)));
+ const scale=(p,f)=>[50+(p[0]-50)*f,50+(p[1]-50)*f];
+ const T=[...Array(n)].map((_,j)=>scale(O[2*j],.5)),Sx=[...Array(n)].map((_,j)=>scale(O[2*j+1],.76));let s='';
+ for(let j=0;j<n;j++){const a0=ang(2*j),a1=ang(2*j+1),A=T[j],B=T[(j+1)%n],S=Sx[j],Sp=Sx[(j+n-1)%n],o0=O[2*j],o1=O[2*j+1],o2=O[(2*j+2)%(2*n)];
+  s+=`<polygon points="${poly([A,Sp,o0,S])}" fill="${sh(a0,.95)}"/>`;          // kite (bezel) facet
+  s+=`<polygon points="${poly([S,o0,o1])}" fill="${sh(a1-.2,.8)}"/><polygon points="${poly([S,o1,o2])}" fill="${sh(a1+.2,.7)}"/>`; // upper girdle pair
+  s+=`<polygon points="${poly([A,B,S])}" fill="${sh(a1,1.05)}"/>`}            // star facet
+ s+=`<polygon points="${poly(T)}" fill="${mixc(m,l,.45)}"/><polygon points="${poly(T.map(p=>scale(p,.55)))}" fill="${l}" opacity=".35"/>`;
+ s+=`<g fill="none" stroke="${l}" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round">`+[...Array(n)].map((_,j)=>`<polygon points="${poly([T[j],Sx[j],T[(j+1)%n]])}"/><polygon points="${poly([Sx[j],O[2*j+1]])}"/>`).join('')+`</g><polygon points="${poly(O)}" fill="none" stroke="${l}" stroke-width=".9"/>`;
+ return s}
+function gem(i,mended){const c=GC[i],[d,m,l]=c,g=id();
+ let x=`<circle cx="50" cy="50" r="46" fill="#14112b"/><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.2"/><circle cx="50" cy="50" r="${24+i}" fill="${m}" opacity="${.08+i*.02}"/>`;
+ const defs=`<radialGradient id="${g}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="${l}"/><stop offset=".55" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient>`;
+ if(i==0||mended){const P=[[32,40],[46,28],[64,32],[72,48],[66,66],[48,72],[30,62]];x+=`<polygon points="${poly(P)}" fill="${c[1]}"/><polygon points="44,44 46,28 64,32" fill="${l}" opacity=".5"/><polygon points="44,44 64,32 72,48" fill="${m}"/><polygon points="44,44 72,48 66,66 48,72" fill="${d}"/><polygon points="44,44 30,62 32,40" fill="${l}" opacity=".25"/>`;
+  if(mended)x+=`<path d="M46 28 L44 44 L56 54 L66 66 M44 44 L32 56" fill="none" stroke="#F39F5A" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 28 L44 44 L56 54 L66 66 M44 44 L32 56" fill="none" stroke="#FFE2C2" stroke-width=".8"/>`}
+ else if(i==1)x+=`<path d="M30 52 C28 38 44 28 58 32 C72 36 74 54 64 64 C54 74 32 68 30 52Z" fill="url(#${g})"/><ellipse cx="45" cy="40" rx="9" ry="4.5" fill="#fff" opacity=".35" transform="rotate(-20 45 40)"/>`;
+ else if(i==2)x+=`<ellipse cx="50" cy="52" rx="24" ry="18" fill="url(#${g})"/><ellipse cx="50" cy="52" rx="24" ry="18" fill="none" stroke="${l}" stroke-width=".8"/><ellipse cx="43" cy="44" rx="10" ry="4" fill="#fff" opacity=".4"/>`;
+ else if(i==3){const oct=(w,h,k)=>[[50-w+k,50-h],[50+w-k,50-h],[50+w,50-h+k],[50+w,50+h-k],[50+w-k,50+h],[50-w+k,50+h],[50-w,50+h-k],[50-w,50-h+k]];const a=oct(24,30,8),b=oct(17,22,5.6),cc=oct(10,14,3.4);
+  x+=`<polygon points="${poly(a)}" fill="${d}"/><polygon points="${poly(b)}" fill="${m}"/><polygon points="${poly(cc)}" fill="${l}" opacity=".7"/>`+a.map((p,k)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${cc[k][0]}" y2="${cc[k][1]}" stroke="${l}" stroke-width=".6" opacity=".7"/>`).join('')+`<polygon points="${poly(a)}" fill="none" stroke="${l}" stroke-width=".9"/>`}
+ else{const shapes={4:a=>rad(50,50,27,a),5:a=>{const p=4,co=Math.cos(a),si=Math.sin(a),r=27/Math.pow(Math.pow(Math.abs(co),p)+Math.pow(Math.abs(si),p),1/p);return rad(50,50,r,a)},6:a=>[50+22*Math.cos(a),50+29*Math.sin(a)],7:a=>{const r=25*(1+.18*Math.sin(a));return[50+r*Math.cos(a),52+r*Math.sin(a)*1.08]},8:a=>rad(50,50,30,a)};
+  x+=brilliant(shapes[i],i==8?12:8,c);
+  if(i>=6)x+=[[30,30,1],[72,26,.8],[74,72,.7]].map(([a,b,s])=>`<path d="M${a} ${b-5*s} l${1.2*s} ${3.8*s} ${3.8*s} ${1.2*s} -${3.8*s} ${1.2*s} -${1.2*s} ${3.8*s} -${1.2*s} -${3.8*s} -${3.8*s} -${1.2*s} ${3.8*s} -${1.2*s}z" fill="#fff" opacity=".85"/>`).join('')}
+ return shell(x,defs)}
+
+/* ---------- 5. Star Rosettes ---------- */
+const NP=[4,5,6,8,10,12,16,20,24];
+function starPts(n,R,r,rot=0){return[...Array(2*n)].map((_,k)=>rad(50,50,k%2?r:R,k/(2*n)*Math.PI*2-Math.PI/2+rot))}
+function rosette(i,rising){const [d,m,l]=M[i],g=id(),n=rising?5:NP[i];
+ const defs=`<radialGradient id="${g}" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="${m}" stop-opacity=".6"/><stop offset="1" stop-color="#14112b"/></radialGradient>`;
+ const ri=n<=5?.45:n<=8?.62:.74;
+ let x=`<circle cx="50" cy="50" r="46" fill="url(#${g})"/><circle cx="50" cy="50" r="45" fill="none" stroke="${l}" stroke-width="1.2" opacity=".5"/>`;
+ x+=[...Array(n)].map((_,k)=>{const [a,b]=rad(50,50,42,k/n*Math.PI*2-Math.PI/2);return`<circle cx="${a}" cy="${b}" r="${n>16?.8:1.1}" fill="${l}" opacity=".8"/>`}).join('');
+ const s1=starPts(n,38,38*ri),s2=starPts(n,24,24*ri,Math.PI/n);
+ x+=`<polygon points="${poly(s1)}" fill="${m}" fill-opacity=".35" stroke="${l}" stroke-width="3.6" stroke-linejoin="round"/><polygon points="${poly(s1)}" fill="none" stroke="#14112b" stroke-width="1.3" stroke-linejoin="round"/>`;
+ x+=`<polygon points="${poly(s2)}" fill="${m}" stroke="${l}" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${poly(s2)}" fill="none" stroke="#14112b" stroke-width=".9" stroke-linejoin="round"/>`;
+ if(n>=12)x+=`<circle cx="50" cy="50" r="30" fill="none" stroke="${l}" stroke-width=".7" opacity=".6"/>`;
+ x+=`<circle cx="50" cy="50" r="${rising?7:5.5}" fill="${l}"/>`;
+ if(rising)x+=`<path d="M50 47 V54 M47 50 L50 46.5 53 50" stroke="#14112b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return shell(x,defs)}
+
+/* ---------- families ---------- */
+const F={
+ coins:{t:'Dawn Coins',s:'Minted coins in the card colours',draw:coin,rd:coinRise,
+  names:['Night','Amethyst','Garnet','Rose','Ember','Dawn','Pearl','Opal','Sunrise'],ar:['ليل','جَمَست','عقيق','وردة','جمرة','فجر','لؤلؤ','أوبال','شروق'],
+  line:i=>`A ${['deep navy','violet','wine red','rose','glowing orange','soft dawn orange','blush pearl','lilac opal','rose to orange sunrise'][i]} coin with the number struck in the middle. The material is the colour your card has reached.`,
+  idea:'The recovery chip, made ours: coins with ridged rims in the same colours as the quit card. The most familiar of the five; people know what it means right away.',
+  rise:'<b>Rise coin</b>, struck with an arrow instead of a number: earned 1, 3 and 7 days after coming back from a slip.',
+  pc:'Instantly understood and easy to build. Risk: coins are what every app does, so it feels the least special.'},
+ moon:{t:'Moon Phases',s:'From hilal to badr, then halos and orbits',draw:moon,rd:()=>moon(5,true),
+  names:['Hilal','Crescent','Half Moon','Gibbous','Full Moon','Halo','Equinox','Solstice','Full Orbit'],ar:['هلال','هلال متنامٍ','التربيع الأول','أحدب','بدر','هالة القمر','اعتدال','انقلاب','دورة كاملة'],
+  line:i=>['The first thin crescent, the hilal that opens every month.','The crescent grows: three nights of light.','Half the moon lit: one week, a quarter of the way to the full moon.','Almost full: two weeks of growing light.','The badr: a full moon. The moon takes 29.5 days to go from new to full and back, so 30 days is a whole lunar cycle.','A full moon with a halo ring: two full cycles.','The full moon with four marks for the seasons: a whole season, about 90 days.','Half a year: the sun\'s arc rises over the moon.','A full year: the Earth has gone all the way around the sun.'][i],
+  idea:'The moon grows with your streak, from a thin hilal on day one to the full badr at 30 days, which really is one lunar cycle. After that, halos, seasons and the sun\'s orbit. Deeply familiar in Arabic culture.',
+  rise:'<b>New Moon</b>: a dark moon with a bright rim. Every month starts again in the dark, and that is normal. The next hilal is one day away.',
+  pc:'Real meaning (30 days is a real cycle), beautiful in Arabic, and the kindest slip story. Risk: the first five tokens are all round moons, so the frames must carry the difference.'},
+ lights:{t:'Lights',s:'A spark grows into the sun',draw:light,rd:()=>light(4,true),
+  names:['Spark','Ember','Candle','Lantern','Torch','Lighthouse','Morning Star','Daybreak','Sun'],ar:['شرارة','جمرة','شمعة','فانوس','شعلة','منارة','نجمة الصبح','بزوغ الفجر','شمس'],
+  line:i=>['A single spark: the first light in the dark.','A small ember that keeps glowing.','A candle: a steady flame you can hold.','A lantern, like the fanous: light you can carry through the night.','A torch: bright enough to light the way for others.','A lighthouse: light that guides from far away.','The morning star, the last bright star before dawn.','Daybreak: the sun touches the horizon.','The sun: a whole year of light.'][i],
+  idea:'Each token is a brighter light, from a spark to the sun. It is the Earned Light rule made literal, and each tier has its own shape, so the shelf never looks repetitive.',
+  rise:'<b>Rekindled</b>: a fresh flame on a candle that went out, with a thin wisp of smoke. You lit it again.',
+  pc:'The clearest story of the five and the most varied shapes. Risk: more icon drawing to keep all nine equally polished.'},
+ gems:{t:'Gem Cuts',s:'A rough stone, cut and polished',draw:gem,rd:()=>gem(4,true),
+  names:['Onyx','Amethyst','Garnet','Ruby','Sunstone','Topaz','Morganite','Kunzite','Diamond'],ar:['جَزع','جَمَست','عقيق','ياقوت','حجر الشمس','توباز','مورغانيت','كونزيت','ألماس'],
+  line:i=>['A rough, uncut stone. Everything starts here.','Tumbled smooth: the first rough edges are gone.','A polished cabochon: smooth and glowing.','A step cut: clean lines appear.','A round brilliant: the first real sparkle.','A cushion cut: brighter and fuller.','An oval brilliant with light dancing on it.','A lilac stone with many facets.','A diamond with twelve-fold facets: a year of pressure turned into brilliance.'][i],
+  idea:'A stone that gets cut and polished over time: more facets and more sparkle at each milestone. A strong "you are being shaped" story that feels premium.',
+  rise:'<b>Mended Stone</b>: a stone whose cracks are filled with glowing light, inspired by kintsugi. The breaks become part of its beauty.',
+  pc:'Feels valuable, and the mended stone is the strongest slip metaphor. Risk: gems can read as luxury rather than recovery, and the colours stray furthest from the palette.'},
+ rosettes:{t:'Star Rosettes',s:'Geometric stars with Arabic star names',draw:rosette,rd:()=>rosette(4,true),
+  names:['Suhā','Mizar','Thurayyā','Dubhe','Deneb','Altair','Rigel','Vega','Sirius'],ar:['السُّها','المئزر','الثريّا','الدُّبّ','ذنب الدجاجة','النسر الطائر','رِجل الجبّار','النسر الواقع','الشِّعرى'],
+  line:i=>[`A 4-point star named after al-Suhā, the faint star Arabs used to test their eyesight: you have to look closely to see it.`,'A 5-point star: Mizar, al-miʾzar, the girdle star of the Great Bear.','A 6-point star: al-Thurayyā, the Pleiades, the seven stars that travel together.','An 8-point star: Dubhe, from al-dubb, the bear.','A 10-point star: Deneb, dhanab al-dajājah, the bright tail of the swan.','A 12-point star: Altair, al-nasr al-ṭāʾir, the flying eagle.','A 16-point star: Rigel, rijl al-jabbār, the giant\'s foot.','A 20-point star: Vega, al-nasr al-wāqiʿ, the eagle that has landed.','A 24-point star: Sirius, al-shiʿrā, the brightest star in the night sky.'][i],
+  idea:'Geometric star patterns from Islamic art, with more points at every milestone, each named after a star the Arabs named. Ties straight into Your Sky.',
+  rise:'<b>Rising Star</b>: a five-point rosette with an upward mark in the centre, earned when you come back after a slip.',
+  pc:'The most distinctive and the most culturally rooted, and it suits a geometric, code-drawn style. Risk: the meaning of each tier needs a line of text, so it is less obvious at a glance.'}};
+const S={fam:'moon',tier:4};
+const famEl=document.getElementById('fams');
+famEl.innerHTML=Object.entries(F).map(([k,f])=>`<button class="fam" data-k="${k}"><span style="width:46px;height:46px">${f.draw(4)}</span><span><b>${f.t}</b><span>${f.s}</span></span></button>`).join('');
+famEl.querySelectorAll('.fam svg').forEach(s=>{s.setAttribute('width',46);s.setAttribute('height',46)});
+const sz=(svg,w)=>svg.replace('<svg ',`<svg width="${w}" height="${w}" `);
+function render(){const f=F[S.fam],i=S.tier;
+ famEl.querySelectorAll('.fam').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===S.fam));
+ document.getElementById('bigsvg').innerHTML=sz(f.draw(i),200);
+ document.getElementById('when').textContent='Earned at '+DAYS[i];
+ document.getElementById('nm').textContent=f.names[i];
+ document.getElementById('arn').textContent=f.ar[i];
+ document.getElementById('line').textContent=f.line(i);
+ document.getElementById('tiers').innerHTML=f.names.map((n,k)=>`<button class="tier" data-i="${k}" aria-pressed="${k===i}">${sz(f.draw(k),56)}<b>${n}</b>${DAYS[k]}</button>`).join('');
+ document.getElementById('idea').textContent=f.idea;
+ document.getElementById('rise').innerHTML=f.rise;
+ document.getElementById('risesvg').innerHTML=sz(f.rd(),64);
+ document.getElementById('pc').textContent=f.pc;
+ const shelf=f.names.map((n,k)=>{const st=k<=4?'e':k==5?'n':'l';const svg=st=='e'?f.draw(k):st=='n'?nextRing(f.draw(k)):lockSlot(k);return`<div class="c ${st}">${sz(svg,62)}<span>${st=='l'?DAYS[k]:n}</span>${st=='n'?'<span>in 30 days</span>':''}</div>`}).join('');
+ document.getElementById('phone').innerHTML=`<div class="tb"><b>Profile</b><span class="av">A</span></div>
+  <div class="qc"><span class="pin">${sz(f.draw(4),44)}</span><div class="qh">Smoking</div><div class="cnt" id="cnt"><div><b>30</b><i>days</i></div><div><b>05</b><i>hrs</i></div><div><b>17</b><i>min</i></div><div><b>42</b><i>sec</i></div></div><div class="sm">Latest: ${f.names[4]} · Next: ${f.names[5]} at 60 days</div></div>
+  <div class="lab">Smoking tokens<span>5 of 9</span></div><div class="shelf">${shelf}</div>
+  <div class="lab">Comebacks</div><div class="combo">${sz(f.rd(),52)}<div><b>${riseName(S.fam)}</b><span>Earned for coming back after a slip. Kept forever.</span></div></div>`;
+}
+const riseName=k=>({coins:'Rise coin',moon:'New Moon',lights:'Rekindled',gems:'Mended Stone',rosettes:'Rising Star'})[k];
+famEl.addEventListener('click',e=>{const b=e.target.closest('.fam');if(!b)return;S.fam=b.dataset.k;render()});
+document.getElementById('tiers').addEventListener('click',e=>{const b=e.target.closest('.tier');if(!b)return;S.tier=+b.dataset.i;render();spin()});
+const big=document.getElementById('big');function spin(){big.classList.remove('flip');void big.offsetWidth;big.classList.add('flip')}
+big.addEventListener('click',spin);
+render();
+// live seconds on the quit card
+const t0=Date.now();setInterval(()=>{const c=document.getElementById('cnt');if(!c)return;const e=Math.floor((Date.now()-t0)/1000)+42,b=c.querySelectorAll('b');b[3].textContent=String(e%60).padStart(2,'0');b[2].textContent=String(17+Math.floor(e/60)%60).padStart(2,'0')},1000);
+</script>
+</body></html>

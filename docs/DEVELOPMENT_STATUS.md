@@ -2,6 +2,216 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Streak rewards: Dawn Badges and the corner pop-up (2026-12-05)
+Built from `docs/STREAK_REWARDS_DESIGN.md` (section 10 has the owner's redesign). Every span is counted in days (180 days, 365 days; owner choice), weeks for weekly habits; Further Than Ever uses the flag-and-trail coin from `docs/design/constellation-art-and-record-token.html`. Pictures are 1024 px, so they stay sharp at the 168 dp earned moment.
+- **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever); **Night Journey** coins for quit habits and **Dawn Badges** (Sun seal) for good habits, shipped as pictures exported unchanged from the approved sample `docs/design/dawn-coins-v2.html` (`composeResources/drawable/reward_*.webp`, 31 files, about 1 MB; the Night Journey label is drawn as text so it follows the language); the corner pop-up on Home's progress card (newest unseen reward, the one before peeking, a count; breathes and shines, still with reduced motion) that opens the rewards screen; the rewards screen (habits overview, each habit's nine coins or badges with the ones to come faded, comebacks and records, detail sheet with Play again); the full-screen earned moment, now played on the rewards screen; a Rewards row on Profile. English and Arabic text.
+- **Removed (owner, 2026-12-05):** constellations and their paintings, the Sand Bottle, the flip card.
+- **Verified:** `:shared:testAndroidHostTest` 872 tests, 0 failures; `:androidApp:assembleDebug`; on the Pixel 9 emulator (English and Arabic data): no pop-up on first launch, the corner pop-up with a count and the earlier reward peeking, the earned moments played in order from the rewards screen and the pop-up gone after Keep it, the overview, a habit's nine coins with the ones to come faded, comebacks and records, the Profile row.
+- **Unverified:** the owner's phone was not connected for this round; Arabic on a device; iOS.
+- **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), the share card (owner postponed it).
+
+## Streak rewards: design only (2026-12-03)
+
+Research and four reward directions (Dawn Tokens, Your Sky, Dawn Box, Milestone Moments) plus a recommended blend are in `docs/STREAK_REWARDS_DESIGN.md`, with an interactive prototype in `docs/design/streak-rewards-prototype.html`. **No app code yet:** waiting for the owner to choose a direction and answer the questions at the end of the doc.
+
+## Google sign-in button missing in release builds (2026-12-03, fixed)
+
+- **Bug:** after the R8 release work (#36) the sign-in screen showed only Facebook. The phone had the release APK.
+- **Cause:** release resource shrinking (`isShrinkResources = true`) removed the string `default_web_client_id`,
+  because `AndroidFirebaseConfig` reads it by name (`getIdentifier`) and the shrinker cannot see that. With an empty
+  web client id, `AndroidSocialSignIn.isAvailable(Google)` is false, so the button is hidden. Checked with
+  `aapt2 dump resources` on the installed APK: `google_api_key` and `project_id` were there, `default_web_client_id`
+  was not. Debug builds do not shrink, so they never had the bug. No Firebase or Google Cloud change was needed.
+- **Fix:** `androidApp/src/main/res/raw/keep.xml` keeps every string `AndroidFirebaseConfig` reads by name.
+  No unit test: the bug is in the build's resource shrinking, not in testable logic; the check is the resource dump of
+  the release APK below.
+- **Verification:** `:shared:testAndroidHostTest`, `:androidApp:assembleDebug` and `:androidApp:assembleRelease`
+  pass; `aapt2 dump resources` shows `default_web_client_id` in both the debug and the release APK. Debug build
+  installed on the owner's phone (data kept: the old release APK was signed with the same debug key). The owner
+  confirmed on the phone (2026-12-03) that the Google button shows and sign-in works.
+- iOS: not affected (no resource shrinking); Google and Facebook sign-in are not built on iOS yet
+  (`isAvailable` returns false in `PlatformModule.ios.kt`), unchanged.
+
+## Night sky background (2026-12-04)
+
+Owner-approved design (mock `docs/design/night-sky-background-mock.html` on `claude/streak-rewards-design-c06aaa`):
+the dark theme's solid navy background is replaced by a layered night sky. Code: `presentation/components/sky`
+(`NightSkyHost`, `FrostedBackdrop`, `SkyCopy`, pure math in `SkyMath.kt`), `navigation/RouteSky.kt`, platform ports
+`rememberDeviceTilt2D` (`DeviceTilt.*`) and `rememberPowerSaveMode` (`PowerSave.*`).
+
+- **Owner decisions (2026-12-04):** Balanced on Home and the tab pages, Quiet on text-heavy screens (Coach, Settings,
+  forms, details) and while a sheet is open, with the mock's numbers. Meteors every 9 to 20 s at random, at a random
+  place fully on screen, **on Quiet screens too** (owner answer in this session), never under reduced motion or
+  battery saver. Frosted plain cards, good-habit and event cards, the nav bar and the Coach input; quit cards stay
+  opaque. Depth from scroll (0.04 / 0.11 / 0.22) and tilt; still under reduced motion. Settings > Appearance >
+  "Night sky background", on by default, per device (`settings.night_sky` in `preferences`; no Room change).
+- **Choices made here (owner may change):** the four tab pages (Home, Quit, Build, Events) are Balanced, every other
+  route Quiet. The light theme has no sky. The sign-in screens keep their own solid background. Coach chat bubbles
+  and quick-action tiles stay solid (not in the frosted list). Battery saver also stops twinkles and tilt, not only
+  meteors. The middle and near star layers are recorded drawing layers moved by `graphicsLayer`, not bitmaps: a
+  full-resolution star bitmap would cost ~10 MB per layer; only the soft far layer is a cached bitmap (~3 MB per
+  strength at 1.25 px per dp).
+- **Bug found and fixed while checking on the phone:** fading layers with `graphicsLayer { alpha }` made Android keep
+  offscreen buffers (the middle layer is two screens tall), +47 MB graphics memory. With
+  `CompositingStrategy.ModulateAlpha` the sky's graphics memory is within noise of the sky switched off (129 MB on,
+  140 MB off in the same session).
+- **Frosted glass made visible (owner feedback 2026-12-04, "I don't feel anything is frosted"):** the glass first
+  blurred only the far layer at 14dp, so the visible stars vanished at the card edge and the cards read as solid.
+  Now the glass shows the whole sky (stars as soft 9dp blooms, near stars at a still light so the glass does not
+  repaint 20 times a second, dawn glow and hills), blurred 6dp, tint 50% (was 58%), painted cards at 62% (was 74%),
+  plus a faint white sheen along the top. Checked by screenshot on the phone (Home and Settings).
+- **Lighter, premium glass (owner feedback 2026-12-04: "heavier and a bit laggy", nav bar should show what goes
+  behind it, no glass on the prayer card, the boxes in the details screen had "a glow on top", should feel like
+  Apple designed it):**
+  - Cause of the lag: every frosted card redrew the whole sky (about 100 gradient stars) and ran its own blur on every
+    scroll frame and on every small tilt of the phone in the hand. Now the sky as frosted glass sees it is drawn
+    once into four small soft pictures (`drawFrostFar` per strength, `drawFrostStars` for the Quiet stars and the
+    Balanced extras; 0.75 px per dp, ~1 MB each), built with the far bitmaps off the main thread; a card only copies
+    its piece (one image draw), follows scroll but not tilt (a few dp, hidden by the frost), and needs no
+    RenderEffect, so it also looks frosted on Android below 12. Twinkles step 12 times a second (was 20).
+  - Nav bar: the pager is marked `frostSource` (its drawing recorded once into a `GraphicsLayer`) and the bar replays
+    it under an 18dp live blur over the frosted sky, so cards scrolling under the bar show through it, blurred.
+    Android 12+ and iOS (`backdropBlurSupported`); older Android shows the frosted sky only.
+  - Glass look: the top sheen is gone (it covered almost half of a small tile); the edge is now `frostRim`, a 0.8dp
+    hairline, white 24% at the top fading to 4%, like light catching the edge of a pane.
+  - The prayer card is no longer frosted (opaque, with its lift, as before the sky).
+  - Checked on the phone: Build tab (the water card shows blurred under the bar), Home (the prayer card's gold glow
+    under the bar), the good-habit details tiles (no glow). Scroll test on the debug build: 19 to 21% janky frames
+    (was 35%), graphics memory ~47 to 56 MB. Found while measuring: the tab pages draw about 60 frames a second at
+    rest with the sky on or off, from the water wave and prayer art loops (by design, not new).
+- **"Glass nav bar" setting (owner request 2026-12-04, answers: glass always, on by default):** Settings >
+  Appearance, under "Night sky background". On: the nav bar is frosted glass blurring the page under it with the
+  night sky on or off (dark theme; Android 12+ and iOS, older Android keeps the solid bar without the sky). Off: the
+  bar was glass only over the night sky (changed the same day: off is now always solid, see below). `AppSettings.glassNavBar`, key `settings.glass_nav_bar` in
+  `preferences` (per device, not synced; no Room change), `LocalGlassNavBar` from `NightSkyHost`; strings in English
+  and Arabic. Checked on the phone: sky off + switch on gives the glass bar over the Quit cards; both off gives the
+  solid bar; both switched back on afterwards. Light theme: not checked (the bar stays solid there by design).
+- **One-colour sky, and the switch alone decides the glass (owner, 2026-12-04, after seeing a preview on the phone):**
+  the sky is one flat Night Navy with only the stars and the faint milky band: the plum and rose nebula, the
+  top-to-bottom gradient, the dawn glow and hills at the bottom and the pink halos around stars are removed
+  (`SkyParams` keeps only star counts and the milky band's light; `MidStar` lost its glow, its random draw is kept
+  so every star stays in place). The nav bar is glass only while "Glass nav bar" is on, now also over the night
+  sky: off, it is solid with its shadow. Checked on the phone: sky on + switch off gives the solid bar, switch on
+  again gives the glass bar over the Build cards; 868 tests pass, `assembleDebug` passes.
+- **Verification:** `:shared:testAndroidHostTest` (868 tests, 0 failures; `NightSkyMathTest` adds 10) and
+  `:androidApp:assembleDebug` passed on Windows. **Installed on the owner's phone** (`installDebug`, then
+  `cmd package compile -m speed`) and checked by screenshot: Home (Balanced, nebula and stars through frosted cards
+  and nav bar, quit cards opaque), Coach (Quiet, frosted input, text reads), Settings (Quiet, frosted groups, the new
+  switch; off gives plain navy and keeps the scroll place, on brings the sky back), the account sheet stays solid.
+  Jank in a Home scroll test was not worse than with the sky off (35% vs 52% on this loaded debug build).
+  **Not checked on a device:** a meteor passing (random, 1.1 s), tilt depth, the slide copy mid-transition, the nav
+  bar on Android below 12 (should show the frosted sky only), Arabic/RTL screens. **iOS unverified** (not built; needs a Mac):
+  run `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` and the Xcode app; check Core Motion
+  tilt direction and Low Power Mode.
+
+## "Today" notification: rings (2026-12-03)
+
+The owner found the ongoing "Today" notification messy ("a pile of text upon each other") and chose option C of
+`docs/TODAY_NOTIFICATION_REDESIGN.md` (mockups in `docs/mockups/today-notification.html`).
+
+- **Built:** a progress ring per good habit in its card colour inside `DecoratedCustomViewStyle` (`TodayRemoteViews`,
+  `res/layout/notification_today_*`). Collapsed: title, "Next 8:40 PM" on the end side, small rings with the habit's
+  glyph. Expanded: up to two rows of four rings (count inside, name under; a ninth habit and beyond = one "+N" ring),
+  then next reminder, event and streak lines with small icons. Unfinished habits first, names with a capital first
+  letter. Removed: the ticking header countdown and the Android 17 `MetricStyle` path (`TodayMetricStyle.kt`,
+  `TodayMetric`, `TodayClock`), so every version has one look. New strings `todayRingMore`, `todayNextShort` (+ Arabic).
+- **Bug found and fixed while testing:** the first install showed no notification at all: the shade refused it
+  ("Error inflating class android.view.View") because the divider was a plain `View`, which `RemoteViews` does not
+  allow. It is a `FrameLayout` now.
+- **Verified:** `:shared:testAndroidHostTest` 861 tests, 0 failures (3 new in `TodaySummaryTest`: ring order and
+  names, "+N" after 8, no event or quit-habit name anywhere); `:androidApp:assembleDebug`; installed on the owner's
+  Oppo (ColorOS, Android 15, dark shade): collapsed and expanded both draw correctly, buttons kept.
+- **Unverified:** light shade, Arabic (right to left) and 5-8 habits on a real phone; other skins (One UI, MIUI).
+  ColorOS still shows "Just now" in the header (its own choice; `setShowWhen(false)` is set). Glyph bitmaps keep the
+  old shade's colour after a dark/light switch until the next refresh.
+- **iOS:** no change (iOS has no ongoing notification; `NoOpTodayPresenter`).
+- **Follow-up (2026-12-04, owner):** other-habit rings are Done Green like the app (`#4CC38A` / `#2F9E6B`); an
+  unrecognised habit shows its first letter in the collapsed ring (`TodayRing.initial`, `null` for an emoji); the
+  NixUra mark in every notification that shows it is the app icon's violet (`#A66BEA` dark, `#7E36C9` light,
+  `NixNotificationStyle.accentRes`). Verified: 862 tests, 0 failures; `assembleDebug`; on the Oppo (dark shade) with
+  7 habits: green rings, "D" initial, violet mark, two rows of rings (4 + 3) when expanded.
+- **Per-habit choice (2026-12-04, owner):** the good-habit sheet row was "Today on the lock screen: On/Off" and
+  switched the whole notification. It is now "Show in Today notification: On/Off" (Arabic «إظهارها في إشعار
+  «اليوم»») and leaves only that habit out: no ring, line, "next" or button for it. Stored on this phone
+  (`ReminderDeviceRepository.setShownInToday`, preferences keys `device.today.excluded.<id>`, never synced, no Room
+  change). Showing a habit while Today is off turns Today on. Settings keeps the switch for the whole notification.
+  Verified: 865 tests, 0 failures; `assembleDebug`; on the Oppo: Workout off → "0 of 6 done" without its ring, back
+  on → "0 of 7 done".
+
+## Settings: AI coach switch removed, usage stats moved (2026-12-03)
+
+Owner decisions (2026-12-03):
+
+- **AI coach:** signed-in users always get the real AI coach; there is no on/off switch. The consent is part of the
+  terms accepted at sign-up and sign-in: `AuthTermsNote` (`presentation/auth/AuthScreens.kt`) shows the agree line,
+  the Terms / Privacy links and `authAiNote` (what is sent to the AI) on both screens (Google or Facebook sign-in
+  can make an account from the sign-in screen). `AiMode` is now only Guest / On, read from the session;
+  `AppSettings.aiCoachConsent`, `SetAiConsentUseCase`, the consent sheet (`AiConsentContent`), `VoiceStage.NeedsConsent`
+  and their strings are gone. The old `settings.ai_coach` row is deleted on the next settings save. Users who had
+  turned the AI off now get it (owner accepted; the terms and privacy policy say so). Guests keep the offline coach
+  and see a "Get the AI coach" card on the coach welcome that opens sign-in.
+- **Usage stats:** the "Share anonymous usage stats" card left the Settings list. One quiet line with a switch sits
+  under Settings > Account > Legal > Privacy Policy (`UsageStatsOptOut` in `AccountScreens.kt`), because Play and EU
+  rules expect a way to turn analytics off. Still on by default.
+- **Legal text:** `docs/legal/TERMS_OF_USE.md` has a new item 4 "The AI coach" (later items renumbered),
+  `PRIVACY_POLICY.md` and `PLAY_DATA_SAFETY.md` give the new paths; both dated 3 December 2026. `LegalContent.kt` and
+  `hosting/public/*.html` regenerated. **Deployed 2026-12-04** with the owner's OK (`firebase deploy --only hosting
+  --project nixura`, after PR #39 merged); nixura.web.app/terms and /privacy now show the 3 December 2026 text.
+- **Verification:** `:shared:testAndroidHostTest` (858 tests, 0 failures) and `:androidApp:assembleDebug` passed on
+  Windows. **Checked on the owner's phone (2026-12-04, debug build via `installDebug`):** Settings no longer shows the
+  AI coach or usage-stats switches, the quiet usage-stats switch sits under Settings > Account > Privacy Policy, and
+  the AI note shows on the sign-up and sign-in screens (owner-confirmed). iOS not compiled (needs a Mac;
+  the change is in `commonMain` only).
+
+## Release readiness for Google Play (2026-12-01)
+
+Everything for the first Play release is ready; only the Play Console account (and the steps that need it, such as
+adding the Play signing key's fingerprints to Firebase) is left. The full list and order: `docs/PLAY_RELEASE.md`,
+"Where things stand".
+
+- **Done by the owner (2026-12-01):** upload key created with `tools\setup_upload_key.ps1`; `bundleRelease` is signed
+  with it (checked with `keytool -printcert`, owner "CN=Adham Elgendy, O=NixUra, C=EG"). Legal pages deployed; checked
+  live (HTTP 200): https://nixura.web.app/privacy, /terms, /delete-account.
+
+- **Bug fixed:** the in-app Privacy Policy and Terms showed the owner note "Have this policy reviewed by a lawyer
+  before release" to users. The notes are now `<!-- -->` comments in `docs/legal/*.md` (skipped by both generators).
+  A lawyer review is still the owner's call; it does not block Play.
+- **Legal web pages:** `tools/gen_legal_pages.py` builds `hosting/public/privacy.html`, `terms.html`,
+  `delete-account.html` from `docs/legal/*.md` (served as `/privacy`, `/terms`, `/delete-account`); the home page
+  links them. Checked in a local browser and live after the owner's deploy.
+- **Store listing:** `docs/store/LISTING.md` (English + Arabic, Play limits checked by `tools/check_listing.py`),
+  `docs/store/feature-graphic.png` (1024×500) and 1080×1920 screenshots (`docs/store/screenshots/en` 8,
+  `ar` 6) made by `tools/make_store_graphics.py` from `docs/screenshots`.
+- **Upload key:** `tools/setup_upload_key.ps1` creates `%USERPROFILE%\nixura-upload.jks` and writes the Gradle
+  settings; the owner types the password, it never goes into the repo.
+- **Checked on the phone with the R8 release build:** the AI coach answered a real signed-in message (so the AI reply
+  is no longer unverified); no errors in the log.
+- **Screenshots:** `docs/screenshots` now holds the latest set from the portfolio site (adham-portfolio,
+  `public/img/nixura`, 21 screens incl. the new widgets, milestones, slip support, event detail); the store slides are
+  built from them. `add-*`, `build-light`, `quit-light` and `sign-in` have no newer copy and are used only by the README.
+- **Known gaps (not blockers):** no baseline profile; the widgets slide shows Google's home-screen icons.
+
+## Release build: R8 and upload-key signing (2026-12-01)
+
+- `release` now has R8 (`isMinifyEnabled`, `isShrinkResources`) and signs with the Play upload key from
+  `~/.gradle/gradle.properties` (`nixuraUpload*`), else the debug key. `*.jks` / `*.keystore` are git-ignored.
+- **Verified:** `:androidApp:bundleRelease` and `:androidApp:assembleRelease` pass (12.5 MB APK, 31.3 MB debug).
+  Release APK installed on the owner's phone (Oppo Reno 10 5G): starts, reads the data, signed in, Settings shows
+  "Rate NixUra". One R8 rule was needed for review-ktx (`-dontwarn ...NoNullnessRewrite`).
+
+## Store rating card (2026-12-01)
+
+- **What:** Google Play's rating card after a good moment, plus Settings → About → "Rate NixUra". Rules and files in
+  `docs/PROJECT_CONTEXT.md`, "Store rating card". New dependency `com.google.android.play:review-ktx` 2.0.2.
+- **Verified:** `:shared:testAndroidHostTest` passes (9 new tests in `ReviewPromptTest`) and `:androidApp:assembleDebug`
+  passes. **Not checked on a device** (none connected). The Play card itself only shows for an app installed from
+  Google Play, so it can only be seen through the internal testing track or internal app sharing; a debug build shows
+  nothing (expected). The "Rate NixUra" row will open a "not found" Play page until the app is published.
+- **iOS:** `IosAppReview` (StoreKit) is **unverified** (needs a Mac: `:shared:compileKotlinIosSimulatorArm64`). The
+  Settings row stays hidden on iOS until `APP_STORE_ID` is set in that file.
+- **Release guide:** `docs/PLAY_RELEASE.md` (signing, R8, Firebase SHA-1 for the Play signing key, Play Console forms,
+  closed testing with 12 testers for 14 days for new personal accounts).
+
 ## Support after a slip (2026-11-28)
 
 - **What:** after "I slipped", a warm support sheet (comfort line that fits the numbers and the picked feeling, the

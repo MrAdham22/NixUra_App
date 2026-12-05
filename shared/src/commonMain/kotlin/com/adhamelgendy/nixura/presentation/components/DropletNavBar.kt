@@ -1,6 +1,9 @@
 package com.adhamelgendy.nixura.presentation.components
 
 import androidx.compose.ui.graphics.Color
+import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
+import com.adhamelgendy.nixura.presentation.components.sky.frostRim
+import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -70,6 +73,8 @@ fun DropletNavBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     reducedMotion: Boolean = false,
+    /** The pages under the bar: over the night sky the glass shows them blurred as they scroll by. */
+    behind: FrostSource? = null,
 ) {
     val c = Nix.colors
     val currentPosition by rememberUpdatedState(position)
@@ -96,19 +101,23 @@ fun DropletNavBar(
     val rim = c.accent.copy(alpha = if (c.isDark) 0.55f else 0.4f)
     val shape = RoundedCornerShape(24.dp)
 
+    // With the "Glass nav bar" setting the bar is frosted glass (no shadow: it would show through); otherwise solid and
+    // lifted, over the night sky too.
+    val frosted = behind != null
     Box(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .then(modifier) // after the outer padding, so measuring the bar (starter guide) gets the visible pill
-            .softLift(shape, Color.Black) // it floats over the cards scrolling behind it
+            .then(if (frosted) Modifier else Modifier.softLift(shape, Color.Black)) // it floats over the cards scrolling behind it
             .clip(shape)
-            .background(c.surface)
-            .border(1.dp, c.border, shape)
-            .padding(6.dp),
+            .then(if (frosted) Modifier else Modifier.background(c.surface))
+            .then(if (frosted) Modifier.frostRim(shape) else Modifier.border(1.dp, c.border, shape)),
     ) {
+        if (frosted) FrostedBackdrop(shape, c.surface, Modifier.matchParentSize(), behind = behind)
         Row(
             Modifier
+                .padding(6.dp)
                 .fillMaxWidth()
                 .drawBehind {
                     buildDroplet(

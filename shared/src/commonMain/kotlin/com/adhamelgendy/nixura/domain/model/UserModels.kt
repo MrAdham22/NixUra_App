@@ -21,17 +21,19 @@ data class AppSettings(
     val guideCompleted: Boolean = false,
     /** Anonymous usage stats (Firebase Analytics). On by default (owner decision 2026-11-23); per device, never synced. */
     val usageStatsEnabled: Boolean = true,
-    /**
-     * The real AI coach: `null` = not asked yet, `true` = the user agreed that messages and habit data go to online AI
-     * services, `false` = declined (offline coach only). Per device, never synced.
-     */
-    val aiCoachConsent: Boolean? = null,
     /** The opt-in "Today" notification on the lock screen. Per device, never synced. */
     val todayNotification: Boolean = false,
     /** Today also shows the longest quit streak, without a name. Off until the user asks for it. Per device. */
     val todayShowStreak: Boolean = false,
     /** Today was offered once, when a second good habit was added. Per device. */
     val todayOfferSeen: Boolean = false,
+    /** The night sky behind the app in the dark theme. On by default (owner decision 2026-12-04); per device, never synced. */
+    val nightSkyEnabled: Boolean = true,
+    /**
+     * The nav bar is frosted glass (the page blurred under it) with the night sky on or off, in the dark theme. On by
+     * default (owner decision 2026-12-04); off, the bar is solid, over the night sky too. Per device, never synced.
+     */
+    val glassNavBar: Boolean = true,
 )
 
 /** The language choice that follows the phone's language. */

@@ -41,6 +41,10 @@ class ReminderDeviceRepositoryImpl(private val dao: PreferenceDao) : ReminderDev
         if (day == null) dao.delete(KEY_TODAY_HIDDEN) else dao.upsertAll(listOf(PreferenceEntity(KEY_TODAY_HIDDEN, day.toString())))
     }
 
+    override suspend fun setShownInToday(habitId: Long, shown: Boolean) {
+        if (shown) dao.delete(TODAY_EXCLUDED_PREFIX + habitId) else dao.upsertAll(listOf(PreferenceEntity(TODAY_EXCLUDED_PREFIX + habitId, "1")))
+    }
+
     override suspend fun claimAction(token: String, nowEpochMillis: Long): Boolean = lock.withLock {
         val rows = dao.getAll()
         if (rows.any { it.key == HANDLED_PREFIX + token }) return@withLock false
@@ -60,6 +64,9 @@ class ReminderDeviceRepositoryImpl(private val dao: PreferenceDao) : ReminderDev
         },
         pausedUntilEpochMillis = map[KEY_PAUSED]?.toLongOrNull(),
         todayHiddenDay = map[KEY_TODAY_HIDDEN]?.toLongOrNull(),
+        todayExcluded = map.keys.filter { it.startsWith(TODAY_EXCLUDED_PREFIX) }
+            .mapNotNull { it.removePrefix(TODAY_EXCLUDED_PREFIX).toLongOrNull() }
+            .toSet(),
         snoozes = map.mapNotNull { (key, value) ->
             if (!key.startsWith(SNOOZE_PREFIX)) return@mapNotNull null
             val id = key.removePrefix(SNOOZE_PREFIX).toLongOrNull() ?: return@mapNotNull null
@@ -72,6 +79,7 @@ class ReminderDeviceRepositoryImpl(private val dao: PreferenceDao) : ReminderDev
         const val KEY_PAUSED = "device.reminders.paused_until"
         const val KEY_TODAY_HIDDEN = "device.today.hidden_day"
         const val SNOOZE_PREFIX = "device.reminders.snooze."
+        const val TODAY_EXCLUDED_PREFIX = "device.today.excluded."
         const val HANDLED_PREFIX = "device.reminders.handled."
         const val KEEP_MILLIS = 2 * 24 * 60 * 60_000L
     }

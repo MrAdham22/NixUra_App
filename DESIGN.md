@@ -10,6 +10,8 @@ colors:
   blush: "#E8BCB9"
   surface: "#262248"
   surface-raised: "#312C5A"
+  frost: "rgba(38, 34, 72, 0.5)"
+  frost-edge: "rgba(255, 255, 255, 0.24)"
   border: "rgba(255, 255, 255, 0.12)"
   text-primary: "#F6EFEE"
   text-secondary: "#D6CCD6"
@@ -218,8 +220,10 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 - **Midnight Purple** (`purple`) and **Deep Plum** (`plum`): the middle of the streak ramp, and Material container colours in dark theme.
 
 ### Neutral
-- **Night Navy** (`navy`): the dark-theme background, and primary text in light theme.
-- **Dusk Surface** (`surface`): cards, icon buttons, the nav bar, sheets.
+- **Night Navy** (`navy`): the dark-theme base under the night sky (and the whole background when the sky is off), and primary text in light theme.
+- **Night Sky** (dark theme, 2026-12-04; `components/sky/NightSky.kt`): the app-wide background: one flat Night Navy with three star layers (owner, 2026-12-04: no nebula, dawn glow, hills or pink halos) and a navy veil (85% to 0 over the top 120dp) so the status bar and titles read. See Elevation & Depth.
+- **Frost** (`frost`, Dusk Surface at 50% over the frosted sky; edged by `frostRim`, a 0.8dp hairline of white 24% at the top fading to 4% at the bottom, `frost-edge` is its top; no sheen over the face, it read as a glow on small tiles): plain cards, good-habit and event cards (their painting at 62%; not the prayer card), the nav bar and the Coach input over the sky.
+- **Dusk Surface** (`surface`): cards, icon buttons, the nav bar, sheets (solid wherever there is no sky: light theme, the setting off, sheets and dialogs).
 - **Raised Dusk** (`surface-raised`): fields, secondary buttons, unselected chips, progress tracks.
 - **Starlight Hairline** (`border`, white at 12%): the 1dp border on almost every surface.
 - **Moon White** (`text-primary`), **Haze** (`text-secondary`), **Fog** (`text-muted`): the three text levels on navy.
@@ -274,6 +278,16 @@ Screens respect the safe area on both phones (`WindowInsets.safeDrawing`; the to
 
 **Direction (owner, 2026-11-14): add soft shadows.** Cards should lift a little off the night with gentle, low-contrast shadows. On navy a black shadow barely shows, so a lifted card should pair a soft dark shadow with its hairline and, on streak cards, a faint glow tinted by the card's own colour. **First shipped (quit cards and the quit detail hero, 2026-11-14):** `habitCardLift` = a 12dp shadow with a black ambient shadow and a spot shadow tinted by the colour the card is growing into (the gradient's end), so even a day-0 navy card gets a faint purple lift; checked on a phone in dark and light theme. The card edge (`habitCardEdge`) is white at 24% on the darkest stages (luminance under 0.05), white at 14% on other light-ink cards and black at 10% on dark-ink cards. Since Phase 1 of the polish plan the same lift (`softLift`, `NixCard(lift = ...)`) is on good-habit cards and Home's today rows (glow = the card's fill colour) and event cards (neutral black). Other cards stay flat.
 
+### Night sky (owner-approved 2026-12-04)
+The dark theme sits on a layered night sky instead of flat navy (mock: `docs/design/night-sky-background-mock.html` on the streak-rewards design branch). The **Earned Light** rule still leads: the sky is dim and the quit cards stay the brightest thing on screen; they are never see-through.
+
+- **Layers:** far (flat navy, a faint milky band of dust, dim stars; a cached bitmap at about 1.25 px per dp), middle (brighter stars, a quarter warm) and near (a few twinkling stars with a soft white glow). One colour (owner, 2026-12-04): the mock's plum and rose nebula, the dawn glow and hills at the bottom and the pink halos around stars were removed.
+- **Strength:** **Balanced** on Home and the other tab pages (170 / 40 / 8 stars, milky band 0.8). **Quiet** on text-heavy screens (Coach chat, Settings, forms, details) and while a sheet is open (70 / 16 / 3 stars, milky band 0.35). The two cross-fade over 600ms.
+- **Depth:** layers move with scroll (far 0.04, middle 0.11, near 0.22 of the scroll) and tilt (3 / 7 / 14 dp at full tilt, accelerometer at a low rate, paused in the background). Screens slide over a still copy of the sky.
+- **Meteors:** a shooting star every 9 to 20 seconds at random, at a random place fully on screen, on every screen with the sky (owner, 2026-12-04).
+- **Still:** with "remove animations" the sky does not move or twinkle and shows no meteors; battery saver also stops meteors, twinkles and tilt.
+- **Switch:** Settings > Appearance > "Night sky background", on by default, per device. The light theme has no sky.
+
 ### Named Rules
 **The Lit From Within Rule.** Habit cards get their depth from their own light (gradient and corner glow) first. A shadow only supports it; it never replaces it.
 
@@ -303,13 +317,13 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 
 ### Cards / Containers
 - **Corner Style:** 22dp.
-- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape.
+- **Background:** Dusk Surface, or a custom painting (streak gradient, liquid fill, prayer scene) inside the same shape. Over the night sky, plain cards and the good-habit and event cards are **frosted** (`NixCard(frosted)`): the sky as frosted glass sees it (a soft nebula a touch richer, the milky band as haze, each star a small soft light with a brighter heart, the dawn glow), copied from small pre-frosted pictures so it looks the same on every Android version and on iOS and costs one image draw per card, then Frost; stars slide by under the glass as the page scrolls; the `frostRim` replaces the normal hairline and the lift shadow is dropped (it would show through). Quit cards and the prayer card stay opaque (their art is a scene of its own).
 - **Shadow Strategy:** see Elevation & Depth.
 - **Border:** 1dp hairline.
 - **Internal Padding:** 18dp (habit cards 20dp). A tappable card scales to 0.98 on press, and a long press opens its options with a firm haptic.
 
 ### Inputs / Fields
-- **Style:** Raised Dusk, a hairline, 14dp corners, 16dp by 14dp padding, Body text. The label sits above in Small Strong Haze, 6dp up. The placeholder is in Fog.
+- **Style:** Raised Dusk, a hairline, 14dp corners, 16dp by 14dp padding, Body text. The label sits above in Small Strong Haze, 6dp up. The placeholder is in Fog. The Coach chat input is frosted over the night sky (`NixTextField(frosted = true)`).
 - **Focus:** a rose cursor. There is no focus ring yet.
 - **Switch:** a 48 by 28dp pill track, rose when on, with a 24dp thumb that slides in 160ms.
 
@@ -321,7 +335,7 @@ Playful and physical: they dip under the finger and spring back, with no ripple.
 - **Dialogs with a wheel scroll**, so the buttons stay reachable on small screens and with large text.
 
 ### Navigation
-- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
+- **Droplet nav bar:** a floating pill (24dp corners, Dusk Surface, hairline, 6dp padding, the soft black `softLift` shadow; while the "Glass nav bar" setting is on (on by default, dark theme) it is frosted instead, with no shadow, and the glass shows the page scrolling under it under an 18dp live blur, over the night sky or plain navy, Android 12+ and iOS; older Android shows the frosted sky only, or the solid bar without the sky; with the setting off the bar is solid, over the night sky too) with 12dp outside margin. It floats over the tab pages: they run to the bottom edge of the screen, scroll behind the bar and show in the gap under it; `TabScreen` ends with `LocalFloatingBarInset` of space so the last card can scroll fully above it (owner, 2026-11-23). Items are at least 56dp tall with a 22dp icon over a small label. Muted by default, rose when selected. A liquid droplet follows the finger while the pages are dragged, stretches toward the new tab and settles with a small overshoot. With reduced motion it simply jumps.
 - **Top bar:** logo and "NixUra" on the left, avatar on the right. The avatar is a circle with a rose-to-orange gradient.
 - **Sheets:** bottom sheets with 28dp top corners and 22dp padding.
 
@@ -349,8 +363,8 @@ Each category has its own colour (`eventCategoryColor`): Personal rose, Travel w
 
 - **Small icon:** one colour, white on transparent, 24dp with 2-unit round lines (Android tints it). A good habit shows its card's glyph (`HabitTopic.icon()`, drawn by the same code). Water and prayer keep the drop and the arch with a star. A quit habit always shows the broken chain, never its category.
 - **NixUra mark (`ic_notification`, owner's choice 2026-11-22):** the logo's broken N with the spark "i", simplified for one colour. Used for Today, app messages, a bundle of several habits and a habit that is not recognised. No notification shows the leaf (cards keep it).
-- **Accent:** event wine, quit rose, coach and app amber, water blue, prayer gold, other good habits and Today blush.
-- **Today:** one silent row. Never an event's or a quit habit's name, never promoted.
+- **Accent:** event wine, quit rose, coach amber, water blue, prayer gold, other good habits with a glyph blush. The **NixUra mark** (Today, app messages, a bundle, an unrecognised habit) takes the app icon's violet (owner decision 2026-12-04): `#A66BEA` on the dark shade (the chain's lit edge), `#7E36C9` on the light one (its mid tone), `res/values*/colors_notification.xml`.
+- **Today:** one silent row. Never an event's or a quit habit's name, never promoted. Its middle is ours (`DecoratedCustomViewStyle`, the phone keeps the header and buttons): a progress ring per good habit in its card colour (water `#5BB6EC` / `#2E78C4`, prayer `#F1B451` / `#B5761A`, every other habit Done Green `#4CC38A` / `#2F9E6B` as in the app (owner decision 2026-12-04), dark / light shade, `res/values*/colors_today.xml`), unfinished habits first, names with a capital first letter. Collapsed: small rings with the glyph (an unrecognised habit shows its first letter, bold, in the ring colour) and "Next 8:40 PM" on the end side. Expanded: at most two rows of four (a notification cannot scroll sideways; owner decision 2026-12-03), then quiet lines with small icons for next, event and streak. No ticking countdown in the header.
 
 ## Calendars and time
 

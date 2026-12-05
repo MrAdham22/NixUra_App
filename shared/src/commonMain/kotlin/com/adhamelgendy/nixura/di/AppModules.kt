@@ -118,6 +118,12 @@ fun appModule() = module {
     }
     single { NotificationPlanner(get(), get(), get(), get()) }
     // Good-habit reminders (phase C): the words come from the app's Strings / ArabicStrings.
+    // Store rating card (the AppReviewGateway itself comes from each platform's module).
+    single<com.adhamelgendy.nixura.domain.review.ReviewPromptRepository> {
+        com.adhamelgendy.nixura.data.repository.ReviewPromptRepositoryImpl(get())
+    }
+    factory { com.adhamelgendy.nixura.domain.review.NoteGoalReachedUseCase(get(), get(), get()) }
+    factory { com.adhamelgendy.nixura.domain.review.OpenStoreListingUseCase(get(), get()) }
     single<com.adhamelgendy.nixura.domain.relapse.ComfortHistoryRepository> {
         com.adhamelgendy.nixura.data.repository.ComfortHistoryRepositoryImpl(get())
     }
@@ -131,9 +137,12 @@ fun appModule() = module {
     }
     single { com.adhamelgendy.nixura.domain.reminder.HabitReminderPlanner(get(), get(), get()) }
     single {
-        com.adhamelgendy.nixura.domain.notification.TodaySummaryBuilder(get()) { language ->
-            com.adhamelgendy.nixura.presentation.strings.stringsFor(language)
-        }
+        val topics: HabitTopicDetector = get()
+        com.adhamelgendy.nixura.domain.notification.TodaySummaryBuilder(
+            days = get(),
+            topicOf = topics::buildTopic,
+            copies = { language -> com.adhamelgendy.nixura.presentation.strings.stringsFor(language) },
+        )
     }
     single {
         NotificationSyncService(
@@ -169,8 +178,7 @@ fun appModule() = module {
     factory { SendCoachMessageUseCase(get(), get(), get(), get(), get(), get()) }
     // Real AI coach (through NixUra's Worker) and voice notes.
     factory { com.adhamelgendy.nixura.domain.usecase.BuildAiContextUseCase(get(), get(), get(), get(), get(), get()) }
-    factory { com.adhamelgendy.nixura.domain.usecase.ObserveAiModeUseCase(get(), get()) }
-    factory { com.adhamelgendy.nixura.domain.usecase.SetAiConsentUseCase(get()) }
+    factory { com.adhamelgendy.nixura.domain.usecase.ObserveAiModeUseCase(get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.GetAiQuotaUseCase(get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.UnderstandVoiceNoteUseCase(get(), get()) }
     factory { com.adhamelgendy.nixura.domain.usecase.ApplyCoachActionsUseCase(get(), get(), get(), get(), get()) }
@@ -204,11 +212,15 @@ fun appModule() = module {
     }
     viewModel { com.adhamelgendy.nixura.presentation.goodhabits.reminders.HabitRemindersViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.today.TodayViewModel(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get(), noteGoalReached = get(), appReview = get()) }
     viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get()) }
-    viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }
-    viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { SettingsViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
+    // Streak rewards: worked out from history; only "already shown" is stored (on this phone).
+    single<com.adhamelgendy.nixura.domain.reward.SeenRewardsRepository> { com.adhamelgendy.nixura.data.repository.SeenRewardsRepositoryImpl(get()) }
+    factory { com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase(get(), get(), get(), get()) }
+    viewModel { com.adhamelgendy.nixura.presentation.journey.JourneyViewModel(get(), get()) }
 }

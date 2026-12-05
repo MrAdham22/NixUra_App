@@ -68,6 +68,7 @@ fun SettingsScreen(navigator: Navigator) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val notificationAsk = rememberNotificationAsk()
     val capabilities = koinInject<ReminderCapabilities>()
+    val appReview = koinInject<com.adhamelgendy.nixura.domain.review.AppReviewGateway>()
     var resumeTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ } // re-read after the system dialog or settings
     val notificationsAllowed = remember(resumeTick) { capabilities.notificationsAllowed() }
@@ -161,6 +162,30 @@ fun SettingsScreen(navigator: Navigator) {
                 }
             }
         }
+        NixCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NixIconView(NixIcon.Sparkle, c.accent, size = 22.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(s.nightSkyTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                    Text(s.nightSkyHint, style = NixType.Small, color = c.textMuted)
+                }
+                Spacer(Modifier.width(8.dp))
+                NixSwitch(settings.nightSkyEnabled, vm::onNightSky)
+            }
+        }
+        NixCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NixIconView(NixIcon.Home, c.accent, size = 22.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(s.glassNavTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                    Text(s.glassNavHint, style = NixType.Small, color = c.textMuted)
+                }
+                Spacer(Modifier.width(8.dp))
+                NixSwitch(settings.glassNavBar, vm::onGlassNavBar)
+            }
+        }
 
         SectionLabel(s.notifications)
         NixCard {
@@ -217,31 +242,9 @@ fun SettingsScreen(navigator: Navigator) {
             }
         }
 
+        // The AI coach comes with an account and the usage-stats opt-out sits under Account > Privacy Policy
+        // (owner decision 2026-12-03), so this section holds only the data card.
         SectionLabel(s.privacyAndData)
-        NixCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                NixIconView(NixIcon.Sparkle, c.accent, size = 22.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s.aiSettingTitle, style = NixType.BodyStrong, color = c.textPrimary)
-                    Text(s.aiSettingHint, style = NixType.Small, color = c.textMuted)
-                }
-                Spacer(Modifier.width(8.dp))
-                NixSwitch(settings.aiCoachConsent == true, vm::onAiCoach)
-            }
-        }
-        NixCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                NixIconView(NixIcon.Shield, c.accent, size = 22.dp)
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(s.usageStatsToggle, style = NixType.BodyStrong, color = c.textPrimary)
-                    Text(s.usageStatsHint, style = NixType.Small, color = c.textMuted)
-                }
-                Spacer(Modifier.width(8.dp))
-                NixSwitch(settings.usageStatsEnabled, vm::onUsageStats)
-            }
-        }
         NixCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NixIconView(NixIcon.Archive, c.accent, size = 22.dp)
@@ -263,7 +266,7 @@ fun SettingsScreen(navigator: Navigator) {
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                // Info, not Sparkle: Sparkle already marks the AI coach row above.
+                // Info, not Sparkle: Sparkle is the AI coach's mark elsewhere in the app.
                 NixIconView(NixIcon.Info, c.accent, size = 22.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -272,6 +275,21 @@ fun SettingsScreen(navigator: Navigator) {
                 }
                 Spacer(Modifier.width(8.dp))
                 NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
+            }
+        }
+        // Opens the store page; hidden where there is none yet (iOS until the App Store id exists).
+        if (appReview.storeAvailable) {
+            NixCard(onClick = vm::onRateApp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NixIconView(NixIcon.Heart, c.accent, size = 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(s.rateAppTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                        Text(s.rateAppHint, style = NixType.Small, color = c.textMuted)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
+                }
             }
         }
         NixCard {

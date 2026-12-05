@@ -23,10 +23,10 @@ Approximate location (`ACCESS_COARSE_LOCATION`, UX phase C): read once on the de
 
 ## Account deletion
 - In-app path: Settings > Account > Delete account.
-- Web link: URL where `ACCOUNT_DELETION.md` is published (owner to host).
+- Web link: https://nixura.web.app/delete-account (built from `ACCOUNT_DELETION.md` by `tools/gen_legal_pages.py`).
 
 ## Other Play items for apps with accounts
-- Privacy policy URL (host `PRIVACY_POLICY.md`) in the store listing and inside the app.
+- Privacy policy URL: https://nixura.web.app/privacy (store listing); the app shows the same text in Settings > Account > Legal.
 - Provide a test account for app review (create one verified account; share its credentials in Play Console > App access).
 
 <!-- AGENT-4: user-generated chat content processed by Google Gemini via our server. -->
@@ -38,7 +38,7 @@ Google Calendar access is read-only and its token is not stored; the Notion toke
 ## Usage stats (Firebase Analytics, on by default since 2026-11-23)
 | Play category | Data type | Collected | Shared with third parties | Required or optional | Purpose |
 |---|---|---|---|---|---|
-| App activity | App interactions (screens viewed, a fixed list of actions such as "good habit logged") | Yes | No (Firebase acts as a service provider) | Optional: users can turn it off in Settings > Privacy | Analytics |
+| App activity | App interactions (screens viewed, a fixed list of actions such as "good habit logged") | Yes | No (Firebase acts as a service provider) | Optional: users can turn it off in Settings > Account (Share anonymous usage stats, under Privacy Policy) | Analytics |
 | Device or other IDs | Firebase app-instance id | Yes | No (service provider) | Optional (same switch) | Analytics |
 | App info and performance | Device model, OS and app version, session length | Yes | No (service provider) | Optional (same switch) | Analytics |
 

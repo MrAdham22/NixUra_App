@@ -1,6 +1,9 @@
 package com.adhamelgendy.nixura.presentation.goodhabits
 
 import com.adhamelgendy.nixura.domain.analytics.UsageStats
+import com.adhamelgendy.nixura.domain.review.AppReviewGateway
+import com.adhamelgendy.nixura.domain.review.NoAppReview
+import com.adhamelgendy.nixura.domain.review.NoteGoalReachedUseCase
 import com.adhamelgendy.nixura.domain.analytics.UsageAction
 import com.adhamelgendy.nixura.domain.analytics.NoUsageStats
 import com.adhamelgendy.nixura.domain.recognition.HabitTopic
@@ -88,6 +91,9 @@ data class GoodHabitsUiState(
     val errorMessage: String? = null,
 )
 
+/** Lets the goal animation play before the store's rating card covers the screen. */
+private const val RATING_CARD_DELAY_MILLIS = 1_500L
+
 class GoodHabitsViewModel(
     observeGoodHabits: ObserveGoodHabitsUseCase,
     private val createGoodHabit: CreateGoodHabitUseCase,
@@ -100,7 +106,13 @@ class GoodHabitsViewModel(
     private val themes: HabitThemeDetector? = null,
     /** Anonymous usage stats (fixed action names only). */
     private val usageStats: UsageStats = NoUsageStats,
+    /** Counts a reached goal toward the store's rating card; null in tests that do not need it. */
+    private val noteGoalReached: NoteGoalReachedUseCase? = null,
+    private val appReview: AppReviewGateway = NoAppReview,
 ) : ViewModel() {
+
+    /** Goals already counted for the rating card ("habitId:day"), so undo + redo does not count twice. */
+    private val countedGoals = HashSet<String>()
 
     private val transient = MutableStateFlow(GoodHabitsUiState())
 
@@ -141,6 +153,19 @@ class GoodHabitsViewModel(
         if (delta > 0) usageStats.logAction(UsageAction.GoodHabitLogged)
         if (delta < 0 && habit.todayCount > 0) usageStats.logAction(UsageAction.GoodHabitUnlogged)
         onSetCount(habitId, state.todayIndex, habit.todayCount + delta)
+        val reachesGoal = delta > 0 && habit.todayCount < habit.dailyTarget && habit.todayCount + delta >= habit.dailyTarget
+        if (reachesGoal && countedGoals.add("$habitId:${state.todayIndex}")) maybeAskForRating()
+    }
+
+    /** A good moment: the store's rating card may show, after the goal animation has played (see ReviewPromptPolicy). */
+    private fun maybeAskForRating() {
+        val note = noteGoalReached ?: return
+        viewModelScope.launch {
+            if (runCatching { note() }.getOrDefault(false)) {
+                delay(RATING_CARD_DELAY_MILLIS)
+                appReview.requestInAppReview()
+            }
+        }
     }
 
     fun onSetCount(habitId: Long, dayIndex: Long, count: Int) {

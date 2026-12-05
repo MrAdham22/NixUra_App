@@ -106,11 +106,6 @@ fun CoachScreen(navigator: Navigator) {
             vm.onActionsHandled()
         }
     }
-    if (state.consentFor != null) {
-        com.adhamelgendy.nixura.presentation.components.NixSheet(onDismiss = vm::onConsentDismissed) {
-            com.adhamelgendy.nixura.presentation.voice.AiConsentContent(onAgree = { vm.onConsent(true) }, onDecline = { vm.onConsent(false) })
-        }
-    }
     // Until the user writes something, a short welcome replaces the chat.
     val fresh = state.messages.none { it.role == CoachRole.USER } && !state.isTyping
 
@@ -134,7 +129,6 @@ fun CoachScreen(navigator: Navigator) {
             subtitle = when (state.aiMode) {
                 AiMode.On -> state.quota?.let { s.coachModeAiLeft(it.chatLeft) } ?: s.coachModeAi
                 AiMode.Guest -> s.coachModeGuest
-                AiMode.NeedsConsent, AiMode.Declined -> s.coachModeOfflineShort
             },
             onBack = { navigator.back() },
             onHistory = { navigator.push(Route.CoachHistory) },
@@ -169,6 +163,8 @@ fun CoachScreen(navigator: Navigator) {
                 suggestions = state.suggestions,
                 onSuggestion = ::send,
                 onWhatHappens = { input = s.coachWhatHappensPrefix },
+                // Guests get the offline coach; the AI comes with an account.
+                onSignIn = if (state.aiMode == AiMode.Guest) ({ navigator.push(Route.Auth.Login) }) else null,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
         } else {
@@ -247,6 +243,7 @@ fun CoachScreen(navigator: Navigator) {
                 placeholder = s.coachInputHint,
                 maxLength = 500,
                 modifier = Modifier.weight(1f),
+                frosted = true,
             )
             // Only Send here: the voice note (say habits to add) lives on Home, not in the chat.
             NixIconButton(
@@ -340,6 +337,7 @@ private fun CoachWelcome(
     suggestions: List<String>,
     onSuggestion: (String) -> Unit,
     onWhatHappens: () -> Unit,
+    onSignIn: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val s = LocalStrings.current
@@ -366,6 +364,20 @@ private fun CoachWelcome(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     WelcomeStat(s.coachStatBest, durationText(best.elapsed), Modifier.weight(1.4f))
                     WelcomeStat(s.coachStatHabits, habits.size.toString(), Modifier.weight(1f))
+                }
+            }
+        }
+        if (onSignIn != null) {
+            NixCard(onClick = onSignIn) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NixIconView(NixIcon.Sparkle, c.accent, size = 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(s.coachGuestAiTitle, style = NixType.BodyStrong, color = c.textPrimary)
+                        Text(s.coachGuestAiBody, style = NixType.Small, color = c.textMuted)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
                 }
             }
         }
@@ -434,7 +446,7 @@ private fun TypingDots() {
 
 /** Compact header: back button, title with the mode line underneath, chat history and new chat. */
 @Composable
-private fun CoachHeader(title: String, onBack: () -> Unit, onHistory: () -> Unit, onNewChat: () -> Unit, subtitle: String = LocalStrings.current.coachModeOfflineShort) {
+private fun CoachHeader(title: String, onBack: () -> Unit, onHistory: () -> Unit, onNewChat: () -> Unit, subtitle: String) {
     val c = Nix.colors
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
