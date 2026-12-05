@@ -1255,7 +1255,11 @@ object ArabicStrings : Strings() {
     override val journeyRecordQuote = "السقوط لم يكن النهاية. الطريق امتد هذه المرة أبعد من أي مرة سابقة، والرقم القديم لم يكن الحد."
     override val journeyProfileRow = "المكافآت"
     override val journeyEarnedOn: (String) -> String = { "نِيلت في $it" }
-    override fun journeyNext(coin: String, left: String): String = "التالية: $coin بعد ${afterPreposition(left)}"
+    override fun journeyNextMystery(left: String): String = "المكافأة التالية بعد ${afterPreposition(left)}"
+    override val journeyLockedName = "؟؟؟"
+    override val journeyMysteryMark = "؟"
+    override fun journeyLockedHint(span: String): String = "عند الوصول إلى $span"
+    override fun journeyLockedLabel(span: String): String = "مكافأة مقفلة، عند الوصول إلى $span"
     override fun journeyRecordSpan(from: String, to: String): String = "$from ← $to"
     override fun journeyEarnedCount(earned: Int, total: Int): String = "$earned من $total"
     override fun journeyPopupLabel(name: String, count: Int): String =

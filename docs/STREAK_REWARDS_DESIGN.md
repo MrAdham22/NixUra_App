@@ -271,6 +271,8 @@ The owner made a painted picture for every constellation in the list (19 picture
 - **Home:** a new reward pops up on the progress card's corner, half outside it, like a notification; a tap opens the rewards screen, which plays it.
 - **Exact art:** the app shows pictures exported from the sample, so it looks exactly like what the owner approved (owner, 2026-12-05).
 
+- **Rewards to come stay hidden (owner, 2026-12-05):** never shown faded. A dark "?" tile (`MysteryReward`) with only the aim ("Reach 30 days"); the next one glows; earning it is a reveal from "?" to the reward.
+
 ## 8. Build plan (2026-12-04)
 Development goes on this branch, brought up to date with `master`, and ends in one pull request. Each phase is built, tested and installed on the phone before the next.
 1. **Art pack.** Clean the 19 pictures (no text; 900 × 789 WebP, about 100 KB each) into Compose resources (`shared/src/commonMain/composeResources/drawable`), so iOS gets them too. For each picture, record its stars (x, y as a share of the picture), its lines and the order they light, in a domain catalogue. Split into a quit set and a good-habit set and fix their order.

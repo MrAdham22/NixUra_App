@@ -18,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -95,8 +97,7 @@ private fun HabitCard(journey: HabitJourney, onClick: () -> Unit) {
     NixCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val newest = journey.coins.lastOrNull()
-            val shown: Reward = newest ?: Reward.Coin(journey.nextCoin?.first ?: CoinTier.HILAL, 0)
-            RewardArt(journey.kind, shown, journey.weekly, 64.dp, earned = newest != null)
+            if (newest != null) RewardArt(journey.kind, newest, journey.weekly, 64.dp) else MysteryReward(64.dp, next = true)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.textMuted)
@@ -129,15 +130,26 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                 row.forEach { tier ->
                     val got = earned[tier]
-                    val reward = got ?: Reward.Coin(tier, 0)
-                    Column(
-                        Modifier.weight(1f).then(if (got != null) Modifier.pressable(haptic = true) { onOpen(got) } else Modifier),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        RewardArt(journey.kind, reward, journey.weekly, 72.dp, earned = got != null)
-                        Spacer(Modifier.height(6.dp))
-                        Text(s.coinName(journey.kind, tier), style = NixType.SmallStrong, color = if (got != null) c.textPrimary else c.textMuted, maxLines = 1)
-                        Text(s.rewardSpan(tier.units, journey.weekly), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                    val span = s.rewardSpan(tier.units, journey.weekly)
+                    if (got != null) {
+                        Column(Modifier.weight(1f).pressable(haptic = true) { onOpen(got) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                            RewardArt(journey.kind, got, journey.weekly, 72.dp)
+                            Spacer(Modifier.height(6.dp))
+                            Text(s.coinName(journey.kind, tier), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1)
+                            Text(span, style = NixType.Small, color = c.textMuted, maxLines = 1)
+                        }
+                    } else {
+                        // Not earned: no art, colour or name (owner), only what to aim for.
+                        val label = s.journeyLockedLabel(span)
+                        Column(
+                            Modifier.weight(1f).clearAndSetSemantics { contentDescription = label },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            MysteryReward(72.dp, next = tier == journey.nextCoin?.first)
+                            Spacer(Modifier.height(6.dp))
+                            Text(s.journeyLockedName, style = NixType.SmallStrong, color = c.textMuted, maxLines = 1)
+                            Text(s.journeyLockedHint(span), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                        }
                     }
                 }
             }
@@ -169,7 +181,7 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
 }
 
 private fun nextLine(s: Strings, journey: HabitJourney): String? =
-    journey.nextCoin?.let { (tier, left) -> s.journeyNext(s.coinName(journey.kind, tier), units(s, journey, left)) }
+    journey.nextCoin?.let { (_, left) -> s.journeyNextMystery(units(s, journey, left)) }
 
 /** A coin or badge, up close: its picture, words and date, with Play again. */
 @Composable
@@ -188,7 +200,7 @@ internal fun RewardMoment(journey: HabitJourney, reward: Reward, play: Int = 0) 
     val s = LocalStrings.current
     val c = Nix.colors
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.runtime.key(play) { SpinningCoin(journey.kind, reward, journey.weekly) }
+        androidx.compose.runtime.key(play) { SpinningCoin(journey.kind, reward, journey.weekly, fromMystery = true) }
         Spacer(Modifier.height(16.dp))
         Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
         Text(title(s, journey.kind, reward), style = NixType.Title, color = c.textPrimary, textAlign = TextAlign.Center)

@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -30,12 +29,13 @@ import org.jetbrains.compose.resources.painterResource
  * `reward_dawn_*` are the Sun seal Dawn Badges for good habits, `reward_night_*` the Night Journey coins for quit
  * habits; `reward_*_record` the Further Than Ever coin from docs/design/constellation-art-and-record-token.html), so the
  * app shows exactly what was chosen. Night Journey coins carry their label ("14 DAYS") as text drawn
- * here, so it follows the app language and digits. [earned] false shows a faded coin still to come.
+ * here, so it follows the app language and digits. Only earned rewards are drawn: one still to come is a
+ * [MysteryReward].
  */
 @Composable
-fun RewardArt(kind: HabitKind, reward: Reward, weekly: Boolean, size: Dp, modifier: Modifier = Modifier, earned: Boolean = true) {
+fun RewardArt(kind: HabitKind, reward: Reward, weekly: Boolean, size: Dp, modifier: Modifier = Modifier) {
     val key = artKey(kind, reward, weekly)
-    Box(modifier.size(size).graphicsLayer { alpha = if (earned) 1f else 0.32f }) {
+    Box(modifier.size(size)) {
         Res.allDrawableResources[key]?.let { Image(painterResource(it), contentDescription = null, modifier = Modifier.fillMaxSize()) }
         // The record coin (the trail past the old flag) has no label, as in its sample.
         if (kind == HabitKind.QUIT && reward !is Reward.Record) NightLabel(reward, weekly, size)
