@@ -228,10 +228,10 @@ both platform modules. No Room change. Details: `docs/ux-upgrade/A2-app-shortcut
 
 ## Streak rewards (2026-12-05)
 Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/reward` (pure, tested in `RewardRulesTest`) and `presentation/journey`.
-- **Derived, not stored.** `HabitHistories` turns a quit habit's events or a good habit's day logs into one shape (`HabitHistory`: streak runs, star days, current streak); `RewardRules` works out coins, comebacks, Further Than Ever and the sky from it. A new kind of habit needs only a new adapter. No Room change (still v10) and no new sync: rewards follow the history that already syncs.
+- **Derived, not stored.** `HabitHistories` turns a quit habit's events or a good habit's day logs into one shape (`HabitHistory`: streak runs, current streak); `RewardRules` works out coins, comebacks and Further Than Ever from it. A new kind of habit needs only a new adapter. No Room change (still v10) and no new sync: rewards follow the history that already syncs.
 - **Stored:** only which rewards already had their earned moment (`SeenRewardsRepository`, preferences key `rewards.seen`, this phone only). On the first run after the update everything already earned counts as seen.
-- **Constellations:** `ConstellationId` holds each painting's real constellation (star positions as % of the 1200 × 675 picture and the painted lines). Stars light outward from star 0 along the lines. Art: `composeResources/drawable/constellation_<id>.webp` (owner's paintings, 18; Orion has no painting yet).
-- **Entry:** the back of Home's progress card (`JourneyFlipCard`); `Route.Journey(focusKey)` is a pushed screen, not a tab (the bar already has five items).
+- **Art:** `RewardArt` shows `composeResources/drawable/reward_night_*` (quit, Night Journey) and `reward_dawn_*` (good, Dawn Badges, Sun seal; `dawn_week_*` for weekly habits), exported unchanged from `docs/design/dawn-coins-v2.html`. To change a badge, change the sample and export again.
+- **Entry:** a pop-up on the corner of Home's progress card when something new is earned (`ProgressCardWithRewards`), and a Rewards row on Profile; `Route.Journey(focusKey)` is a pushed screen, not a tab.
 
 ## Store rating card (2026-12-01)
 

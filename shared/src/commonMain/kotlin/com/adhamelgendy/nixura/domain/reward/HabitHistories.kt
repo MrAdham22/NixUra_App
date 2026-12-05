@@ -26,7 +26,7 @@ object HabitHistories {
         }
         start?.let { periods += it..maxOf(it, nowMillis) }
         val runs = periods.map { p -> StreakRun((1..(p.last - p.first) / DAY_MILLIS).map { dayOf(p.first + it * DAY_MILLIS) }) }
-        return HabitHistory(runs, runs.flatMap { it.unitDays }, if (start != null) runs.last().units else 0)
+        return HabitHistory(runs, if (start != null) runs.last().units else 0)
     }
 
     /** Daily good habit: runs of days in a row on which the day's target was reached. */
@@ -35,10 +35,10 @@ object HabitHistories {
         val done = item.logs.filter { it.count >= target }.map { it.dayIndex }.filter { it <= today }.sorted()
         val runs = consecutive(done, step = 1)
         val current = runs.lastOrNull()?.takeIf { it.unitDays.last() >= today - 1 }?.units ?: 0
-        return HabitHistory(runs, done, current)
+        return HabitHistory(runs, current)
     }
 
-    /** Weekly good habit: runs of weeks in a row whose goal was met; every day done is a star. */
+    /** Weekly good habit: runs of weeks in a row whose goal was met. */
     fun goodWeekly(item: GoodHabitWithLogs, weeklyTarget: Int, today: Long, createdDay: Long): HabitHistory {
         val w = WeeklyGoalCalculator
         val counts = item.logs.associate { it.dayIndex to it.count }
@@ -49,8 +49,7 @@ object HabitHistories {
             .toList()
         // A week counts on its last day, or today while it is still running.
         val runs = consecutive(metWeeks, step = w.DAYS_IN_WEEK.toLong()).map { run -> StreakRun(run.unitDays.map { minOf(it + 6, today) }) }
-        val stars = counts.filter { (day, count) -> count > 0 && day in createdDay..today }.keys.sorted()
-        return HabitHistory(runs, stars, w.currentStreakWeeks(counts, weeklyTarget, today, createdDay))
+        return HabitHistory(runs, w.currentStreakWeeks(counts, weeklyTarget, today, createdDay))
     }
 
     private fun consecutive(sorted: List<Long>, step: Long): List<StreakRun> = buildList {

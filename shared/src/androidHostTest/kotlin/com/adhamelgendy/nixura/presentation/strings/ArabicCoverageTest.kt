@@ -51,19 +51,17 @@ class ArabicCoverageTest {
         samples.forEach { (ar, en) -> assertTrue(ar != en, "still English: $en") }
     }
 
-    /** Streak rewards: every coin, comeback and constellation text, in both kinds of habit. */
+    /** Streak rewards: every coin and comeback text, in both kinds of habit. */
     private fun rewardSamples(a: Strings, e: Strings): List<Pair<String, String>> = buildList {
         val kinds = com.adhamelgendy.nixura.domain.reward.HabitKind.entries
         kinds.forEach { k ->
             com.adhamelgendy.nixura.domain.reward.CoinTier.entries.forEach { add(a.coinName(k, it) to e.coinName(k, it)); add(a.coinQuote(k, it) to e.coinQuote(k, it)) }
             add(a.comebackName(k) to e.comebackName(k)); add(a.comebackQuote(k) to e.comebackQuote(k))
         }
-        com.adhamelgendy.nixura.domain.reward.ConstellationId.entries.forEach {
-            add(a.constellationName(it) to e.constellationName(it)); add(a.constellationMeaning(it) to e.constellationMeaning(it))
-            add(a.constellationStory(it) to e.constellationStory(it))
-        }
-        add(a.journeyStarsLit(3) to e.journeyStarsLit(3)); add(a.journeyEarnedOn("x") to e.journeyEarnedOn("x"))
-        add(a.journeyNext("x", "y") to e.journeyNext("x", "y")); add(a.journeySummary(2, 1) to e.journeySummary(2, 1))
+        add(a.journeyEarnedOn("x") to e.journeyEarnedOn("x")); add(a.journeyNext("x", "y") to e.journeyNext("x", "y"))
+        add(a.journeyEarnedCount(2, 9) to e.journeyEarnedCount(2, 9)); add(a.journeyPopupLabel("x", 1) to e.journeyPopupLabel("x", 1))
+        add(a.journeyPopupLabel("x", 3) to e.journeyPopupLabel("x", 3))
+        listOf(1, 14, 180, 365).forEach { add(a.rewardSpan(it, false) to e.rewardSpan(it, false)); add(a.rewardSpan(it, true) to e.rewardSpan(it, true)) }
     }
 
     /** Phase C: every reminder text the notifications use (they are functions, so the getter scan misses them). */

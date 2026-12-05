@@ -46,31 +46,10 @@ class RewardRulesTest {
     }
 
     @Test
-    fun starsFillTheFiguresInOrderAndFinishOnTheLastStar() {
-        val quitSky = ConstellationCatalog.quitSky
-        val days = (1L..quitSky[0].size + 2L).toList()
-        val (sky, figures) = RewardRules.sky(days, HabitKind.QUIT, firstComeback = null)
-        assertEquals(listOf(quitSky[0]), sky.finished)
-        assertEquals(quitSky[1], sky.current)
-        assertEquals(2, sky.lit)
-        assertEquals(quitSky[0].size.toLong(), figures.single().day)
-    }
-
-    @Test
-    fun theFirstComebackLightsThePhoenixForQuitHabitsOnly() {
-        assertEquals(listOf(ConstellationId.PHOENIX), RewardRules.sky(emptyList(), HabitKind.QUIT, 7L).first.finished)
-        assertTrue(RewardRules.sky(emptyList(), HabitKind.GOOD, 7L).first.finished.isEmpty())
-    }
-
-    @Test
-    fun everyConstellationIsOneConnectedFigureAndTheSkiesNeverShare() {
-        ConstellationId.entries.forEach { c ->
-            assertEquals(c.size, c.lightingOrder.toSet().size, "${c.name} has stars no painted line reaches")
-            assertTrue(c.stars.all { it.x in 0f..100f && it.y in 0f..100f })
-        }
-        val quit = ConstellationCatalog.quitSky + ConstellationCatalog.comeback
-        assertTrue(quit.intersect(ConstellationCatalog.goodSky.toSet()).isEmpty())
-        assertEquals(ConstellationId.entries.toSet(), (quit + ConstellationCatalog.goodSky).toSet())
+    fun rewardsComeOutInTheOrderTheyWereEarned() {
+        val got = RewardRules.rewardsOf(HabitHistory(runs(5, 3, 40), currentUnits = 40))
+        assertEquals(got.sortedBy { it.day }, got)
+        assertTrue(got.any { it is Reward.Comeback } && got.any { it is Reward.Record })
     }
 
     @Test
@@ -82,7 +61,6 @@ class RewardRulesTest {
         val history = HabitHistories.quit(events, nowMillis = 5 * day, dayOf = dayOf)
         assertEquals(listOf(3, 1), history.runs.map { it.units })
         assertEquals(1, history.currentUnits)
-        assertEquals(4, history.starDays.size)
     }
 
     @Test
@@ -97,7 +75,7 @@ class RewardRulesTest {
 
     @Test
     fun theNextCoinSkipsCoinsAlreadyEarned() {
-        val journey = HabitJourney(1, HabitKind.QUIT, "x", false, listOf(Reward.Coin(CoinTier.HILAL, 1), Reward.Coin(CoinTier.GHURAR, 3)), Sky(emptyList(), null, 0), currentUnits = 1)
+        val journey = HabitJourney(1, HabitKind.QUIT, "x", false, listOf(Reward.Coin(CoinTier.HILAL, 1), Reward.Coin(CoinTier.GHURAR, 3)), currentUnits = 1)
         assertEquals(CoinTier.WEEK to 6, journey.nextCoin)
         assertNull(journey.copy(rewards = CoinTier.entries.map { Reward.Coin(it, 0) }, currentUnits = 400).nextCoin)
         assertEquals("q1:coin:HILAL", journey.keyOf(journey.rewards.first()))

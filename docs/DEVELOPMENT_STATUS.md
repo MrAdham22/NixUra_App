@@ -2,13 +2,13 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
-## Streak rewards: built and tried on the phone (2026-12-05)
-Built on branch `claude/streak-rewards-design-c06aaa` from the design in `docs/STREAK_REWARDS_DESIGN.md` (section 9 lists what changed from the plan).
-- **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever, Sand Bottle layers, constellations, Phoenix), the 18 owner paintings with their real constellations mapped (141 stars), the Journey screen (all skies, each habit's sky, figures, coins, bottle, detail sheets with Play again), the full-screen earned moment (once, "Keep it", reduced motion respected) and the flip card on Home. English and Arabic text.
-- **Verified:** `:shared:testAndroidHostTest` 874 tests, 0 failures (new `RewardRulesTest`, 9 tests; `ArabicCoverageTest` covers every new text); `:androidApp:assembleDebug`; installed on the owner's Oppo with real data (15 coins, 9 constellations): no pop-ups on the first launch (earned rewards counted as seen), the flip and back face, the Journey overview and one habit's page (paintings, coins, bottle), the coin sheet and the Phoenix sheet (stars light, then the painting fades in).
-- **Bug found and fixed on the phone:** on the back of the card the sky was taller than the space left and covered the "Next" line. `ConstellationSky` no longer forces full width; `aspectRatio` alone picks the largest 16:9 that fits.
-- **Unverified:** a new earned moment appearing live (needs a reward earned after the update), Arabic on the phone, reduced motion, iOS.
-- **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), a Profile card, the share card (owner postponed it). Orion waits for its painting.
+## Streak rewards: Dawn Badges and the corner pop-up (2026-12-05)
+Built from `docs/STREAK_REWARDS_DESIGN.md` (section 10 has the owner's redesign). Every span is counted in days (180 days, 365 days; owner choice), weeks for weekly habits; Further Than Ever uses the flag-and-trail coin from `docs/design/constellation-art-and-record-token.html`. Pictures are 1024 px, so they stay sharp at the 168 dp earned moment.
+- **Done:** reward rules in `domain/reward` (coins, comeback tokens, Further Than Ever); **Night Journey** coins for quit habits and **Dawn Badges** (Sun seal) for good habits, shipped as pictures exported unchanged from the approved sample `docs/design/dawn-coins-v2.html` (`composeResources/drawable/reward_*.webp`, 31 files, about 1 MB; the Night Journey label is drawn as text so it follows the language); the corner pop-up on Home's progress card (newest unseen reward, the one before peeking, a count; breathes and shines, still with reduced motion) that opens the rewards screen; the rewards screen (habits overview, each habit's nine coins or badges with the ones to come faded, comebacks and records, detail sheet with Play again); the full-screen earned moment, now played on the rewards screen; a Rewards row on Profile. English and Arabic text.
+- **Removed (owner, 2026-12-05):** constellations and their paintings, the Sand Bottle, the flip card.
+- **Verified:** `:shared:testAndroidHostTest` 872 tests, 0 failures; `:androidApp:assembleDebug`; on the Pixel 9 emulator (English and Arabic data): no pop-up on first launch, the corner pop-up with a count and the earlier reward peeking, the earned moments played in order from the rewards screen and the pop-up gone after Keep it, the overview, a habit's nine coins with the ones to come faded, comebacks and records, the Profile row.
+- **Unverified:** the owner's phone was not connected for this round; Arabic on a device; iOS.
+- **Not built yet:** sounds (free licensed sounds to be chosen with the owner), the "new coin" notification (must use `OutsideAppPrivacy`), the share card (owner postponed it).
 
 ## Streak rewards: design only (2026-12-03)
 

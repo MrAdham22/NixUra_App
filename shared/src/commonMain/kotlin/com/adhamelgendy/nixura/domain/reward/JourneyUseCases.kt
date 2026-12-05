@@ -40,8 +40,7 @@ class ObserveJourneysUseCase(
     }
 
     private fun journey(id: Long, kind: HabitKind, name: String, weekly: Boolean, history: HabitHistory): HabitJourney {
-        val (rewards, sky) = RewardRules.rewardsOf(history, kind)
-        return HabitJourney(id, kind, name, weekly, rewards, sky, history.currentUnits)
+        return HabitJourney(id, kind, name, weekly, RewardRules.rewardsOf(history), history.currentUnits)
     }
 
     private fun minuteTicks() = flow {

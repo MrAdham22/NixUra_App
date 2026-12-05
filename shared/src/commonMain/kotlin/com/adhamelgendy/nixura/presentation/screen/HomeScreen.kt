@@ -158,9 +158,9 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Loading -> HomeSkeleton()
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
-                        // The back of this card is the way into the rewards (Journey).
-                        com.adhamelgendy.nixura.presentation.journey.JourneyFlipCard(onOpenJourney = { navigator.push(Route.Journey()) }) { flip, onFlip ->
-                            ProgressCard(stats, onOpen = { scoreSheet = it }, onFlip = onFlip, modifier = flip)
+                        // A new reward pops up on this card's corner; a tap opens the rewards screen.
+                        com.adhamelgendy.nixura.presentation.journey.ProgressCardWithRewards(onOpenRewards = { navigator.push(Route.Journey()) }) {
+                            ProgressCard(stats, onOpen = { scoreSheet = it })
                         }
 
                         if (good.habits.isNotEmpty()) {
@@ -283,10 +283,10 @@ private fun StartRow(icon: NixIcon, label: String, tint: Color, onClick: () -> U
 
 /** Two rings with Momentum in the middle. Every part opens the explanation of its number. */
 @Composable
-private fun ProgressCard(stats: ProfileStats, onOpen: (ScoreKind) -> Unit, onFlip: () -> Unit, modifier: Modifier = Modifier) {
+private fun ProgressCard(stats: ProfileStats, onOpen: (ScoreKind) -> Unit) {
     val s = LocalStrings.current
     val c = Nix.colors
-    NixCard(modifier.fillMaxWidth().guideTarget(GuideTarget.Progress), onClick = onFlip) {
+    NixCard(Modifier.fillMaxWidth().guideTarget(GuideTarget.Progress)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(128.dp).pressable(pressedScale = 0.95f, haptic = true) { onOpen(ScoreKind.Momentum) },
@@ -302,9 +302,8 @@ private fun ProgressCard(stats: ProfileStats, onOpen: (ScoreKind) -> Unit, onFli
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ScoreLegend(s.quitScoreTitle, stats.quitScore, c.accentWarm) { onOpen(ScoreKind.BreakingFree) }
                 ScoreLegend(s.disciplineScoreTitle, stats.disciplineScore, c.positive) { onOpen(ScoreKind.Discipline) }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stats.disciplineDelta?.let { s.momentumDelta(it) }.orEmpty(), style = NixType.Small, color = c.textMuted, modifier = Modifier.weight(1f).padding(top = 4.dp))
-                    com.adhamelgendy.nixura.presentation.journey.JourneyFlipButton(onFlip)
+                stats.disciplineDelta?.let {
+                    Text(s.momentumDelta(it), style = NixType.Small, color = c.textMuted, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }

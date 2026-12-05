@@ -3,8 +3,6 @@ package com.adhamelgendy.nixura.presentation.journey
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adhamelgendy.nixura.domain.reward.CoinTier
 import com.adhamelgendy.nixura.domain.reward.HabitJourney
 import com.adhamelgendy.nixura.domain.reward.HabitKind
 import com.adhamelgendy.nixura.domain.reward.Reward
@@ -43,7 +43,10 @@ import com.adhamelgendy.nixura.presentation.util.forDisplay
 import com.adhamelgendy.nixura.presentation.util.formatDate
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Where the rewards live: every habit's sky, coins and Sand Bottle. Opened from the back of Home's progress card. */
+/**
+ * Where the rewards live: every habit's coins (Night Journey) or badges (Dawn Badges), with comebacks and records.
+ * Opened from the pop-up on Home's progress card (new rewards play first) or from Profile.
+ */
 @Composable
 fun JourneyScreen(focusKey: String?, navigator: Navigator) {
     val vm: JourneyViewModel = koinViewModel()
@@ -59,16 +62,17 @@ fun JourneyScreen(focusKey: String?, navigator: Navigator) {
             return@SubScreen
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(s.journeyAllSkies, journey == null) { selected = null }
+            Chip(s.journeyAll, journey == null) { selected = null }
             state.journeys.forEach { j -> Chip(j.name.forDisplay(), j.key == selected) { selected = j.key } }
         }
         if (journey == null) {
-            state.journeys.forEach { j -> SkyCard(j, onClick = { selected = j.key }) }
+            state.journeys.forEach { j -> HabitCard(j, onClick = { selected = j.key }) }
         } else {
-            HabitJourneyContent(journey) { open = journey to it }
+            HabitRewards(journey) { open = journey to it }
         }
     }
     open?.let { (j, reward) -> RewardSheet(j, reward, onDismiss = { open = null }) }
+    EarnedMomentHost(vm, state.moments)
 }
 
 @Composable
@@ -83,88 +87,91 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
     ) { Text(label, style = NixType.SmallStrong, color = if (active) c.textPrimary else c.textSecondary, maxLines = 1) }
 }
 
-/** One habit in the overview: the figure it is drawing (or its last one), and what it has earned. */
+/** One habit in the overview: its newest reward, how many it has, what comes next, and the row of what it earned. */
 @Composable
-private fun SkyCard(journey: HabitJourney, onClick: () -> Unit) {
-    val s = LocalStrings.current
-    NixCard(Modifier.fillMaxWidth(), onClick = onClick) {
-        Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = Nix.colors.textMuted)
-        Text(journey.name.forDisplay(), style = NixType.Heading, color = Nix.colors.textPrimary, maxLines = 1)
-        Spacer(Modifier.height(10.dp))
-        SkyOf(journey)
-        Spacer(Modifier.height(8.dp))
-        Text(s.journeySummary(journey.coins.size, journey.sky.finished.size), style = NixType.Small, color = Nix.colors.textSecondary)
-    }
-}
-
-/** The figure being drawn, or the last finished one once the sky is complete. */
-@Composable
-internal fun SkyOf(journey: HabitJourney, modifier: Modifier = Modifier) {
-    val sky = journey.sky
-    val id = sky.current ?: sky.finished.lastOrNull()
-    if (id != null) ConstellationSky(id, if (sky.current != null) sky.lit else id.size, modifier)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun HabitJourneyContent(journey: HabitJourney, onOpen: (Reward) -> Unit) {
+private fun HabitCard(journey: HabitJourney, onClick: () -> Unit) {
     val s = LocalStrings.current
     val c = Nix.colors
-    val sky = journey.sky
-    NixCard(Modifier.fillMaxWidth()) {
-        SkyOf(journey)
-        Spacer(Modifier.height(12.dp))
-        when {
-            sky.current == null -> Text(s.journeySkyComplete, style = NixType.Body, color = c.textPrimary)
-            sky.lit == 0 -> Text(s.journeyFirstStar, style = NixType.Body, color = c.textSecondary)
-            else -> {
-                Text(s.journeyNewConstellation, style = NixType.Heading, color = c.textPrimary)
-                Text(s.journeyStarsLit(sky.lit) + " · " + s.journeyShapeHint, style = NixType.Small, color = c.textSecondary)
-            }
-        }
-    }
-
-    val figures = journey.rewards.filterIsInstance<Reward.Constellation>()
-    if (figures.isNotEmpty()) {
-        SectionLabel(s.journeyFigures)
-        figures.chunked(2).forEach { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { f ->
-                    Column(Modifier.weight(1f).pressable { onOpen(f) }) {
-                        ConstellationSky(f.constellation, f.constellation.size)
-                        Text(s.constellationName(f.constellation), style = NixType.SmallStrong, color = c.textPrimary, modifier = Modifier.padding(top = 6.dp))
-                    }
-                }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-
-    SectionLabel(s.journeyCoins)
-    NixCard(Modifier.fillMaxWidth()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            journey.rewards.filter { it !is Reward.Constellation }.forEach { r ->
-                CoinView(journey.kind, r, 56.dp, Modifier.pressable(haptic = true) { onOpen(r) })
-            }
-            journey.nextCoin?.let { (tier, _) -> CoinView(journey.kind, Reward.Coin(tier, 0), 56.dp, earned = false) }
-        }
-        journey.nextCoin?.let { (tier, left) ->
-            Spacer(Modifier.height(10.dp))
-            Text(s.journeyNext(s.coinName(journey.kind, tier), units(s, journey, left)), style = NixType.Small, color = c.textSecondary)
-        }
-    }
-
-    SectionLabel(s.journeyBottle)
-    NixCard(Modifier.fillMaxWidth()) {
+    NixCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SandBottle(journey)
-            Spacer(Modifier.width(16.dp))
-            Text(s.journeyBottleHint, style = NixType.Small, color = c.textSecondary, modifier = Modifier.weight(1f))
+            val newest = journey.coins.lastOrNull()
+            val shown: Reward = newest ?: Reward.Coin(journey.nextCoin?.first ?: CoinTier.HILAL, 0)
+            RewardArt(journey.kind, shown, journey.weekly, 64.dp, earned = newest != null)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.textMuted)
+                Text(journey.name.forDisplay(), style = NixType.Heading, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(s.journeyEarnedCount(journey.coins.size, CoinTier.entries.size), style = NixType.Small, color = c.textSecondary)
+                nextLine(s, journey)?.let { Text(it, style = NixType.Small, color = c.textMuted, maxLines = 2) }
+            }
+        }
+        val others = journey.rewards.filter { it !is Reward.Coin }
+        if (others.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                others.forEach { RewardArt(journey.kind, it, journey.weekly, 36.dp) }
+            }
         }
     }
 }
 
-/** A coin or a constellation, up close: its picture, words and date, with Play again. */
+/** One habit: the nine coins or badges (the ones still to come faded), then its comebacks and records. */
+@Composable
+private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val earned = journey.coins.associateBy { it.tier }
+    SectionLabel(if (journey.kind == HabitKind.QUIT) s.journeyCoins else s.journeyBadges) {
+        Text(s.journeyEarnedCount(earned.size, CoinTier.entries.size), style = NixType.Small, color = c.textMuted)
+    }
+    NixCard(Modifier.fillMaxWidth()) {
+        CoinTier.entries.chunked(3).forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                row.forEach { tier ->
+                    val got = earned[tier]
+                    val reward = got ?: Reward.Coin(tier, 0)
+                    Column(
+                        Modifier.weight(1f).then(if (got != null) Modifier.pressable(haptic = true) { onOpen(got) } else Modifier),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        RewardArt(journey.kind, reward, journey.weekly, 72.dp, earned = got != null)
+                        Spacer(Modifier.height(6.dp))
+                        Text(s.coinName(journey.kind, tier), style = NixType.SmallStrong, color = if (got != null) c.textPrimary else c.textMuted, maxLines = 1)
+                        Text(s.rewardSpan(tier.units, journey.weekly), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                    }
+                }
+            }
+        }
+        nextLine(s, journey)?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(it, style = NixType.Small, color = c.textSecondary)
+        }
+    }
+    val others = journey.rewards.filter { it !is Reward.Coin }
+    if (others.isNotEmpty()) {
+        SectionLabel(s.journeyMore)
+        NixCard(Modifier.fillMaxWidth()) {
+            others.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                    row.forEach { r ->
+                        Column(Modifier.weight(1f).pressable(haptic = true) { onOpen(r) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                            RewardArt(journey.kind, r, journey.weekly, 72.dp)
+                            Spacer(Modifier.height(6.dp))
+                            Text(title(s, journey.kind, r), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
+                            Text(formatDate(r.day, s), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+private fun nextLine(s: Strings, journey: HabitJourney): String? =
+    journey.nextCoin?.let { (tier, left) -> s.journeyNext(s.coinName(journey.kind, tier), units(s, journey, left)) }
+
+/** A coin or badge, up close: its picture, words and date, with Play again. */
 @Composable
 private fun RewardSheet(journey: HabitJourney, reward: Reward, onDismiss: () -> Unit) {
     var replay by remember { mutableStateOf(0) }
@@ -181,16 +188,13 @@ internal fun RewardMoment(journey: HabitJourney, reward: Reward, play: Int = 0) 
     val s = LocalStrings.current
     val c = Nix.colors
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.runtime.key(play) {
-            if (reward is Reward.Constellation) {
-                ConstellationSky(reward.constellation, reward.constellation.size, animate = true)
-            } else {
-                SpinningCoin(journey.kind, reward)
-            }
-        }
+        androidx.compose.runtime.key(play) { SpinningCoin(journey.kind, reward, journey.weekly) }
         Spacer(Modifier.height(16.dp))
-        Text(eyebrow(s, journey, reward).uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
+        Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
         Text(title(s, journey.kind, reward), style = NixType.Title, color = c.textPrimary, textAlign = TextAlign.Center)
+        if (reward is Reward.Coin) {
+            Text(s.rewardSpan(reward.tier.units, journey.weekly), style = NixType.BodyStrong, color = c.textSecondary)
+        }
         if (reward is Reward.Record) {
             Text(s.journeyRecordSpan(units(s, journey, reward.from), units(s, journey, reward.to)), style = NixType.BodyStrong, color = c.textSecondary)
         }
@@ -201,23 +205,18 @@ internal fun RewardMoment(journey: HabitJourney, reward: Reward, play: Int = 0) 
     }
 }
 
-internal fun family(s: Strings, kind: HabitKind) = if (kind == HabitKind.QUIT) s.journeyNightJourney else s.journeyMoonDinar
-
-private fun eyebrow(s: Strings, journey: HabitJourney, reward: Reward) =
-    if (reward is Reward.Constellation) s.constellationMeaning(reward.constellation) else family(s, journey.kind)
+internal fun family(s: Strings, kind: HabitKind) = if (kind == HabitKind.QUIT) s.journeyNightJourney else s.journeyDawnBadges
 
 internal fun title(s: Strings, kind: HabitKind, reward: Reward): String = when (reward) {
     is Reward.Coin -> s.coinName(kind, reward.tier)
     is Reward.Comeback -> s.comebackName(kind)
     is Reward.Record -> s.journeyRecordName
-    is Reward.Constellation -> s.constellationName(reward.constellation)
 }
 
 private fun quote(s: Strings, kind: HabitKind, reward: Reward): String = when (reward) {
     is Reward.Coin -> s.coinQuote(kind, reward.tier)
     is Reward.Comeback -> s.comebackQuote(kind)
     is Reward.Record -> s.journeyRecordQuote
-    is Reward.Constellation -> s.constellationStory(reward.constellation)
 }
 
 /** "2 days", or "2 weeks" for a weekly habit. */

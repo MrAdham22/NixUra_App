@@ -22,17 +22,7 @@ data class JourneyUiState(
     val journeys: List<HabitJourney> = emptyList(),
     /** Oldest first: the earned moment shows them one at a time. */
     val moments: List<EarnedMoment> = emptyList(),
-) {
-    val coinCount: Int get() = journeys.sumOf { it.coins.size }
-    val figureCount: Int get() = journeys.sumOf { it.sky.finished.size }
-
-    /** The coin closest to being earned, across every habit. */
-    val nextCoin: Pair<HabitJourney, Int>? get() =
-        journeys.mapNotNull { j -> j.nextCoin?.let { j to it.second } }.minByOrNull { it.second }
-
-    /** The sky drawn on Home: the habit with the most stars lit in the figure it is drawing. */
-    val featured: HabitJourney? get() = journeys.maxByOrNull { it.sky.lit }
-}
+)
 
 class JourneyViewModel(
     observeJourneys: ObserveJourneysUseCase,

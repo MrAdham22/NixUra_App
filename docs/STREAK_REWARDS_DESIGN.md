@@ -264,6 +264,13 @@ The owner made a painted picture for every constellation in the list (19 picture
 - **Skies:** quit = Little Bear, Northern Crown, Eagle, Swan, Andromeda, Perseus, Healer, Hercules (+ Phoenix at the first comeback); good = Lyre, Arrow, Dove, Pleiades, Lion, Pegasus, Dolphin, Boötes, Archer (Aim).
 - **Still to do:** sounds, the "new coin" notification (`OutsideAppPrivacy`), the Profile card, per-coin animations beyond the shared rise-and-turn, bottle layer quotes, the share card (later, owner).
 
+## 10. Owner redesign (2026-12-05)
+- The owner rejected the first build's look. **Removed:** constellations and the 18 paintings, the Sand Bottle, the flip card.
+- **Kept:** Night Journey coins for quit habits (the round-3 design: a window onto the dunes under the moon).
+- **New:** Dawn Badges for good habits (replace Moon Dinar), a struck metal **Sun seal** with a lettered rim in English and Arabic; the sun rises on each badge and is fully up, with rays all round, at one year. Comeback = Rise. Further Than Ever keeps the flag-and-trail coin from the earlier sample (owner). Every span is in days: 180 days and 365 days, never months or a year (owner: days are more motivating).
+- **Home:** a new reward pops up on the progress card's corner, half outside it, like a notification; a tap opens the rewards screen, which plays it.
+- **Exact art:** the app shows pictures exported from the sample, so it looks exactly like what the owner approved (owner, 2026-12-05).
+
 ## 8. Build plan (2026-12-04)
 Development goes on this branch, brought up to date with `master`, and ends in one pull request. Each phase is built, tested and installed on the phone before the next.
 1. **Art pack.** Clean the 19 pictures (no text; 900 × 789 WebP, about 100 KB each) into Compose resources (`shared/src/commonMain/composeResources/drawable`), so iOS gets them too. For each picture, record its stars (x, y as a share of the picture), its lines and the order they light, in a domain catalogue. Split into a quit set and a good-habit set and fix their order.
