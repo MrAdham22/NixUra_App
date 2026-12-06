@@ -56,6 +56,7 @@ import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.theme.NixType
 import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
+import com.adhamelgendy.nixura.presentation.util.forDisplay
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -101,7 +102,7 @@ private fun BoxScope.CornerBadges(moments: List<EarnedMoment>, onOpen: () -> Uni
             Modifier.align(Alignment.TopEnd).offset(x = (-30).dp, y = (-34).dp).then(pop).graphicsLayer { rotationZ += -12f },
         )
     }
-    val label = s.journeyPopupLabel(title(s, newest.journey.kind, newest.reward), moments.size)
+    val label = s.journeyPopupLabel(title(s, newest.journey.kind, newest.reward), newest.journey.name.forDisplay(), moments.size)
     Box(
         Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-22).dp).size(60.dp).then(pop)
             .semantics { contentDescription = label; role = Role.Button }
@@ -129,6 +130,8 @@ private fun BoxScope.CornerBadges(moments: List<EarnedMoment>, onOpen: () -> Uni
                 },
             )
         }
+        // Which habit it is for, at a glance: the habit's own colour and icon on the coin's lower start edge.
+        HabitMark(newest.journey, 24.dp, Modifier.align(Alignment.BottomStart).offset(x = (-4).dp, y = 4.dp), ring = NixUraPalette.Navy)
         if (moments.size > 1) {
             Text(
                 moments.size.toString(),

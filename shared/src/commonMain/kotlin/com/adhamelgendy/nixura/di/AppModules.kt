@@ -224,6 +224,6 @@ fun appModule() = module {
     viewModel { com.adhamelgendy.nixura.presentation.guide.GuideViewModel(get()) }
     // Streak rewards: worked out from history; only "already shown" is stored (on this phone).
     single<com.adhamelgendy.nixura.domain.reward.SeenRewardsRepository> { com.adhamelgendy.nixura.data.repository.SeenRewardsRepositoryImpl(get()) }
-    factory { com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase(get(), get(), get(), get()) }
+    factory { com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.journey.JourneyViewModel(get(), get()) }
 }

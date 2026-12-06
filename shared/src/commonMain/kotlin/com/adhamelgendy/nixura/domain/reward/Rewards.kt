@@ -1,6 +1,8 @@
 package com.adhamelgendy.nixura.domain.reward
 
 import com.adhamelgendy.nixura.domain.calculator.MilestoneCalculator
+import com.adhamelgendy.nixura.domain.recognition.HabitTopic
+import com.adhamelgendy.nixura.domain.theme.HabitTheme
 
 /** Quit habits earn Night Journey coins; good habits earn Dawn Badges. */
 enum class HabitKind { QUIT, GOOD }
@@ -46,7 +48,10 @@ data class StreakRun(val unitDays: List<Long>) {
  */
 data class HabitHistory(val runs: List<StreakRun>, val currentUnits: Int)
 
-/** Everything the Journey shows for one habit. [key] is "q<id>" or "g<id>". */
+/**
+ * Everything the Journey shows for one habit. [key] is "q<id>" or "g<id>". [theme] (good habits) and [colorArgb]
+ * (a quit habit's own colour, `null` for the brand gradient) and [topic] let a reward show which habit it was earned for.
+ */
 data class HabitJourney(
     val habitId: Long,
     val kind: HabitKind,
@@ -54,6 +59,10 @@ data class HabitJourney(
     val weekly: Boolean,
     val rewards: List<Reward>,
     val currentUnits: Int,
+    val theme: HabitTheme = HabitTheme.DEFAULT,
+    val colorArgb: Long? = null,
+    /** A quit habit's recognised topic (its card's icon); `null` when unknown. Good habits use [theme]. */
+    val topic: HabitTopic? = null,
 ) {
     val key: String get() = (if (kind == HabitKind.QUIT) "q" else "g") + habitId
     val coins: List<Reward.Coin> get() = rewards.filterIsInstance<Reward.Coin>()

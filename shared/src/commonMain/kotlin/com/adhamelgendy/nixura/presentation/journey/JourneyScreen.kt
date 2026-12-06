@@ -18,8 +18,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,7 +67,7 @@ fun JourneyScreen(focusKey: String?, navigator: Navigator) {
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip(s.journeyAll, journey == null) { selected = null }
-            state.journeys.forEach { j -> Chip(j.name.forDisplay(), j.key == selected) { selected = j.key } }
+            state.journeys.forEach { j -> Chip(j.name.forDisplay(), j.key == selected, mark = j) { selected = j.key } }
         }
         if (journey == null) {
             state.journeys.forEach { j -> HabitCard(j, onClick = { selected = j.key }) }
@@ -78,7 +80,7 @@ fun JourneyScreen(focusKey: String?, navigator: Navigator) {
 }
 
 @Composable
-private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
+private fun Chip(label: String, active: Boolean, mark: HabitJourney? = null, onClick: () -> Unit) {
     val c = Nix.colors
     NixCard(
         onClick = onClick,
@@ -86,7 +88,12 @@ private fun Chip(label: String, active: Boolean, onClick: () -> Unit) {
         borderColor = if (active) c.accent else c.border,
         padding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp),
         shapeRadius = 18.dp,
-    ) { Text(label, style = NixType.SmallStrong, color = if (active) c.textPrimary else c.textSecondary, maxLines = 1) }
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (mark != null) HabitMark(mark, 18.dp)
+            Text(label, style = NixType.SmallStrong, color = if (active) c.textPrimary else c.textSecondary, maxLines = 1)
+        }
+    }
 }
 
 /** One habit in the overview: its newest reward, how many it has, what comes next, and the row of what it earned. */
@@ -101,7 +108,10 @@ private fun HabitCard(journey: HabitJourney, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.textMuted)
-                Text(journey.name.forDisplay(), style = NixType.Heading, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HabitMark(journey, 20.dp)
+                    Text(journey.name.forDisplay(), style = NixType.Heading, color = c.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 Text(s.journeyEarnedCount(journey.coins.size, CoinTier.entries.size), style = NixType.Small, color = c.textSecondary)
                 nextLine(s, journey)?.let { Text(it, style = NixType.Small, color = c.textMuted, maxLines = 2) }
             }
@@ -132,7 +142,11 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
                     val got = earned[tier]
                     val span = s.rewardSpan(tier.units, journey.weekly)
                     if (got != null) {
-                        Column(Modifier.weight(1f).pressable(haptic = true) { onOpen(got) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        val said = s.journeyEarnedLabel(s.coinName(journey.kind, tier), span, journey.name.forDisplay())
+                        Column(
+                            Modifier.weight(1f).pressable(haptic = true) { onOpen(got) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             RewardArt(journey.kind, got, journey.weekly, 72.dp)
                             Spacer(Modifier.height(6.dp))
                             Text(s.coinName(journey.kind, tier), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1)
@@ -166,7 +180,11 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
             others.chunked(3).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                     row.forEach { r ->
-                        Column(Modifier.weight(1f).pressable(haptic = true) { onOpen(r) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        val said = s.journeyEarnedLabel(title(s, journey.kind, r), formatDate(r.day, s), journey.name.forDisplay())
+                        Column(
+                            Modifier.weight(1f).pressable(haptic = true) { onOpen(r) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
                             RewardArt(journey.kind, r, journey.weekly, 72.dp)
                             Spacer(Modifier.height(6.dp))
                             Text(title(s, journey.kind, r), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
@@ -201,7 +219,9 @@ internal fun RewardMoment(journey: HabitJourney, reward: Reward, play: Int = 0) 
     val c = Nix.colors
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         androidx.compose.runtime.key(play) { SpinningCoin(journey.kind, reward, journey.weekly, fromMystery = true) }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
+        EarnedForPill(journey)
+        Spacer(Modifier.height(14.dp))
         Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
         Text(title(s, journey.kind, reward), style = NixType.Title, color = c.textPrimary, textAlign = TextAlign.Center)
         if (reward is Reward.Coin) {

@@ -272,6 +272,7 @@ The owner made a painted picture for every constellation in the list (19 picture
 - **Exact art:** the app shows pictures exported from the sample, so it looks exactly like what the owner approved (owner, 2026-12-05).
 
 - **Rewards to come stay hidden (owner, 2026-12-05):** never shown faded. A dark "?" tile (`MysteryReward`) with only the aim ("Reach 30 days"); the next one glows; earning it is a reveal from "?" to the reward.
+- **Each reward names its habit (owner, 2026-12-06):** the corner pop-up carries the habit's mark (its colour and icon); the reveal and the sheet say "Earned for: <habit>"; the rewards screen shows the mark next to each habit. Any surface outside the app must pass the name through `OutsideAppPrivacy`.
 
 ## 8. Build plan (2026-12-04)
 Development goes on this branch, brought up to date with `master`, and ends in one pull request. Each phase is built, tested and installed on the phone before the next.
