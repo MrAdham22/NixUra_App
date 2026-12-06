@@ -1,6 +1,8 @@
 package com.adhamelgendy.nixura.domain.reward
 
 import com.adhamelgendy.nixura.domain.clock.Clock
+import com.adhamelgendy.nixura.domain.recognition.HabitTopic
+import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 import com.adhamelgendy.nixura.domain.usecase.ObserveActiveHabitTrackingUseCase
 import com.adhamelgendy.nixura.domain.usecase.ObserveGoodHabitsUseCase
@@ -23,11 +25,22 @@ class ObserveJourneysUseCase(
     private val observeGood: ObserveGoodHabitsUseCase,
     private val clock: Clock,
     private val days: DayCalculator,
+    private val topics: HabitTopicDetector? = null,
 ) {
+    private val topicCache = HashMap<String, HabitTopic>()
+
     operator fun invoke(): Flow<List<HabitJourney>> = combine(observeQuit(), observeGood(), minuteTicks()) { quit, good, _ ->
         val now = clock.nowEpochMillis()
         val today = days.dayIndexOf(now)
-        quit.map { journey(it.habit.id, HabitKind.QUIT, it.habit.name, false, HabitHistories.quit(it.events, now, days::dayIndexOf)) } +
+        quit.map {
+            val history = HabitHistories.quit(it.events, now, days::dayIndexOf)
+            HabitJourney(
+                it.habit.id, HabitKind.QUIT, it.habit.name, false,
+                RewardRules.rewardsOf(history), history.currentUnits,
+                colorArgb = it.habit.colorArgb,
+                topic = topics?.let { t -> topicCache.getOrPut(it.habit.name) { t.quitTopic(it.habit.name) } },
+            )
+        } +
             good.map { item ->
                 val weekly = item.habit.weeklyTarget
                 val history = if (weekly == null) {
@@ -35,12 +48,11 @@ class ObserveJourneysUseCase(
                 } else {
                     HabitHistories.goodWeekly(item, weekly, today, days.dayIndexOf(item.habit.createdAtEpochMillis))
                 }
-                journey(item.habit.id, HabitKind.GOOD, item.habit.name, weekly != null, history)
+                HabitJourney(
+                    item.habit.id, HabitKind.GOOD, item.habit.name, weekly != null,
+                    RewardRules.rewardsOf(history), history.currentUnits, theme = item.habit.theme,
+                )
             }
-    }
-
-    private fun journey(id: Long, kind: HabitKind, name: String, weekly: Boolean, history: HabitHistory): HabitJourney {
-        return HabitJourney(id, kind, name, weekly, RewardRules.rewardsOf(history), history.currentUnits)
     }
 
     private fun minuteTicks() = flow {

@@ -233,6 +233,7 @@ Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/re
 - **Stored:** only which rewards already had their earned moment (`SeenRewardsRepository`, preferences key `rewards.seen`, this phone only). On the first run after the update everything already earned counts as seen.
 - **Art:** `RewardArt` shows `composeResources/drawable/reward_night_*` (quit, Night Journey) and `reward_dawn_*` (good, Dawn Badges, Sun seal; `dawn_week_*` for weekly habits), exported unchanged from `docs/design/dawn-coins-v2.html`. To change a badge, change the sample and export again.
 - **Entry:** a pop-up on the corner of Home's progress card when something new is earned (`ProgressCardWithRewards`), and a Rewards row on Profile; `Route.Journey(focusKey)` is a pushed screen, not a tab.
+- **Which habit:** `HabitJourney` carries the good habit's `theme` and the quit habit's `colorArgb` and recognised `topic` (cached by name in `ObserveJourneysUseCase`); `EarnedFor.kt` turns them into the habit's mark (`HabitThemes.visualFor` for good habits) and the "Earned for" pill shown on the pop-up, the reveal, the sheet and the rewards screen.
 
 ## Store rating card (2026-12-01)
 

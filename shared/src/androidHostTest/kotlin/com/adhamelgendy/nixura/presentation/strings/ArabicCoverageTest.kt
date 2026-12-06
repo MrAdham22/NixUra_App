@@ -61,8 +61,9 @@ class ArabicCoverageTest {
         }
         add(a.journeyEarnedOn("x") to e.journeyEarnedOn("x")); add(a.journeyNextMystery("y") to e.journeyNextMystery("y"))
         add(a.journeyLockedHint("x") to e.journeyLockedHint("x")); add(a.journeyLockedLabel("x") to e.journeyLockedLabel("x"))
-        add(a.journeyEarnedCount(2, 9) to e.journeyEarnedCount(2, 9)); add(a.journeyPopupLabel("x", 1) to e.journeyPopupLabel("x", 1))
-        add(a.journeyPopupLabel("x", 3) to e.journeyPopupLabel("x", 3))
+        add(a.journeyEarnedCount(2, 9) to e.journeyEarnedCount(2, 9)); add(a.journeyPopupLabel("x", "h", 1) to e.journeyPopupLabel("x", "h", 1))
+        add(a.journeyPopupLabel("x", "h", 3) to e.journeyPopupLabel("x", "h", 3))
+        add(a.journeyEarnedFor("h") to e.journeyEarnedFor("h")); add(a.journeyEarnedLabel("x", "y", "h") to e.journeyEarnedLabel("x", "y", "h"))
         listOf(1, 14, 180, 365).forEach { add(a.rewardSpan(it, false) to e.rewardSpan(it, false)); add(a.rewardSpan(it, true) to e.rewardSpan(it, true)) }
     }
 
