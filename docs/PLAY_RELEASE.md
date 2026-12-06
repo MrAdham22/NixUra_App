@@ -4,7 +4,8 @@ Step-by-step, in order. Written 2026-12-01. Google changes Play Console screens 
 different, the Play Console help page for that step is the source of truth.
 
 Facts this guide depends on (from the repo, 2026-12-01): `applicationId` `com.adhamelgendy.nixura` (never change it
-after publishing), `versionCode = 1`, `versionName = "1.0"`, `targetSdk 37`. The release build has **R8 on** and
+after publishing), `versionCode = 2`, `versionName = "1.1"` (raised 2026-12-06 so the APK shared with friends installs
+over the 1.0 copy), `targetSdk 37`. The release build has **R8 on** and
 signs with the upload key named in `%USERPROFILE%\.gradle\gradle.properties`; without those settings it falls back to
 the debug key, which is fine for testing on a phone but refused by Play.
 

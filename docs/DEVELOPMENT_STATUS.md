@@ -2,6 +2,16 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Version 1.1 (2026-12-06)
+
+- Android `versionCode` 1 → 2 and `versionName` "1.0" → "1.1"; iOS `CURRENT_PROJECT_VERSION` 1 → 2 and
+  `MARKETING_VERSION` 1.0 → 1.1 (`iosApp/Configuration/Config.xcconfig`). Why: the owner shares a release APK with
+  friends, and the next one must install over their 1.0 copy (same upload key, higher version) without losing data.
+- Release APK 1.1 built from this master (all of #38–#47). Not yet checked on the owner's phone (owner away);
+  iOS not built (Windows).
+- Reminder: Google sign-in in upload-key-signed installs needs the upload key SHA-1 (`CF:E3:…:C2:19`) in Firebase
+  (PLAY_RELEASE.md A5). The owner hasn't confirmed it was added.
+
 ## Faster start and lighter memory (2026-12-06, merged)
 
 **Measured on emulators only; the owner's phone still needs a final check** (the owner was away). Emulator times are
