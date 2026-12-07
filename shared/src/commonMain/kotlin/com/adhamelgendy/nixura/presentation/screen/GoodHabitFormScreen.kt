@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,7 +35,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adhamelgendy.nixura.domain.calculator.WeekDays
 import com.adhamelgendy.nixura.domain.calculator.WeeklyGoalCalculator
+import com.adhamelgendy.nixura.domain.time.CivilCalendar
+import com.adhamelgendy.nixura.presentation.components.NixSwitch
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.theme.WaterUnit
 import com.adhamelgendy.nixura.presentation.appearance.HabitThemes
@@ -84,6 +88,9 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
     var daysPerWeek by rememberSaveable { mutableStateOf(DEFAULT_DAYS_PER_WEEK) }
     var loadedEdit by rememberSaveable { mutableStateOf(false) }
     var remindersOn by rememberSaveable { mutableStateOf(true) }
+    // Weekly "Advanced": the user picks the weekdays (off = the app spreads them). Bits as in WeekDays, Saturday first.
+    var pickDays by rememberSaveable { mutableStateOf(false) }
+    var pickedDays by rememberSaveable { mutableStateOf(0) }
     val nameFocus = remember { FocusRequester() }
 
     // The theme the name would get if saved now (debounced, detected off the main thread by the view model). It picks
@@ -137,6 +144,10 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
                 target = it.dailyTarget
                 weekly = it.isWeekly
                 it.weeklyTarget?.let { days -> daysPerWeek = days }
+                it.weeklyDays?.let { mask ->
+                    pickDays = true
+                    pickedDays = mask
+                }
                 previewKey = it.theme.storageKey
                 it.water?.let { goal ->
                     setWaterForm(WaterGoalForm.from(goal))
@@ -246,11 +257,36 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
                     Spacer(Modifier.height(2.dp))
                     Text(if (weekly) s.weeklyTargetHint else s.dailyTargetHint, style = NixType.Small, color = c.textMuted)
                 }
-                if (weekly) {
+                if (weekly && pickDays) {
+                    // Picked days set the target: shown, not editable, so the two never disagree.
+                    Text(
+                        WeekDays.count(pickedDays).toString(),
+                        style = NixType.Heading,
+                        color = c.textPrimary,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        // The stepper's width (two 40 dp buttons around a 72 dp value), so the row keeps its shape.
+                        modifier = Modifier.width(152.dp),
+                    )
+                } else if (weekly) {
                     Stepper(daysPerWeek, { daysPerWeek = it }, min = 1, max = WeeklyGoalCalculator.MAX_DAYS_PER_WEEK)
                 } else {
                     Stepper(target, { target = it }, min = 1, max = 99)
                 }
+            }
+            if (weekly) {
+                WeeklyDaysPicker(
+                    on = pickDays,
+                    picked = pickedDays,
+                    onToggle = { on ->
+                        pickDays = on
+                        // Start from the days the app would spread, so turning it on changes nothing by itself.
+                        if (on && pickedDays == 0) pickedDays = spreadDays(daysPerWeek)
+                    },
+                    onPick = { mask ->
+                        pickedDays = mask
+                        if (WeekDays.count(mask) > 0) daysPerWeek = WeekDays.count(mask)
+                    },
+                )
             }
             }
         }
@@ -265,19 +301,21 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
             )
         }
 
+        val daysValid = !(weekly && pickDays && pickedDays == 0)
         val save = {
-            val weeklyTarget = if (weekly) daysPerWeek else null
+            val weeklyDays = if (weekly && pickDays) pickedDays else null
+            val weeklyTarget = if (weekly) weeklyDays?.let(WeekDays::count) ?: daysPerWeek else null
             // Every save of a water habit carries its goal (null would reset a custom cup size).
             val goal = if (water) waterForm.toGoal() else null
             val dailyTarget = goal?.servingsPerDay ?: target
-            if (editId != null) vm.onUpdate(editId, name, dailyTarget, null, weeklyTarget, water = goal) { navigator.back() }
-            else vm.onCreate(name, dailyTarget, null, weeklyTarget, water = goal, remindersOn = remindersOn.takeIf { remindable }) { navigator.back() }
+            if (editId != null) vm.onUpdate(editId, name, dailyTarget, null, weeklyTarget, water = goal, weeklyDays = weeklyDays) { navigator.back() }
+            else vm.onCreate(name, dailyTarget, null, weeklyTarget, water = goal, remindersOn = remindersOn.takeIf { remindable }, weeklyDays = weeklyDays) { navigator.back() }
         }
         if (prayer) {
             PrayerGoldButton(
                 text = if (editing) s.saveChanges else s.addHabit,
                 onClick = save,
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && daysValid,
                 loading = state.isSaving,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -285,7 +323,7 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
             NixButton(
                 text = if (editing) s.saveChanges else s.addHabit,
                 onClick = save,
-                enabled = name.isNotBlank(),
+                enabled = name.isNotBlank() && daysValid,
                 loading = state.isSaving,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -294,6 +332,45 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
     }
     }
     }
+}
+
+/**
+ * The weekly "Advanced" row: one quiet line with a switch while off; on, the seven weekday chips in the app's week order
+ * (Saturday to Friday; the row runs right to left in Arabic). At least one day must stay picked to save.
+ */
+@Composable
+private fun WeeklyDaysPicker(on: Boolean, picked: Int, onToggle: (Boolean) -> Unit, onPick: (Int) -> Unit) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    Spacer(Modifier.height(14.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(s.weeklyPickDays, style = NixType.Body, color = c.textSecondary, modifier = Modifier.weight(1f))
+        NixSwitch(on, onToggle)
+    }
+    if (!on) return
+    Text(s.weeklyPickDaysOnHint, style = NixType.Small, color = c.textMuted)
+    Spacer(Modifier.height(10.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (position in 0 until WeeklyGoalCalculator.DAYS_IN_WEEK) {
+            // Position 0 is Saturday (the week's first day); weekdayShort is Monday first.
+            val iso = (CivilCalendar.WEEK_START_ISO_DAY - 1 + position) % 7 + 1
+            NixChip(
+                s.weekdayShort[iso - 1],
+                selected = WeekDays.has(picked, position),
+                onClick = { onPick(WeekDays.toggle(picked, position)) },
+            )
+        }
+    }
+    if (picked == 0) {
+        Spacer(Modifier.height(6.dp))
+        Text(s.weeklyPickAtLeastOne, style = NixType.Small, color = c.textMuted)
+    }
+}
+
+/** The weekdays the automatic schedule starts a full week with for [days] a week (3 → Sat, Mon, Wed). */
+private fun spreadDays(days: Int): Int {
+    val n = days.coerceIn(1, WeeklyGoalCalculator.DAYS_IN_WEEK)
+    return (0 until n).fold(0) { mask, k -> mask or (1 shl (k * WeeklyGoalCalculator.DAYS_IN_WEEK / n)) }
 }
 
 private const val DEFAULT_DAYS_PER_WEEK = 3

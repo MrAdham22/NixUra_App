@@ -2,6 +2,7 @@ package com.adhamelgendy.nixura.data.repository
 
 import com.adhamelgendy.nixura.data.local.dao.PreferenceDao
 import com.adhamelgendy.nixura.data.local.entity.PreferenceEntity
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyHistoryRepository
 import com.adhamelgendy.nixura.domain.reminder.GeoPoint
 import com.adhamelgendy.nixura.domain.reminder.ReminderDeviceRepository
 import com.adhamelgendy.nixura.domain.reminder.ReminderDeviceState
@@ -14,14 +15,20 @@ import kotlinx.coroutines.sync.withLock
 /**
  * This phone's reminder state in the local `preferences` table. None of these keys is in the synced settings set
  * ([PreferencesRepositoryImpl.saveSettings] uploads only its own keys), so the location never leaves the device.
+ *
+ * [ReminderDeviceState.recentCopy] is read from [history] on every emission. The history is a row of the same table,
+ * so recording a shown notification emits again and the next plan already avoids that template.
  */
-class ReminderDeviceRepositoryImpl(private val dao: PreferenceDao) : ReminderDeviceRepository {
+class ReminderDeviceRepositoryImpl(
+    private val dao: PreferenceDao,
+    private val history: NotificationCopyHistoryRepository = NotificationCopyHistoryRepositoryImpl(dao),
+) : ReminderDeviceRepository {
 
     /** One writer at a time for the read-check-write of [claimAction] (receivers can run concurrently). */
     private val lock = Mutex()
 
     override fun observe(): Flow<ReminderDeviceState> = dao.observeAll()
-        .map { rows -> stateOf(rows.associate { it.key to it.value }) }
+        .map { rows -> stateOf(rows.associate { it.key to it.value }).copy(recentCopy = history.recent()) }
         .distinctUntilChanged() // handled-button records also live in this table; they do not change the state
 
     override suspend fun setLocation(point: GeoPoint?) {

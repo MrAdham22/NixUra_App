@@ -7,6 +7,7 @@ import com.adhamelgendy.nixura.domain.theme.WaterGoal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+import com.adhamelgendy.nixura.domain.calculator.WeekDays
 import com.adhamelgendy.nixura.domain.calculator.WeeklyGoalCalculator
 import com.adhamelgendy.nixura.domain.model.GoodHabit
 import com.adhamelgendy.nixura.domain.model.GoodHabitWithLogs
@@ -34,6 +35,19 @@ private fun checkTargets(dailyTarget: Int, weeklyTarget: Int?): Int {
     }
     require(dailyTarget in 1..MAX_DAILY_TARGET) { "Daily target must be between 1 and $MAX_DAILY_TARGET" }
     return dailyTarget
+}
+
+/** A weekly habit's target and picked days, kept in agreement. */
+private data class WeeklyDaysChoice(val target: Int?, val mask: Int?)
+
+/**
+ * Picked weekdays ("Advanced") decide the weekly target: it is the number of days picked, so the two never disagree.
+ * A daily habit stores no days. Picking needs at least one day (the form does not allow saving with none).
+ */
+private fun pickedDaysOf(weeklyTarget: Int?, weeklyDays: Int?): WeeklyDaysChoice {
+    if (weeklyTarget == null || weeklyDays == null) return WeeklyDaysChoice(weeklyTarget, null)
+    val mask = requireNotNull(WeekDays.sanitize(weeklyDays)) { "Pick at least one day" }
+    return WeeklyDaysChoice(WeekDays.count(mask), mask)
 }
 
 /**
@@ -71,10 +85,12 @@ class CreateGoodHabitUseCase(private val repository: GoodHabitRepository, privat
         weeklyTarget: Int? = null,
         water: WaterGoal? = null,
         remindersOn: Boolean? = null,
+        weeklyDays: Int? = null,
     ): Result<Long> =
         HabitNameValidator.validate(name).mapCatching { valid ->
             val shape = shapeOf(themes, valid, dailyTarget, weeklyTarget, water)
-            val id = repository.create(valid, shape.dailyTarget, colorArgb, weeklyTarget, shape.theme, shape.water)
+            val days = pickedDaysOf(weeklyTarget, weeklyDays)
+            val id = repository.create(valid, shape.dailyTarget, colorArgb, days.target, shape.theme, shape.water, days.mask)
             if (remindersOn == false) repository.setReminder(id, HabitReminderSettings(enabled = false))
             id
         }
@@ -89,11 +105,13 @@ class UpdateGoodHabitUseCase(private val repository: GoodHabitRepository, privat
         colorArgb: Long?,
         weeklyTarget: Int? = null,
         water: WaterGoal? = null,
+        weeklyDays: Int? = null,
     ): Result<Unit> =
         HabitNameValidator.validate(name).mapCatching { valid ->
             require(id > 0) { "Invalid habit id" }
             val shape = shapeOf(themes, valid, dailyTarget, weeklyTarget, water)
-            repository.update(id, valid, shape.dailyTarget, colorArgb, weeklyTarget, shape.theme, shape.water)
+            val days = pickedDaysOf(weeklyTarget, weeklyDays)
+            repository.update(id, valid, shape.dailyTarget, colorArgb, days.target, shape.theme, shape.water, days.mask)
         }
 }
 

@@ -101,6 +101,10 @@ print('v8->v9 reminder defaults checked')
 hidden=db.execute('select hide_name_outside from habits').fetchall()
 if not hidden or any(r[0]!=0 for r in hidden): print('V10 HID A NAME BY ITSELF',hidden); ok=False
 print('v9->v10 hide-name default checked')
+# v10 -> v11: existing good habits (daily and weekly) keep automatic days: no weekday picked by itself
+if db.execute('select count(*) from good_habits where weekly_days is not null').fetchone()[0]: print('V11 PICKED DAYS BY ITSELF'); ok=False
+if not db.execute('select count(*) from good_habits').fetchone()[0]: print('V11 NO GOOD HABIT ROW TO CHECK'); ok=False
+print('v10->v11 automatic weekly days checked')
 for table,cols in ents.items():
     got={r[1]:(r[2],r[3],r[5]>0) for r in db.execute(f'PRAGMA table_info({table})')}
     exp={c[0]:(c[1],c[2],c[3]) for c in cols}
@@ -116,7 +120,8 @@ for f in glob.glob('shared/src/commonMain/kotlin/**/dao/*.kt',recursive=True):
     for raw in re.findall(r'@Query\(\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+),?\s*\)',open(f,encoding='utf-8').read()):
         q=''.join(re.findall(r'"((?:[^"\\]|\\.)*)"',raw))
         n+=1
-        try: db.execute('EXPLAIN '+re.sub(r':\w+','1',q))
+        # :params and Kotlin string constants ($NAME / ${NAME}) are both stand-ins for one value
+        try: db.execute('EXPLAIN '+re.sub(r'\$\{?\w+\}?','1',re.sub(r':\w+','1',q)))
         except Exception as e: print('SQL ERROR',q,e); ok=False
 print(n,'DAO queries validated')
 for tbl in ['habit_events','habits','good_habit_logs','good_habits','events','coach_messages','coach_conversations']:

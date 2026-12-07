@@ -42,8 +42,8 @@ class ReminderActionHandlerTest {
         override fun observeGoodHabits(): Flow<List<GoodHabitWithLogs>> = error("unused")
         override suspend fun dayCountOf(id: Long, dayIndex: Long): GoodHabitDayCount? = habits[id]?.let { GoodHabitDayCount(it, (if (dayIndex < today) earlier[id] else counts[id]) ?: 0) }
         override suspend fun setCount(id: Long, dayIndex: Long, count: Int) { counts[id] = count }
-        override suspend fun create(name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?): Long = error("unused")
-        override suspend fun update(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?) = error("unused")
+        override suspend fun create(name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?, weeklyDays: Int?): Long = error("unused")
+        override suspend fun update(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?, weeklyDays: Int?) = error("unused")
         override suspend fun archive(id: Long) = error("unused")
         override suspend fun setReminder(id: Long, reminder: HabitReminderSettings) = error("unused")
     }

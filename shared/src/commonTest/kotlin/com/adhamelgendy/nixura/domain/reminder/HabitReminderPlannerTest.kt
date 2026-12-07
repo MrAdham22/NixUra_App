@@ -7,6 +7,10 @@ import com.adhamelgendy.nixura.domain.notification.NotificationActionType
 import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationTiming
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
+import com.adhamelgendy.nixura.domain.notification.copy.CopyValues
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyFiller
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyType
+import com.adhamelgendy.nixura.domain.calculator.WeekDays
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.theme.WaterGoal
 import com.adhamelgendy.nixura.domain.time.CivilCalendar
@@ -158,7 +162,105 @@ class HabitReminderPlannerTest {
         val saturday = CivilCalendar.weekStartOf(today)
         val plan = planner(d).plan(local(d, today, 8), "en", listOf(with(weekly, 0, saturday to 1)), ReminderDeviceState())
         assertEquals(listOf(local(d, today, 19)), plan.map { it.triggerAtEpochMillis })
-        assertEquals(EnglishStrings.reminderWeeklyBody("Gym", 1, 3), plan.single().body)
+        // Behind (2 left, 2 days to go, after missed due days): the catch-up pool, with the real name and numbers.
+        val single = plan.single()
+        assertEquals(NotificationCopyType.CATCH_UP, single.copy?.type)
+        val template = EnglishStrings.copyPool(NotificationCopyType.CATCH_UP)[single.copy!!.index]
+        val filled = NotificationCopyFiller.fill(NotificationCopyType.CATCH_UP, template, CopyValues("Gym", 2, 2), EnglishStrings)
+        assertEquals(filled.title, single.title)
+        assertEquals(filled.body, single.body)
+        assertEquals(1, single.progress?.current)
+        assertEquals(3, single.progress?.max)
+    }
+
+    // ---- weekly: due days only ----
+
+    private val saturday = CivilCalendar.weekStartOf(today)
+    private fun weekly(target: Int, picked: Int? = null) = GoodHabit(
+        4, "Dandruff shampoo", 1, createdAtEpochMillis = 0, weeklyTarget = target, weeklyDays = picked,
+        reminder = HabitReminderSettings(enabled = true, timeMinutes = 20 * 60),
+    )
+    private fun weeklyOn(habit: GoodHabit, vararg doneDays: Long) = GoodHabitWithLogs(habit, doneDays.map { GoodHabitLog(habit.id, it, 1) })
+    private fun weeklyPlan(now: Long, item: GoodHabitWithLogs, device: ReminderDeviceState = ReminderDeviceState()) =
+        planner(days()).plan(now, "en", listOf(item), device)
+    private fun dayOf(n: PlannedNotification) = days().dayIndexOf(n.triggerAtEpochMillis)
+
+    @Test fun aWeeklyHabitIsRemindedOnlyOnItsDueDays() {
+        val d = days()
+        // 3 a week, a fresh week: due Saturday, Monday, Wednesday. Saturday morning plans today, and tomorrow as it
+        // will be if today goes undone (Saturday missed → Sunday); a log re-plans and takes Sunday's away.
+        val sat = weeklyPlan(local(d, saturday, 8), weeklyOn(weekly(3)))
+        assertEquals(listOf(saturday, saturday + 1), sat.map(::dayOf))
+        assertEquals(NotificationCopyType.DUE_REMINDER, sat.first().copy?.type)
+        // Done on Saturday: silent until Monday (Sunday morning plans nothing for Sunday, Monday's comes).
+        val sun = weeklyPlan(local(d, saturday + 1, 8), weeklyOn(weekly(3), saturday))
+        assertEquals(listOf(saturday + 2), sun.map(::dayOf))
+        // Done on Saturday, seen on Saturday evening: nothing today, nothing tomorrow.
+        assertTrue(weeklyPlan(local(d, saturday, 21), weeklyOn(weekly(3), saturday)).none { dayOf(it) >= saturday })
+    }
+
+    @Test fun aMissedDueDayIsReplannedFromTheRealState() {
+        val d = days()
+        // Monday was due and missed: Tuesday is due now (then Thursday). Monday itself (yesterday) is not re-sent.
+        val tue = weeklyPlan(local(d, saturday + 3, 8), weeklyOn(weekly(3), saturday))
+        assertEquals(saturday + 3, tue.first().let(::dayOf))
+        assertTrue(tue.none { dayOf(it) < saturday + 3 })
+        // Done on Tuesday: Wednesday is a rest day, nothing is planned before Thursday.
+        assertTrue(weeklyPlan(local(d, saturday + 3, 21), weeklyOn(weekly(3), saturday, saturday + 3)).none { dayOf(it) >= saturday + 3 })
+    }
+
+    @Test fun neverTwoRemindersOnOneDay() {
+        val d = days()
+        for (target in 1..7) {
+            for (day in saturday..saturday + 6) {
+                val plan = weeklyPlan(local(d, day, 0), weeklyOn(weekly(target)))
+                val perDay = plan.filterNot { it.key.contains(":s") }.groupBy(::dayOf)
+                assertTrue(perDay.values.all { it.size == 1 }, "target $target, day ${day - saturday}")
+            }
+        }
+    }
+
+    @Test fun aMetGoalIsSilent() {
+        val d = days()
+        val plan = weeklyPlan(local(d, today, 8), weeklyOn(weekly(2), saturday, saturday + 1))
+        assertTrue(plan.isEmpty())
+    }
+
+    @Test fun pickedDaysOnly() {
+        val d = days()
+        val picked = WeekDays.toggle(WeekDays.toggle(0, 1), 5) // Sunday and Thursday
+        val habit = weekly(2, picked)
+        // Saturday: not picked, nothing; Sunday's reminder is planned.
+        assertEquals(listOf(saturday + 1), weeklyPlan(local(d, saturday, 8), weeklyOn(habit)).map(::dayOf))
+        // Thursday (today), Sunday done: today's reminder only.
+        assertEquals(listOf(today), weeklyPlan(local(d, today, 8), weeklyOn(habit, saturday + 1)).map(::dayOf))
+        // Thursday already done: silent (goal met).
+        assertTrue(weeklyPlan(local(d, today, 8), weeklyOn(habit, saturday + 1, today)).isEmpty())
+    }
+
+    @Test fun todaysAndTomorrowsTextsDiffer() {
+        val d = days()
+        val plan = weeklyPlan(local(d, saturday, 8), weeklyOn(weekly(3)))
+        assertEquals(2, plan.size)
+        assertEquals(listOf(NotificationCopyType.DUE_REMINDER, NotificationCopyType.DUE_REMINDER), plan.map { it.copy?.type })
+        assertTrue(plan[0].copy!!.index != plan[1].copy!!.index)
+        assertTrue(plan.none { "{" in it.title || "{" in it.body }, "no raw placeholder")
+    }
+
+    @Test fun recentlyShownTemplatesAreAvoided() {
+        val d = days()
+        val first = weeklyPlan(local(d, saturday, 8), weeklyOn(weekly(3))).first().copy!!
+        val shown = ReminderDeviceState(recentCopy = mapOf(NotificationCopyType.DUE_REMINDER to listOf(first.index)))
+        val next = weeklyPlan(local(d, saturday, 8), weeklyOn(weekly(3)), shown).first().copy!!
+        assertTrue(next.index != first.index)
+    }
+
+    @Test fun dailyWaterAndPrayerKeepTheirOwnWords() {
+        val d = days(2)
+        val habits = listOf(with(daily(3, time = 18 * 60, target = 3)), with(water(id = 1)), with(prayer()))
+        val plan = planner(d).plan(local(d, today, 0), "en", habits, ReminderDeviceState(location = GeoPoint(30.0444, 31.2357)))
+        assertTrue(plan.isNotEmpty())
+        assertTrue(plan.all { it.copy == null })
     }
 
     // ---- chosen times at night ----

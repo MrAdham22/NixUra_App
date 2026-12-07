@@ -21,10 +21,10 @@ class GoodHabitThemeSaveTest {
     private class Repo : GoodHabitRepository {
         var last: Saved? = null
         override fun observeGoodHabits(): Flow<List<GoodHabitWithLogs>> = emptyFlow()
-        override suspend fun create(name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?): Long {
+        override suspend fun create(name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?, weeklyDays: Int?): Long {
             last = Saved(dailyTarget, weeklyTarget, theme, water); return 1
         }
-        override suspend fun update(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?) {
+        override suspend fun update(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: HabitTheme, water: WaterGoal?, weeklyDays: Int?) {
             last = Saved(dailyTarget, weeklyTarget, theme, water)
         }
         override suspend fun archive(id: Long) = Unit

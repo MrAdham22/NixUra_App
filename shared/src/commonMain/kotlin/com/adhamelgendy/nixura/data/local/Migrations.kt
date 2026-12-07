@@ -181,3 +181,10 @@ val MIGRATION_9_10 = object : Migration(9, 10) {
         connection.execSQL("ALTER TABLE `habits` ADD COLUMN `hide_name_outside` INTEGER NOT NULL DEFAULT 0")
     }
 }
+
+/** v11: a weekly habit's picked weekdays ("Advanced"). Existing habits get null: automatic days, as before. */
+val MIGRATION_10_11 = object : Migration(10, 11) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `weekly_days` INTEGER")
+    }
+}

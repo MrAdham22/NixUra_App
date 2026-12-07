@@ -86,6 +86,7 @@ fun GoodHabitEntity.toDomain(theme: HabitTheme): GoodHabit = GoodHabit(
         windowEndMinutes = reminderWindowEnd,
         pausedUntilEpochMillis = reminderPausedUntil,
     ),
+    weeklyDays = if (weeklyTarget != null) com.adhamelgendy.nixura.domain.calculator.WeekDays.sanitize(weeklyDays) else null,
 )
 
 /** The stored goal, or null when there is none or it is out of range (e.g. a hand-edited synced record). */

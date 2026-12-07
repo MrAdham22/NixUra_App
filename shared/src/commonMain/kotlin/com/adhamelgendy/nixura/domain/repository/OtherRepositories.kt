@@ -18,7 +18,7 @@ interface GoodHabitRepository {
     fun observeGoodHabits(): Flow<List<GoodHabitWithLogs>>
     /**
      * [weeklyTarget] `null` = daily habit; otherwise days a week (then [dailyTarget] is 1). [water] only for a daily
-     * [HabitTheme.WATER] habit.
+     * [HabitTheme.WATER] habit. [weeklyDays]: a weekly habit's picked weekdays (`null` = automatic days).
      */
     suspend fun create(
         name: String,
@@ -27,6 +27,7 @@ interface GoodHabitRepository {
         weeklyTarget: Int? = null,
         theme: HabitTheme = HabitTheme.DEFAULT,
         water: WaterGoal? = null,
+        weeklyDays: Int? = null,
     ): Long
 
     suspend fun update(
@@ -37,6 +38,7 @@ interface GoodHabitRepository {
         weeklyTarget: Int? = null,
         theme: HabitTheme = HabitTheme.DEFAULT,
         water: WaterGoal? = null,
+        weeklyDays: Int? = null,
     )
     suspend fun archive(id: Long)
 

@@ -23,7 +23,7 @@ interface GoodHabitDao {
     suspend fun insert(habit: GoodHabitEntity): Long
 
     @Query(
-        "UPDATE good_habits SET name = :name, daily_target = :dailyTarget, color_argb = :colorArgb, weekly_target = :weeklyTarget, " +
+        "UPDATE good_habits SET name = :name, daily_target = :dailyTarget, color_argb = :colorArgb, weekly_target = :weeklyTarget, weekly_days = :weeklyDays, " +
             "theme = :theme, water_goal_ml = :waterGoalMl, water_serving_ml = :waterServingMl, water_unit = :waterUnit, " +
             "updated_at = :updatedAt, dirty = 1 WHERE id = :id",
     )
@@ -33,6 +33,7 @@ interface GoodHabitDao {
         dailyTarget: Int,
         colorArgb: Long?,
         weeklyTarget: Int?,
+        weeklyDays: Int?,
         theme: String,
         waterGoalMl: Int?,
         waterServingMl: Int?,

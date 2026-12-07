@@ -117,6 +117,12 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
                             else -> s.timesToGo(left)
                         }
                         Text(note, style = NixType.Small, color = look.contentMuted)
+                        // The same calm line as the card ("Rest day · next one Thursday"); the goal line above already says a met week.
+                        if (weekly && !habit.weekGoalMet) {
+                            com.adhamelgendy.nixura.presentation.components.weeklyStatusText(habit, state.todayIndex, s)?.let {
+                                Text(it, style = NixType.Small, color = look.contentMuted)
+                            }
+                        }
                     }
                 }
                 GoodHabitButton(habit.fillStyle, look, NixIcon.Minus, { vm.onChangeToday(habit.id, -1) }, size = 46.dp, tint = look.content, background = look.content.copy(alpha = 0.10f), secondary = true)

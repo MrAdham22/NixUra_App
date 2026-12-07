@@ -1365,6 +1365,18 @@ object ArabicStrings : Strings() {
     override val pauseForWeek: String = "لأسبوع"
     // ---- end of UX C ----
 
+    // ---- Weekly reminders (Session 2) ----
+    override val weekdayFull: List<String> = listOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+    override fun weeklyNextDay(isoWeekday: Int, tomorrow: Boolean): String =
+        if (tomorrow) "غدًا" else "يوم " + weekdayFull[(isoWeekday - 1).coerceIn(0, 6)]
+    override fun weeklyRestDay(next: String): String = "يوم راحة · المرة القادمة $next"
+    override fun weeklyDoneNext(next: String): String = "تم اليوم · المرة القادمة $next"
+    override val weeklyDoneForWeek: String = "تم هدف هذا الأسبوع"
+    override val weeklyPickDays: String = "أختار الأيام بنفسي"
+    override val weeklyPickDaysOnHint: String = "التذكيرات وأيام الراحة تتبع الأيام التي تختارها."
+    override val weeklyPickAtLeastOne: String = "اختر يومًا واحدًا على الأقل."
+    // ---- end of weekly reminders ----
+
     // ---- UX D: lock screen, names hidden outside the app, the Today notification. ----
     override fun lockScreenEvent(inText: String?): String = if (inText == null) "مناسبة الآن" else "مناسبة بعد ${afterPreposition(inText)}"
     override fun lockScreenMilestone(): String = "وصلت إلى محطة جديدة"
