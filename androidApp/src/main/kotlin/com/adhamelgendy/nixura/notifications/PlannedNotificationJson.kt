@@ -6,6 +6,7 @@ import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationProgress
 import com.adhamelgendy.nixura.domain.notification.NotificationTiming
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
+import com.adhamelgendy.nixura.domain.notification.copy.CopyRef
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,6 +32,7 @@ internal object PlannedNotificationJson {
             if (item.postKey != item.key) put("post", item.postKey)
             item.publicTitle?.let { put("public", it) }
             item.namedHabitId?.let { put("names", it) }
+            item.copy?.let { put("copy", it.encode()) }
             item.progress?.let { put("progress", JSONArray().put(it.current).put(it.max)) }
             if (item.actions.isNotEmpty()) {
                 put(
@@ -68,6 +70,7 @@ internal object PlannedNotificationJson {
             postKey = o.optString("post").ifEmpty { key },
             publicTitle = o.optString("public").ifEmpty { null },
             namedHabitId = if (o.has("names")) o.getLong("names") else null,
+            copy = CopyRef.decode(o.optString("copy").ifEmpty { null }),
             actions = o.optJSONArray("actions")?.let { array ->
                 (0 until array.length()).mapNotNull { i ->
                     val a = array.getJSONObject(i)

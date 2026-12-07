@@ -155,6 +155,16 @@ fun appModule() = module {
             today = get(),
         )
     }
+    // Notification copy (Session 1): rotating message pools from Strings / ArabicStrings, and what was shown lately
+    // on this phone (local preferences row, not synced). Planners do not use them yet.
+    single {
+        com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyProvider { language ->
+            com.adhamelgendy.nixura.presentation.strings.stringsFor(language)
+        }
+    }
+    single<com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyHistoryRepository> {
+        com.adhamelgendy.nixura.data.repository.NotificationCopyHistoryRepositoryImpl(get())
+    }
 
     // Use cases — bad habits
     factory { ObserveActiveHabitTrackingUseCase(get()) }

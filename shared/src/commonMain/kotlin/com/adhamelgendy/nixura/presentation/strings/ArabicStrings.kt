@@ -7,6 +7,7 @@ import com.adhamelgendy.nixura.domain.locale.PluralCategory
 import com.adhamelgendy.nixura.domain.model.EventCategory
 import com.adhamelgendy.nixura.domain.money.CostUnit
 import com.adhamelgendy.nixura.domain.notification.ReminderError
+import com.adhamelgendy.nixura.domain.notification.copy.CopyTemplate
 import com.adhamelgendy.nixura.domain.reminder.Prayer
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.coach.arDays
@@ -1498,4 +1499,84 @@ object ArabicStrings : Strings() {
         PluralCategory.MANY -> "كوبًا"
         else -> "كوب"
     }
+
+    // ---- Notification copy pools (Session 1) ----
+    // Same order as in Strings (the order is what the no-repeat history stores). {count} and {daysLeft} arrive as whole
+    // phrases from nDays / nBadges ("يومان"، "3 أيام"، "شارتان"), so they are only used where they stand on their own:
+    // after a colon, after "المتبقي" / "أمامك", or as a subject. Never after a preposition (the dual would need "يومين").
+    override fun daysPhrase(days: Int): String = nDays(days.toLong())
+    override fun badgesPhrase(badges: Int): String = nBadges(badges.toLong())
+    private fun nBadges(n: Long) = pl(n, "شارة واحدة", "شارتان", "شارات", "شارة", "شارة")
+    override val copyHabitFallback: String = "عادتك"
+    override val copyBadgeFallback: String = "شارة جديدة"
+    override val copyLineStart: String = RLM
+
+    override val notifCopyDueReminder: List<CopyTemplate> = listOf(
+        CopyTemplate("يوم {habit}! 👋", "نسختك المستقبلية تشكرك مقدّمًا."),
+        CopyTemplate("حان وقت {habit}", "دقائق قليلة الآن، وشعور جميل بعدها ✨"),
+        CopyTemplate("اليوم يوم {habit}", "خطوة صغيرة، وفخر كبير 😌"),
+        CopyTemplate("ما رأيك في {habit} اليوم؟ 🙋", "المتبقي هذا الأسبوع: {count}. واليوم بداية جميلة."),
+        CopyTemplate("همسة: وقت {habit} 🤫", "أنت مع {habit}: أحلى ثنائي اليوم."),
+        CopyTemplate("موعد {habit} متاح الآن", "بلا ضغط، مجرد نقرة لطيفة على الكتف 👉"),
+        CopyTemplate("مكالمة من {habit} 📞", "هل نرد؟"),
+        CopyTemplate("جاهز؟ {habit} بانتظارك", "المتبقي هذا الأسبوع: {count}، وهذا سهل تمامًا 💪"),
+        CopyTemplate("قليل من {habit} اليوم؟", "أسبوعك يتشكّل بشكل جميل 🌱"),
+        CopyTemplate("سؤال سريع: {habit}؟", "إنجازه اليوم يعني مهمة أقل لاحقًا."),
+        CopyTemplate("{habit} اليوم؟ 😎", "أمامك {daysLeft} هذا الأسبوع، والوقت متّسع."),
+        CopyTemplate("يوم مثالي من أجل {habit}", "وبعدها يحق لك أن تتباهى قليلًا 🏅"),
+        CopyTemplate("طق طق 🚪", "هذا {habit}. عندك لحظة اليوم؟"),
+        CopyTemplate("خطة اليوم: {habit} ✅", "وبقية اليوم كلها لك."),
+    )
+
+    override val notifCopyCatchUp: List<CopyTemplate> = listOf(
+        CopyTemplate("مفاجأة في قصة {habit} 🎬", "المتبقي: {count}، وأمامك {daysLeft}. ما زال ممكنًا تمامًا."),
+        CopyTemplate("وقت عودة {habit}", "المتبقي هذا الأسبوع: {count}. أنت لها 💪"),
+        CopyTemplate("الأسبوع لم ينتهِ بعد ⏳", "{habit}: المتبقي {count}، وأمامك {daysLeft}."),
+        CopyTemplate("ما زلت في اللعبة 🎯", "أمامك {daysLeft} مع {habit}. الوقت يكفي للّحاق."),
+        CopyTemplate("وضع اللحاق: يعمل 🚀", "{habit} اليوم يُبقي أسبوعك على المسار."),
+        CopyTemplate("فوز سهل بانتظارك", "قليل من {habit} اليوم، ويبدو الأسبوع رائعًا ✨"),
+        CopyTemplate("{habit}، جولة ثانية؟ 🥊", "المتبقي: {count}. وإنجاز اليوم يخفّف الباقي."),
+        CopyTemplate("أسبوعك ما زال يتّسع", "أمامك {daysLeft}، والمتبقي من {habit}: {count}."),
+        CopyTemplate("بداية جديدة، الأسبوع نفسه 🌤️", "اليوم يوم رائع من أجل {habit}."),
+        CopyTemplate("مقعدك محجوز عند {habit} 💺", "انضم اليوم، فالأسبوع ما زال مفتوحًا."),
+        CopyTemplate("نكزة صغيرة 👉", "{habit} اليوم، ويعود هدف الأسبوع في متناولك."),
+        CopyTemplate("ممكن تمامًا 👍", "المتبقي من {habit}: {count}، والوقت: {daysLeft}."),
+        CopyTemplate("ما زال الوقت متاحًا 🕐", "اختر يومًا من أجل {habit}، واليوم خيار ممتاز."),
+        CopyTemplate("هيا نلحق 🏃", "{habit} اليوم، ونسختك المستقبلية ستصفّق لك."),
+    )
+
+    override val notifCopyBadgeEarned: List<CopyTemplate> = listOf(
+        CopyTemplate("أحدهم كان مشغولًا… 👀", "{badge} بانتظارك."),
+        CopyTemplate("شارة جديدة 🏅", "{badge}: لك الآن. تعال وألقِ نظرة."),
+        CopyTemplate("أنت مذهل 🔥", "تعال وشاهد ما فتحته."),
+        CopyTemplate("دينغ! 🔔", "صار لك الآن: {badge}."),
+        CopyTemplate("انظر ماذا فعلت ✨", "{badge}، عن جدارة واستحقاق."),
+        CopyTemplate("شيء لامع جديد 💎", "وصل إلى مكافآتك: {badge}."),
+        CopyTemplate("تنبيه شارة 🚨", "{badge}، باسمك أنت."),
+        CopyTemplate("حسنًا، حسنًا 😏", "أحدهم ربح للتو: {badge}."),
+        CopyTemplate("إنجاز جديد 🎮", "{badge}. اضغط وتأمّل إنجازك."),
+        CopyTemplate("رفّك صار أجمل 🏆", "عليه الآن: {badge}."),
+        CopyTemplate("لحظة فخر 🥹", "{badge}، بفضل {habit}."),
+        CopyTemplate("مفاجأة بالداخل 🎁", "ربحت شيئًا. تعال واكتشفه."),
+        CopyTemplate("ثمرة {habit} 🎉", "ربحت للتو: {badge}."),
+        CopyTemplate("كفّك يا بطل ✋", "{badge}: لك رسميًا."),
+    )
+
+    override val notifCopyBadgesEarned: List<CopyTemplate> = listOf(
+        CopyTemplate("واو، {count}! 🤩", "كنت في أفضل حالاتك. تعال وشاهدها."),
+        CopyTemplate("إنها تمطر شارات ☔", "{count} بانتظارك."),
+        CopyTemplate("أحدهم كان مشغولًا جدًا… 👀", "وصل إلى مكافآتك: {count}."),
+        CopyTemplate("صندوق الكنز انفتح 🧰", "في داخله: {count}. تعال وألقِ نظرة."),
+        CopyTemplate("أنت في قمة حماسك 🔥", "فتحت للتو: {count}. تعال وشاهد."),
+        CopyTemplate("مجموعتك تكبر 📈", "جديد على رفّك: {count}."),
+        CopyTemplate("انظر إلى إنجازك 🚀", "{count}، ولك وحدك."),
+        CopyTemplate("حفلة شارات 🎉", "الحضور: {count}، وأنت المضيف."),
+        CopyTemplate("مكافآت أكثر مما توقعت 🎬", "فتحت دفعة واحدة: {count}."),
+        CopyTemplate("دينغ دينغ دينغ! 🔔", "الحصيلة: {count}. ليس سيئًا أبدًا."),
+        CopyTemplate("يوم كبير مع {habit} 🌟", "الحصيلة: {count}. تعال وألقِ نظرة."),
+        CopyTemplate("مفاجآت بالجملة 🎁", "فتحت مجموعة منها. تعال وشاهدها."),
+        CopyTemplate("مكافآتك ارتقت 🏆", "الجديد فيها: {count}. اضغط لتراها كلها."),
+        CopyTemplate("تحية حارّة ✋", "{count} لك رسميًا."),
+    )
+    // ---- end of notification copy pools ----
 }

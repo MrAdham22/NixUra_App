@@ -12,6 +12,9 @@ import com.adhamelgendy.nixura.domain.reminder.Prayer
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.notification.LockScreenCopy
 import com.adhamelgendy.nixura.domain.notification.TodayCopy
+import com.adhamelgendy.nixura.domain.notification.copy.CopyTemplate
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopy
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyType
 import com.adhamelgendy.nixura.presentation.util.formatClockMinutes
 
 /**
@@ -29,7 +32,7 @@ import com.adhamelgendy.nixura.presentation.util.formatClockMinutes
  * Note: the offline coach's habit knowledge base (domain/coach) is English-only for now.
  */
 @Immutable
-open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
+open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationCopy {
     // Navigation
     open val navHome: String = "Home"
     open val navQuit: String = "Quit"
@@ -1472,6 +1475,96 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy {
     } else {
         "You stopped, and you started again. Starting again is the hardest part."
     }
+
+    // ---- Notification copy pools (Session 1) ----
+    // Rotating notification messages (domain/notification/copy). Each pool keeps its order: a template's place in the
+    // list is what the no-repeat history stores, so add new ones at the end. Placeholders: {habit}, {count} (a whole
+    // phrase such as "2 days" / "3 badges"), {daysLeft} (a phrase such as "3 days"), {badge}. Tone: warm, short, a bit
+    // funny; never guilt, never preachy, never tied to one kind of habit; at most one emoji per line.
+    override fun copyPool(type: NotificationCopyType): List<CopyTemplate> = when (type) {
+        NotificationCopyType.DUE_REMINDER -> notifCopyDueReminder
+        NotificationCopyType.CATCH_UP -> notifCopyCatchUp
+        NotificationCopyType.BADGE_EARNED -> notifCopyBadgeEarned
+        NotificationCopyType.BADGES_EARNED -> notifCopyBadgesEarned
+    }
+    override fun daysPhrase(days: Int): String = if (days == 1) "1 day" else "$days days"
+    override fun badgesPhrase(badges: Int): String = if (badges == 1) "1 badge" else "$badges badges"
+    override val copyHabitFallback: String = "your habit"
+    override val copyBadgeFallback: String = "a new badge"
+    override val copyLineStart: String = ""
+
+    /** A good habit is due today. */
+    open val notifCopyDueReminder: List<CopyTemplate> = listOf(
+        CopyTemplate("{habit} day! 👋", "Future you says thanks in advance."),
+        CopyTemplate("Hey, it's {habit} o'clock", "A few minutes now, a good feeling later ✨"),
+        CopyTemplate("Today's a {habit} day", "Small step, big smug feeling 😌"),
+        CopyTemplate("{habit}, anyone? 🙋", "{count} to go this week. Today could be one."),
+        CopyTemplate("Psst… {habit} time", "You and {habit}: today's best combo."),
+        CopyTemplate("Your {habit} slot is open", "No pressure, just a friendly tap on the shoulder 👉"),
+        CopyTemplate("{habit} is calling 📞", "Shall we pick up?"),
+        CopyTemplate("Ready for {habit}?", "{count} to go this week, totally doable 💪"),
+        CopyTemplate("A little {habit} today?", "Your week is shaping up nicely 🌱"),
+        CopyTemplate("Quick one: {habit}", "Done today means one less thing for later."),
+        CopyTemplate("{habit} today? 😎", "{daysLeft} left in the week, plenty of room."),
+        CopyTemplate("It's a good day for {habit}", "Then you can brag about it a little 🏅"),
+        CopyTemplate("Knock knock 🚪", "It's {habit}. Got a moment today?"),
+        CopyTemplate("Today's plan: {habit} ✅", "The rest of the day is all yours."),
+    )
+
+    /** A weekly habit is behind, with days left to catch up. */
+    open val notifCopyCatchUp: List<CopyTemplate> = listOf(
+        CopyTemplate("Plot twist for {habit} 🎬", "{count} to go, {daysLeft} left. Still totally doable."),
+        CopyTemplate("{habit} comeback time", "{count} to go this week. You've got this 💪"),
+        CopyTemplate("The week isn't over yet ⏳", "{habit}: {count} to go, and {daysLeft} to do it."),
+        CopyTemplate("Still in the game 🎯", "{daysLeft} left for {habit}. Plenty of time to catch up."),
+        CopyTemplate("Catch-up mode: on 🚀", "{habit} today keeps the week on track."),
+        CopyTemplate("Easy win available", "A bit of {habit} today and the week looks great ✨"),
+        CopyTemplate("{habit}, round two? 🥊", "{count} to go. Doing one today makes it lighter."),
+        CopyTemplate("Your week still has room", "{daysLeft} left, and {count} of {habit} to go."),
+        CopyTemplate("Fresh start, same week 🌤️", "Today is a great day for {habit}."),
+        CopyTemplate("{habit} saved you a seat 💺", "Hop in today, the week is still wide open."),
+        CopyTemplate("Tiny nudge 👉", "{habit} today, and this week's goal is back in reach."),
+        CopyTemplate("Totally doable 👍", "{count} to go for {habit}, {daysLeft} to do it."),
+        CopyTemplate("Still time for {habit} 🕐", "Pick a day, any day. Today works great."),
+        CopyTemplate("Let's catch up 🏃", "{habit} today, and future you will cheer."),
+    )
+
+    /** One badge was earned. */
+    open val notifCopyBadgeEarned: List<CopyTemplate> = listOf(
+        CopyTemplate("Someone's been busy… 👀", "{badge} is waiting for you."),
+        CopyTemplate("New badge unlocked 🏅", "{badge} is yours. Come take a look."),
+        CopyTemplate("You're killing it 🔥", "Come see what you unlocked."),
+        CopyTemplate("Ding! 🔔", "You just earned {badge}."),
+        CopyTemplate("Look what you did ✨", "{badge}, earned fair and square."),
+        CopyTemplate("A shiny new thing 💎", "{badge} just landed in your rewards."),
+        CopyTemplate("Badge alert 🚨", "{badge} has your name on it."),
+        CopyTemplate("Well, well, well 😏", "Someone just earned {badge}."),
+        CopyTemplate("Achievement unlocked 🎮", "{badge}. Tap to admire it."),
+        CopyTemplate("Your shelf just got fancier 🏆", "{badge} is on it now."),
+        CopyTemplate("Proud moment 🥹", "{badge}, thanks to {habit}."),
+        CopyTemplate("Surprise inside 🎁", "You earned something. Come see what."),
+        CopyTemplate("{habit} paid off 🎉", "{badge} is officially yours."),
+        CopyTemplate("High five ✋", "You've got {badge}. Nicely done."),
+    )
+
+    /** Several badges were earned at once. */
+    open val notifCopyBadgesEarned: List<CopyTemplate> = listOf(
+        CopyTemplate("Whoa, {count}! 🤩", "You've been on a roll. Come see them."),
+        CopyTemplate("It's raining badges ☔", "{count} are waiting for you."),
+        CopyTemplate("Someone's been very busy… 👀", "{count} just landed in your rewards."),
+        CopyTemplate("Treasure chest opened 🧰", "Inside: {count}. Come take a look."),
+        CopyTemplate("You're on fire 🔥", "{count} unlocked. Come see what you got."),
+        CopyTemplate("Collection growing 📈", "{count} just joined your shelf."),
+        CopyTemplate("Look at you go 🚀", "{count}, all yours."),
+        CopyTemplate("Badge party 🎉", "{count} showed up. You're the host."),
+        CopyTemplate("Plot twist: more rewards 🎬", "{count} unlocked at once."),
+        CopyTemplate("Ding ding ding! 🔔", "{count} earned. Not bad at all."),
+        CopyTemplate("Big day for {habit} 🌟", "{count} earned. Come take a look."),
+        CopyTemplate("Surprises, plural 🎁", "You unlocked a bunch. Come see."),
+        CopyTemplate("Your rewards leveled up 🏆", "{count} added. Tap to see them all."),
+        CopyTemplate("High fives all round ✋", "{count} are officially yours."),
+    )
+    // ---- end of notification copy pools ----
 }
 
 /** One question and its answer on the Help screen. */
