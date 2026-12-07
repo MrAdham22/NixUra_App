@@ -242,10 +242,14 @@ fun AppRoot() {
             val voiceVm: com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel = koinViewModel()
             val voiceStage by voiceVm.stage.collectAsStateWithLifecycle()
             val seenTips = guideProgress?.seenTips
-            val tracking = inMainApp && !guideActive && seenTips != null && tipsPending(seenTips)
+            // Rewards not seen yet play over every screen: on opening the app ("since last visit"), from a reward
+            // notification, or the moment one is earned in the app (then no notification is posted).
             val journeyVm: com.adhamelgendy.nixura.presentation.journey.JourneyViewModel = koinViewModel()
             val journey by journeyVm.uiState.collectAsStateWithLifecycle()
-            val rewardPopup = journey.moments.isNotEmpty()
+            val playRewards = inMainApp && !guideActive
+            val rewardsPlaying = playRewards && journey.screens.isNotEmpty()
+            // Tips wait while a reward plays, so they never sit under it.
+            val tracking = inMainApp && !guideActive && seenTips != null && tipsPending(seenTips) && !rewardsPlaying
             // The night sky behind the whole window, status bar included (dark theme, unless switched off in Settings).
             NightSkyHost(enabled = state.settings.nightSkyEnabled, glassNavBar = state.settings.glassNavBar) {
                 Box(
@@ -285,10 +289,9 @@ fun AppRoot() {
                         signedIn = session is SessionState.SignedIn,
                         onSeen = guideVm::onTipSeen,
                         onSignIn = { navigator.push(Route.Auth.Login) },
-                        // A new reward pops up on the progress card's corner: the scores tip waits until it is opened.
-                        busy = if (rewardPopup) setOf(com.adhamelgendy.nixura.presentation.guide.GuideTarget.Progress) else emptySet(),
                     )
                 }
+                if (playRewards) com.adhamelgendy.nixura.presentation.journey.RewardMomentsHost(journeyVm, journey.screens)
                 if (guideActive) {
                     val profileVm: ProfileViewModel = koinViewModel()
                     val profile by profileVm.uiState.collectAsStateWithLifecycle()

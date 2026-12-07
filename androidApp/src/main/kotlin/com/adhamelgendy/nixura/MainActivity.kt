@@ -158,6 +158,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // While the app is on screen a reward plays in the app, never as a notification.
+        com.adhamelgendy.nixura.data.platform.AndroidAppForeground.onActivityStarted()
         lifecycleScope.launch {
             // On a cold start, after the first screen is up, so neither competes with it (at once on later starts).
             firstContent.shown.first { it }
@@ -165,6 +167,11 @@ class MainActivity : ComponentActivity() {
             WidgetUpdater.requestRefresh(applicationContext)
             notificationSync.refreshToday() // e.g. its type was just switched on in system settings
         }
+    }
+
+    override fun onStop() {
+        com.adhamelgendy.nixura.data.platform.AndroidAppForeground.onActivityStopped()
+        super.onStop()
     }
 
     private fun refreshTodayNotification() {

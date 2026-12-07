@@ -16,6 +16,8 @@
     <string name="channel_good_habits_description">تنبيه في الوقت المناسب للماء والصلاة وعاداتك الجيدة الأخرى</string>
     <string name="channel_quit_progress_name">تقدّم الإقلاع</string>
     <string name="channel_quit_progress_description">رسائل هادئة عندما تبلغ سلسلة الإقلاع محطة جديدة</string>
+    <string name="channel_rewards_name">المكافآت</string>
+    <string name="channel_rewards_description">عندما تحصل على عملة أو شارة جديدة</string>
     <string name="channel_coach_name">المدرب</string>
     <string name="channel_coach_description">رسالتك اليومية وملاحظات المدرب</string>
     <string name="channel_app_name">التطبيق والحساب</string>

@@ -25,7 +25,10 @@ object HabitHistories {
             }
         }
         start?.let { periods += it..maxOf(it, nowMillis) }
-        val runs = periods.map { p -> StreakRun((1..(p.last - p.first) / DAY_MILLIS).map { dayOf(p.first + it * DAY_MILLIS) }) }
+        val runs = periods.map { p ->
+            val moments = (1..(p.last - p.first) / DAY_MILLIS).map { p.first + it * DAY_MILLIS }
+            StreakRun(moments.map(dayOf), moments)
+        }
         return HabitHistory(runs, if (start != null) runs.last().units else 0)
     }
 

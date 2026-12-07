@@ -88,6 +88,15 @@ interface NotificationScheduler {
      * Called after [replaceAll], so no alarm with the old words is left to post one again.
      */
     fun withdrawNamesOf(hiddenHabitIds: Set<Long>) = Unit
+
+    /**
+     * Shows [item] now, outside the armed plan: a reward earned while no screen is open (`NotificationSyncService`).
+     * Default: nothing (iOS has no scheduler yet).
+     */
+    fun postNow(item: PlannedNotification) = Unit
+
+    /** Removes the notifications of [kind] that are showing (rewards, once the app has played them). Default: nothing. */
+    fun dismissShown(kind: NotificationKind) = Unit
 }
 
 /** Runtime notification permission (Android 13+). iOS/older Android: always granted or no-op. */

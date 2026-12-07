@@ -1565,6 +1565,26 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
         CopyTemplate("High fives all round ✋", "{count} are officially yours."),
     )
     // ---- end of notification copy pools ----
+
+    // ---- Reward notifications (Session 3) ----
+    /** The reward animation's button that keeps every reward still waiting at once. */
+    open val rewardSkipAll: String = "Skip all"
+
+    /** A reward notification on a lock screen that hides sensitive content. Never a name. */
+    open val rewardLockScreenTitle: String = "You earned a new reward"
+
+    /** "You're already 7 days in", [span] is a whole phrase ("7 days", "2 weeks"). */
+    open fun rewardSummaryHeadline(span: String): String = "You're already $span in"
+
+    /** "3 badges unlocked!" */
+    open fun rewardSummaryUnlocked(count: Int): String = "${badgesPhrase(count)} unlocked!"
+
+    /** Under the summary: the time before the app knew counts too. */
+    open val rewardSummaryNote: String = "Every day before you added it counts. The next ones get their own moment."
+
+    /** What a screen reader says for the summary's small icons. */
+    open fun rewardSummaryOthersLabel(names: String): String = "Also unlocked: $names"
+    // ---- end of reward notifications ----
 }
 
 /** One question and its answer on the Help screen. */

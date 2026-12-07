@@ -33,6 +33,11 @@ enum class NixChannel(
     EVENTS("nixura_reminders", NixChannelGroup.EVENTS, ChannelImportance.DEFAULT),
     GOOD_HABITS("nixura_good_habits", NixChannelGroup.HABITS, ChannelImportance.DEFAULT),
     QUIT_PROGRESS("nixura_quit_progress", NixChannelGroup.HABITS, ChannelImportance.LOW),
+    /**
+     * Earned coins and badges. LOW like the quit milestones they replace: only time-bound kinds make a sound, and a
+     * reward is never urgent (the user can raise it in the system settings).
+     */
+    REWARDS("nixura_rewards", NixChannelGroup.HABITS, ChannelImportance.LOW),
     COACH("nixura_coach", NixChannelGroup.COACH_AND_APP, ChannelImportance.LOW),
     APP("nixura_app", NixChannelGroup.COACH_AND_APP, ChannelImportance.LOW),
 
@@ -53,6 +58,7 @@ object NotificationChannels {
         NotificationKind.COACH -> NixChannel.COACH
         NotificationKind.APP -> NixChannel.APP
         NotificationKind.TODAY -> NixChannel.TODAY
+        NotificationKind.REWARD -> NixChannel.REWARDS
     }
 
     /**

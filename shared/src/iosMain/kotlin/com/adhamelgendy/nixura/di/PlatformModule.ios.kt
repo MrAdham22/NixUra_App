@@ -39,6 +39,8 @@ fun platformModule() = module {
         getRoomDatabase(getDatabaseBuilder())
     }
     single<NotificationScheduler> { NoOpNotificationScheduler }
+    // Reward notifications (Session 3): nothing is posted while the app is on screen (unverified on iOS).
+    single<com.adhamelgendy.nixura.domain.notification.AppForeground> { com.adhamelgendy.nixura.data.platform.IosAppForeground }
     single<NotificationPermissionGateway> { AlwaysGrantedPermissionGateway }
     single<ReminderCapabilities> { AlwaysAvailableReminderCapabilities }
     // iOS has no ongoing notification, so "Today" is not offered there (lock-screen widgets will be its equivalent).

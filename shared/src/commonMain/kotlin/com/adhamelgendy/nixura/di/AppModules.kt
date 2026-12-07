@@ -153,6 +153,14 @@ fun appModule() = module {
             reminderDevice = get(),
             todayBuilder = get(),
             today = get(),
+            // ---- Reward notifications (Session 3) ----
+            rewardPlanner = get(),
+            journeys = get(),
+            seenRewards = get(),
+            notifiedRewards = get(),
+            copyHistory = get(),
+            foreground = get(),
+            // ---- end of reward notifications ----
         )
     }
     // Notification copy (Session 1): rotating message pools from Strings / ArabicStrings, and what was shown lately
@@ -232,8 +240,19 @@ fun appModule() = module {
     viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.guide.GuideViewModel(get()) }
-    // Streak rewards: worked out from history; only "already shown" is stored (on this phone).
+    // ---- Reward notifications (Session 3) ----
+    // Streak rewards: worked out from history; only "already shown" and "already notified" are stored (on this phone).
     single<com.adhamelgendy.nixura.domain.reward.SeenRewardsRepository> { com.adhamelgendy.nixura.data.repository.SeenRewardsRepositoryImpl(get()) }
+    single<com.adhamelgendy.nixura.domain.reward.RewardNotifiedRepository> { com.adhamelgendy.nixura.data.repository.RewardNotifiedRepositoryImpl(get()) }
     factory { com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase(get(), get(), get(), get(), get()) }
-    viewModel { com.adhamelgendy.nixura.presentation.journey.JourneyViewModel(get(), get()) }
+    factory { com.adhamelgendy.nixura.domain.reward.JourneyBuilder(get()) }
+    single {
+        com.adhamelgendy.nixura.domain.notification.RewardNotificationTextProvider { language ->
+            com.adhamelgendy.nixura.presentation.journey.rewardNotificationText(com.adhamelgendy.nixura.presentation.strings.stringsFor(language))
+        }
+    }
+    single { com.adhamelgendy.nixura.domain.notification.RewardNotificationPlanner(get(), get(), get()) }
+    // One instance for the app: AppRoot plays the moments over every screen.
+    viewModel { com.adhamelgendy.nixura.presentation.journey.JourneyViewModel(get(), get(), get(), get()) }
+    // ---- end of reward notifications ----
 }

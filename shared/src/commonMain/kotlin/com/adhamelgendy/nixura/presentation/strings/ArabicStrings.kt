@@ -1579,4 +1579,13 @@ object ArabicStrings : Strings() {
         CopyTemplate("تحية حارّة ✋", "{count} لك رسميًا."),
     )
     // ---- end of notification copy pools ----
+
+    // ---- Reward notifications (Session 3) ----
+    override val rewardSkipAll: String = "تخطَّ الكل"
+    override val rewardLockScreenTitle: String = "حصلت على مكافأة جديدة"
+    override fun rewardSummaryHeadline(span: String): String = "مرّ على بدايتك $span بالفعل"
+    override fun rewardSummaryUnlocked(count: Int): String = "فُتحت لك ${badgesPhrase(count)}!"
+    override val rewardSummaryNote: String = "كل يوم قبل أن تضيفها يُحتسب. والقادم منها له لحظته الخاصة."
+    override fun rewardSummaryOthersLabel(names: String): String = "فُتح أيضًا: $names"
+    // ---- end of reward notifications ----
 }

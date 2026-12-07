@@ -20,7 +20,7 @@ import org.koin.core.context.GlobalContext
 
 /**
  * Fires when a scheduled alarm goes off and posts it through [NixNotifications] (event reminder, streak milestone,
- * daily check-in, good-habit reminder). Building the notification is not this class's job.
+ * daily check-in, good-habit reminder, badge). Building the notification is not this class's job.
  *
  * Good-habit reminders (phase C) carry their buttons ([ReminderActions]), are posted under one key per habit (a new one
  * replaces the one showing), and re-plan afterwards so the next days stay armed even if the app is never opened.
@@ -38,6 +38,10 @@ class ReminderReceiver : BroadcastReceiver() {
         val scheduler = AndroidNotificationScheduler(context)
         scheduler.markDelivered(item.key, item.triggerAtEpochMillis)
         Log.i(TAG, "deliver ${item.key} late=${now - item.triggerAtEpochMillis}ms")
+        if (item.kind == NotificationKind.REWARD) {
+            deliverRewards()
+            return
+        }
 
         // A nudge that the OS held back for a long time (deep sleep) is no longer "the right moment": drop it. Never
         // shown later as "you missed it" (PLAN.md).
@@ -64,6 +68,24 @@ class ReminderReceiver : BroadcastReceiver() {
         val shownCopy = item.copy.takeIf { !stale }
         val replan = item.kind == NotificationKind.GOOD_HABIT
         if (shownCopy != null || replan) afterDelivery(shownCopy, replan)
+    }
+
+    /**
+     * A badge notification (Session 3). The alarm only says "rewards are due": the sync posts every reward due now as
+     * one notification (none while the app is on screen, where the app plays them) and remembers them as notified, so
+     * alarms the OS delivers together, late or twice (a clock change re-plans at the same moment) post them once.
+     */
+    private fun deliverRewards() {
+        val pending = goAsync()
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+            try {
+                GlobalContext.getOrNull()?.getOrNull<NotificationSyncService>()?.syncOnce()
+            } catch (failure: Exception) {
+                Log.w(TAG, "reward delivery failed", failure)
+            } finally {
+                pending.finish()
+            }
+        }
     }
 
     /** The planned item: the full JSON (phase C alarms) or the separate extras (alarms armed before it). */
