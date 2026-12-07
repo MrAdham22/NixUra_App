@@ -8,6 +8,8 @@ import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
 import com.adhamelgendy.nixura.domain.notification.NotificationTiming
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
+import com.adhamelgendy.nixura.domain.notification.copy.CopyRef
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyHistoryRepository
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +60,10 @@ class ReminderReceiver : BroadcastReceiver() {
                 ),
             )
         }
-        if (item.kind == NotificationKind.GOOD_HABIT) replan(context)
+        // Notification copy (Session 1): a pool message that was shown is recorded, so the next ones do not repeat it.
+        val shownCopy = item.copy.takeIf { !stale }
+        val replan = item.kind == NotificationKind.GOOD_HABIT
+        if (shownCopy != null || replan) afterDelivery(shownCopy, replan)
     }
 
     /** The planned item: the full JSON (phase C alarms) or the separate extras (alarms armed before it). */
@@ -81,12 +86,24 @@ class ReminderReceiver : BroadcastReceiver() {
         )
     }
 
-    /** Extends the plan (today + tomorrow) from here, so reminders keep coming on days the app is not opened. */
-    private fun replan(context: Context) {
+    /**
+     * Work after posting, in one [goAsync] (a receiver may only take it once): first records [shownCopy] in the copy
+     * history (so the re-plan already avoids it), then, when [replan], extends the plan (today + tomorrow) so
+     * reminders keep coming on days the app is not opened.
+     */
+    private fun afterDelivery(shownCopy: CopyRef?, replan: Boolean) {
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
-                GlobalContext.getOrNull()?.getOrNull<NotificationSyncService>()?.syncOnce()
+                val koin = GlobalContext.getOrNull()
+                if (shownCopy != null) {
+                    try {
+                        koin?.getOrNull<NotificationCopyHistoryRepository>()?.recordShown(shownCopy)
+                    } catch (failure: Exception) {
+                        Log.w(TAG, "recording the shown message failed", failure)
+                    }
+                }
+                if (replan) koin?.getOrNull<NotificationSyncService>()?.syncOnce()
             } catch (failure: Exception) {
                 Log.w(TAG, "re-plan after delivery failed", failure)
             } finally {

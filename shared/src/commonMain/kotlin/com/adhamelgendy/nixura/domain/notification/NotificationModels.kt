@@ -19,6 +19,8 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopic
  * @param publicTitle the neutral line shown instead on a phone that hides sensitive content (see [LockScreenPrivacy]).
  * @param namedHabitId the quit habit whose name the text shows, so it can be withdrawn if that name gets hidden.
  * @param timing how precisely the OS must fire it (see [NotificationTiming]).
+ * @param copy the pool template the text came from, if any (see `domain/notification/copy`). The platform records
+ *   it in `NotificationCopyHistoryRepository` when the notification is posted, so the next ones do not repeat it.
  */
 data class PlannedNotification(
     val key: String,
@@ -35,6 +37,7 @@ data class PlannedNotification(
     val timing: NotificationTiming = NotificationTiming.ON_TIME,
     val publicTitle: String? = null,
     val namedHabitId: Long? = null,
+    val copy: com.adhamelgendy.nixura.domain.notification.copy.CopyRef? = null,
 )
 
 /** How precisely a notification must fire. */
