@@ -22,7 +22,8 @@ the debug key, which is fine for testing on a phone but refused by Play.
 | Feature graphic and phone screenshots | Ready: `docs/store/feature-graphic.png`, `docs/store/screenshots/en` (8), `docs/store/screenshots/ar` (6), from the latest screenshots |
 | App icon 512×512 | Ready: `androidApp/src/main/ic_launcher-playstore.png` |
 | Play Console account | **You** (Part B) |
-| Firebase fingerprints of the Play signing key | **After the first upload** (A5) |
+| Firebase fingerprints of the upload key and debug key | Done 2026-12-08 (SHA-1 + SHA-256 of each) |
+| Firebase fingerprints of the Play signing key | **After the first upload** (A5). Without it, Google sign-in fails for Play installs |
 
 ---
 

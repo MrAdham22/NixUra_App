@@ -2,6 +2,20 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Google sign-in "nothing happens" (2026-12-08, fixed in Firebase)
+
+- **Symptom (owner, 1.2 release APK):** tap Google, the account chooser shows, then it closes and nothing happens.
+- **Cause:** the Firebase Android app `com.adhamelgendy.nixura` had **no SHA certificate fingerprints**. Without them
+  Google won't hand an ID token to an app signed with that key. Credential Manager reports it as a cancel, so the
+  app stayed quiet (`AndroidSocialSignIn` maps `GetCredentialCancellationException` to `SocialToken.Cancelled`).
+- **Fix (console only, no code change):** added 4 fingerprints in Firebase → Project settings → Android app:
+  upload key SHA-1 `CF:E3:…:C2:19` and SHA-256 `D7:BF:…:C1:8A`, debug key SHA-1 `9B:AA:…:C3:F3` and SHA-256
+  `54:7B:…:05:58`. Google is enabled under Authentication → Sign-in method. The app passes only the web client id
+  (`default_web_client_id`), which was already right, so no rebuild is needed.
+- **Not verified yet:** sign-in on the phone after the change (the phone was disconnected).
+- **Before Play release:** add the Play **app signing key** fingerprints too (PLAY_RELEASE.md A5). Play re-signs
+  the app with that key, so installs from Play fail the same way without it.
+
 ## Weekly reminders: every day until done (2026-12-08)
 
 Owner rules (2026-12-08), changing PR #50's spread-from-Saturday plan in `WeeklySchedule`:
@@ -24,8 +38,7 @@ Owner rules (2026-12-08), changing PR #50's spread-from-Saturday plan in `Weekly
   friends, and the next one must install over their 1.0 copy (same upload key, higher version) without losing data.
 - Release APK 1.1 built from this master (all of #38–#47). Not yet checked on the owner's phone (owner away);
   iOS not built (Windows).
-- Reminder: Google sign-in in upload-key-signed installs needs the upload key SHA-1 (`CF:E3:…:C2:19`) in Firebase
-  (PLAY_RELEASE.md A5). The owner hasn't confirmed it was added.
+- Upload key and debug key fingerprints were added to Firebase on 2026-12-08 (see "Google sign-in" above).
 
 ## Faster start and lighter memory (2026-12-06, merged)
 
