@@ -87,6 +87,9 @@ data class GoodHabitUi(
     /** Nothing more is needed today. */
     val settledToday: Boolean get() = doneToday || weekGoalMet
 
+    /** Belongs in today's "x of y done": a weekly habit only on a due day or when done today ([com.adhamelgendy.nixura.domain.calculator.GoodHabitStats.countsToday]). */
+    val countsToday: Boolean get() = GoodHabitStatsCalculator.countsToday(isWeekly, doneToday, weekStatus)
+
     val maxCountPerDay: Int get() = if (isWeekly) 1 else MAX_DAILY_COUNT
 }
 

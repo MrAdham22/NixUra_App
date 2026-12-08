@@ -24,6 +24,8 @@ data class GoodHabitStats(
     /** Days done this week (Saturday to Friday) and this week's goal. 0 for daily habits. */
     val weekDone: Int = 0,
     val weekGoal: Int = 0,
+    /** Weekly habits: today in the week's plan ([WeeklySchedule]); `null` for daily habits. */
+    val weekStatus: WeeklySchedule.Status? = null,
 ) {
     val isWeekly: Boolean get() = weeklyTarget != null
     val weekGoalMet: Boolean get() = isWeekly && weekDone >= weekGoal
@@ -31,12 +33,23 @@ data class GoodHabitStats(
     /** Nothing more is needed today: today's target is reached, or this week's goal is already met. */
     val settledToday: Boolean get() = doneToday || weekGoalMet
 
+    /**
+     * The habit belongs in today's "x of y done": always for a daily habit; for a weekly one only when today is a due
+     * day or it was done today. A rest day, a goal met earlier in the week, or a week out of reach drops out, so the
+     * count agrees with the card's "Rest day · next one …".
+     */
+    val countsToday: Boolean get() = GoodHabitStatsCalculator.countsToday(isWeekly, doneToday, weekStatus)
+
     /** The progress the cards fill with: today's count for a daily habit, days this week for a weekly one. */
     val progressCount: Int get() = if (isWeekly) weekDone else todayCount
     val progressTarget: Int get() = if (isWeekly) weekGoal else dailyTarget
 }
 
 object GoodHabitStatsCalculator {
+
+    /** The rule behind [GoodHabitStats.countsToday], shared with the screens' own models. */
+    fun countsToday(isWeekly: Boolean, doneToday: Boolean, weekStatus: WeeklySchedule.Status?): Boolean =
+        !isWeekly || doneToday || weekStatus == null || weekStatus == WeeklySchedule.Status.DUE_TODAY
 
     fun statusOf(count: Int, target: Int): DayStatus = when {
         count <= 0 -> DayStatus.NONE
@@ -114,6 +127,9 @@ object GoodHabitStatsCalculator {
             weeklyTarget = weeklyTarget,
             weekDone = w.doneDays(counts, thisWeek, todayIndex, createdDayIndex),
             weekGoal = goal,
+            weekStatus = WeeklySchedule.plan(
+                weeklyTarget, createdDayIndex, counts.filterKeys { it <= todayIndex }, todayIndex, item.habit.weeklyDays,
+            ).status,
         )
     }
 

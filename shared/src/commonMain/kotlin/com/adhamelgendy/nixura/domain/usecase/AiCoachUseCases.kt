@@ -192,8 +192,8 @@ class BuildCoachVisualsUseCase(
                         out[key] = CoachVisual.Overview(
                             quitCount = quit.size,
                             bestCleanMillis = quit.maxOfOrNull { it.tracking.activeElapsedMillis } ?: 0L,
-                            goodDone = stats.count { it.settledToday },
-                            goodTotal = stats.size,
+                            goodDone = stats.count { it.countsToday && it.settledToday },
+                            goodTotal = stats.count { it.countsToday },
                             weekPercent = if (stats.isEmpty()) null else (stats.map { it.completionLast7 }.average() * 100).toInt().coerceIn(0, 100),
                         )
                     }

@@ -1362,6 +1362,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val weeklyPickDays: String = "Pick the days myself"
     open val weeklyPickDaysOnHint: String = "Reminders and rest days follow the days you pick."
     open val weeklyPickAtLeastOne: String = "Pick at least one day."
+    /** The Build tab's Today summary when every habit is resting today (weekly rest days, goals already met). */
+    open val weeklyNothingDueToday: String = "Nothing due today"
     // ---- end of weekly reminders ----
 
     // ---- UX D: lock screen, names hidden outside the app, the Today notification. ----

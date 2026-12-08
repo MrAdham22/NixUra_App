@@ -1375,6 +1375,7 @@ object ArabicStrings : Strings() {
     override val weeklyPickDays: String = "أختار الأيام بنفسي"
     override val weeklyPickDaysOnHint: String = "التذكيرات وأيام الراحة تتبع الأيام التي تختارها."
     override val weeklyPickAtLeastOne: String = "اختر يومًا واحدًا على الأقل."
+    override val weeklyNothingDueToday: String = "لا شيء مطلوب اليوم"
     // ---- end of weekly reminders ----
 
     // ---- UX D: lock screen, names hidden outside the app, the Today notification. ----
