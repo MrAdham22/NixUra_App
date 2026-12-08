@@ -52,8 +52,8 @@ android {
         applicationId = "com.adhamelgendy.nixura"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
         // NixUra's server: the Cloudflare Worker in workers/notion (the Notion link). Debug and release use the same
         // one; a local server can still be tried with -PnixuraApiBaseUrl=http://... (cleartext works in debug builds only).
         buildConfigField("String", "NIXURA_API_BASE_URL", "\"${(project.findProperty("nixuraApiBaseUrl") as String?) ?: NIXURA_WORKER_URL}\"")
