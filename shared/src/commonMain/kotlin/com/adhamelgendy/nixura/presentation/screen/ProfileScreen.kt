@@ -120,6 +120,10 @@ fun ProfileScreen(navigator: Navigator) {
         // The rewards screen: every coin and badge (Home also opens it when a new one pops up).
         NixCard(Modifier.fillMaxWidth(), onClick = { navigator.push(Route.Journey()) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                com.adhamelgendy.nixura.presentation.components.NixIconView(
+                    com.adhamelgendy.nixura.presentation.components.NixIcon.Trophy, c.accentWarm, size = 22.dp,
+                )
+                Spacer(Modifier.width(12.dp))
                 Text(s.journeyProfileRow, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
                 com.adhamelgendy.nixura.presentation.components.NixIconView(
                     com.adhamelgendy.nixura.presentation.components.NixIcon.Chevron, c.textMuted, size = 16.dp,

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -33,7 +32,7 @@ import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
 /**
  * A reward not earned yet: a dark disc in the Night Into Dawn colours with a "?", never the reward's art, colour or
  * name, so the user is curious what comes next (owner, 2026-12-05). [next] marks the one the current streak is heading
- * for: a warm glow breathes behind it and a line of light crosses it now and then (still, with reduced motion).
+ * for: a warm glow breathes behind it and a line of light keeps crossing it (still, with reduced motion).
  * Reusable: the rewards screen, and anywhere else that hints at rewards to come (the guide's teaser).
  */
 @Composable
@@ -44,7 +43,7 @@ fun MysteryReward(size: Dp, modifier: Modifier = Modifier, next: Boolean = false
     val breathe by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1600, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
     val sweep by pulse.animateFloat(
         0f, 1f,
-        infiniteRepeatable(keyframes { durationMillis = 5200; 0f at 0; 0f at 3600 using LinearEasing; 1f at 5200 }),
+        infiniteRepeatable(tween(SWEEP_MILLIS, easing = LinearEasing)),
         label = "sweep",
     )
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
@@ -62,11 +61,14 @@ fun MysteryReward(size: Dp, modifier: Modifier = Modifier, next: Boolean = false
             if (animate) {
                 val circle = Path().apply { addOval(androidx.compose.ui.geometry.Rect(c, disc)) }
                 clipPath(circle) {
-                    val x = c.x - disc * 2.2f + sweep * disc * 4.4f
+                    // The gradient runs mostly sideways, so the light is a slightly tilted upright band that crosses
+                    // the disc from start to end. It starts and ends fully off the disc, so the loop's restart is
+                    // never visible (the old band ran top to bottom and jumped back to the top, then waited).
+                    val x = c.x - disc * SWEEP_REACH + sweep * disc * SWEEP_REACH * 2f
                     drawRect(
                         Brush.linearGradient(
                             listOf(Color.Transparent, Color.White.copy(alpha = 0.22f), Color.Transparent),
-                            start = Offset(x - disc * 0.4f, c.y - disc), end = Offset(x + disc * 0.4f, c.y + disc),
+                            start = Offset(x - disc * 0.35f, c.y - disc * 0.15f), end = Offset(x + disc * 0.35f, c.y + disc * 0.15f),
                         ),
                     )
                 }
@@ -80,3 +82,7 @@ fun MysteryReward(size: Dp, modifier: Modifier = Modifier, next: Boolean = false
         )
     }
 }
+
+/** One crossing of the light, and how far past the disc's centre (in disc radii) it starts and ends. */
+private const val SWEEP_MILLIS = 3400
+private const val SWEEP_REACH = 1.8f
