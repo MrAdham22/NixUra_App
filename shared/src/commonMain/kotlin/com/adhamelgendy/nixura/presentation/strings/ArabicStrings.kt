@@ -1440,12 +1440,6 @@ object ArabicStrings : Strings() {
     override fun journeyLockedLabel(span: String): String = "مكافأة مقفلة، عند الوصول إلى $span"
     override fun journeyRecordSpan(from: String, to: String): String = "$from ← $to"
     override fun journeyEarnedCount(earned: Int, total: Int): String = "$earned من $total"
-    override fun journeyPopupLabel(name: String, habit: String, count: Int): String =
-        if (count <= 1) {
-            "مكافأة جديدة لعادة $habit: $name. افتح مكافآتك"
-        } else {
-            "${pl(count.toLong(), "مكافأة جديدة واحدة", "مكافأتان جديدتان", "مكافآت جديدة", "مكافأة جديدة", "مكافأة جديدة")}، أحدثها لعادة $habit. افتح مكافآتك"
-        }
     override fun journeyEarnedFor(habit: String): String = "لعادة: $habit"
     override fun journeyEarnedLabel(name: String, span: String, habit: String): String = "$name، $span، لعادة $habit"
 

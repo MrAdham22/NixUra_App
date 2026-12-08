@@ -1425,8 +1425,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open fun journeyLockedLabel(span: String): String = "Locked reward, reach $span"
     open fun journeyRecordSpan(from: String, to: String): String = "$from → $to"
     open fun journeyEarnedCount(earned: Int, total: Int): String = "$earned of $total earned"
-    open fun journeyPopupLabel(name: String, habit: String, count: Int): String =
-        if (count <= 1) "New reward for $habit: $name. Open your rewards" else "$count new rewards, the newest for $habit. Open your rewards"
 
     /** Which habit a reward was earned for, under the reward ("Earned for: Drink water"). */
     open fun journeyEarnedFor(habit: String): String = "Earned for: $habit"
