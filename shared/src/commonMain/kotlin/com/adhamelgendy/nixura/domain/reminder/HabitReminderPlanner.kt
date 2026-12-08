@@ -27,7 +27,7 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
  * | Prayer | 10 min after each prayer starts (computed offline from the saved location) | that prayer is marked |
  * | Water | every 2 h inside the window (default 09:00–21:00, may pass midnight) | on or ahead of pace, or the goal is met |
  * | Daily | the chosen time (19:00) on time, a second one 3 h later (may pass midnight) when the target is above 1 | today's target is met |
- * | Weekly | the chosen time on time, on the week's due days ([WeeklySchedule]: spread evenly, or the picked days) | not due, done today, goal met or out of reach |
+ * | Weekly | the chosen time on time, on the week's due days ([WeeklySchedule]: every day until done, then rest days from that day; or the picked days, plus a heads-up the day after a picked day goes undone) | rest day, done today or goal met |
  *
  * There are no quiet hours and no limit shared between habits (owner decision 2026-11-22): the user picks the times,
  * and each habit has its own maximum (prayer 5, water 6, daily 2, weekly 1). Prayers, chosen times and snoozes keep
@@ -40,10 +40,12 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
  * Each moment still has its own alarm key (`good:<habitId>:<day>:<slot>`). Logs re-plan (app, widget, notification
  * button), so a reminder planned "3 of 8 glasses" is re-written or dropped as soon as the count changes.
  *
- * Weekly habits take their words from the shared pools (`domain/notification/copy`): `DUE_REMINDER`, or `CATCH_UP`
- * when the week is behind ([WeeklySchedule.WeekPlan.isBehind]), with the name, the days still to do and the days
- * left. Templates shown lately on this phone ([ReminderDeviceState.recentCopy]) are avoided, and today's and
- * tomorrow's reminders of one type differ from each other. Daily, water and prayer reminders keep their own words.
+ * Weekly habits take their words from the shared pools (`domain/notification/copy`): `KEEP_GOING` when the week
+ * can no longer be finished ([WeeklySchedule.WeekPlan.isLost], still reminded every day), `PICKED_DAY_HEADS_UP` the
+ * day after a picked day went undone, `CATCH_UP` when the week is behind, else `DUE_REMINDER`, with the name, the days
+ * still to do and the days left. Templates shown lately on this phone ([ReminderDeviceState.recentCopy]) are avoided,
+ * and today's and tomorrow's reminders of one type differ from each other. Daily, water and prayer reminders keep
+ * their own words.
  */
 class HabitReminderPlanner(
     private val days: DayCalculator,
@@ -214,7 +216,7 @@ class HabitReminderPlanner(
 
     private fun weekly(item: GoodHabitWithLogs, day: Long, today: Long, pools: PoolPicks): List<PlannedNotification> {
         val week = weekOf(item, day, today) ?: return emptyList()
-        if (week.status != WeeklySchedule.Status.DUE_TODAY) return emptyList() // rest day, done, met or out of reach
+        if (week.status != WeeklySchedule.Status.DUE_TODAY) return emptyList() // rest day, done today or goal met
         return listOf(weeklyNotification(item.habit, "$day:t1", atMinute(day, HabitReminderRules.timeOf(item.habit)), week, day, pools))
     }
 
@@ -230,7 +232,12 @@ class HabitReminderPlanner(
     }
 
     private fun weeklyNotification(habit: GoodHabit, slot: String, at: Long, week: WeeklySchedule.WeekPlan, day: Long, pools: PoolPicks): PlannedNotification {
-        val type = if (week.isBehind) NotificationCopyType.CATCH_UP else NotificationCopyType.DUE_REMINDER
+        val type = when {
+            week.isLost -> NotificationCopyType.KEEP_GOING
+            week.isHeadsUp -> NotificationCopyType.PICKED_DAY_HEADS_UP
+            week.isBehind -> NotificationCopyType.CATCH_UP
+            else -> NotificationCopyType.DUE_REMINDER
+        }
         val key = "${postKeyOf(habit.id)}:$slot"
         val composed = pools.compose(type, key, day, CopyValues(habit = habit.name, count = week.remaining, daysLeft = week.daysLeft))
         return notification(

@@ -55,11 +55,14 @@ class WeeklyCountsTodayTest {
         assertTrue(s.settledToday)
     }
 
-    @Test fun aGoalMetEarlierInTheWeekAndOutOfReachDropOut() {
+    @Test fun aGoalMetEarlierInTheWeekDropsOut() {
         assertFalse(stats(weekly(sat, sun, mon), mon + 1).countsToday)
+    }
+
+    @Test fun aWeekThatCanNoLongerBeFinishedStillCounts() {
         val lost = stats(weekly(days = null), sat + 5) // Thursday, nothing done, 3 needed
-        assertEquals(Status.OUT_OF_REACH, lost.weekStatus)
-        assertFalse(lost.countsToday)
+        assertEquals(Status.DUE_TODAY, lost.weekStatus)
+        assertTrue(lost.countsToday)
     }
 
     @Test fun aDailyHabitAlwaysCounts() {
@@ -77,6 +80,5 @@ class WeeklyCountsTodayTest {
         assertTrue(ui(Status.DUE_TODAY).countsToday)
         assertTrue(ui(Status.DONE_TODAY, done = true).countsToday)
         assertFalse(ui(Status.GOAL_MET).countsToday)
-        assertFalse(ui(Status.OUT_OF_REACH).countsToday)
     }
 }
