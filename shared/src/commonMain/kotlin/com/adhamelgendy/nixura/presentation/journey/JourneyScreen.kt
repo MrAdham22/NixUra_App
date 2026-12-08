@@ -144,25 +144,23 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
                     if (got != null) {
                         val said = s.journeyEarnedLabel(s.coinName(journey.kind, tier), span, journey.name.forDisplay())
                         Column(
-                            Modifier.weight(1f).pressable(haptic = true) { onOpen(got) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
+                            Modifier.weight(1f).padding(horizontal = 2.dp).pressable(haptic = true) { onOpen(got) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             RewardArt(journey.kind, got, journey.weekly, 72.dp)
                             Spacer(Modifier.height(6.dp))
-                            Text(s.coinName(journey.kind, tier), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1)
-                            Text(span, style = NixType.Small, color = c.textMuted, maxLines = 1)
+                            TileLabel(s.coinName(journey.kind, tier), span, c.textPrimary)
                         }
                     } else {
                         // Not earned: no art, colour or name (owner), only what to aim for.
                         val label = s.journeyLockedLabel(span)
                         Column(
-                            Modifier.weight(1f).clearAndSetSemantics { contentDescription = label },
+                            Modifier.weight(1f).padding(horizontal = 2.dp).clearAndSetSemantics { contentDescription = label },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             MysteryReward(72.dp, next = tier == journey.nextCoin?.first)
                             Spacer(Modifier.height(6.dp))
-                            Text(s.journeyLockedName, style = NixType.SmallStrong, color = c.textMuted, maxLines = 1)
-                            Text(s.journeyLockedHint(span), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                            TileLabel(s.journeyLockedName, s.journeyLockedHint(span), c.textMuted)
                         }
                     }
                 }
@@ -182,13 +180,12 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
                     row.forEach { r ->
                         val said = s.journeyEarnedLabel(title(s, journey.kind, r), formatDate(r.day, s), journey.name.forDisplay())
                         Column(
-                            Modifier.weight(1f).pressable(haptic = true) { onOpen(r) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
+                            Modifier.weight(1f).padding(horizontal = 2.dp).pressable(haptic = true) { onOpen(r) }.clearAndSetSemantics { contentDescription = said; role = Role.Button },
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             RewardArt(journey.kind, r, journey.weekly, 72.dp)
                             Spacer(Modifier.height(6.dp))
-                            Text(title(s, journey.kind, r), style = NixType.SmallStrong, color = c.textPrimary, maxLines = 1, textAlign = TextAlign.Center)
-                            Text(formatDate(r.day, s), style = NixType.Small, color = c.textMuted, maxLines = 1)
+                            TileLabel(title(s, journey.kind, r), formatDate(r.day, s), c.textPrimary)
                         }
                     }
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -196,6 +193,17 @@ private fun HabitRewards(journey: HabitJourney, onOpen: (Reward) -> Unit) {
             }
         }
     }
+}
+
+/**
+ * A tile's name and its line under it, kept inside the tile's own third of the row: centred, a smaller second line,
+ * and up to two lines so "Reach 365 days" (or the longer Arabic) wraps instead of running into the next tile.
+ */
+@Composable
+private fun TileLabel(name: String, detail: String, nameColor: androidx.compose.ui.graphics.Color) {
+    val c = Nix.colors
+    Text(name, Modifier.fillMaxWidth(), style = NixType.SmallStrong, color = nameColor, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    Text(detail, Modifier.fillMaxWidth(), style = NixType.Smaller, color = c.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
 }
 
 private fun nextLine(s: Strings, journey: HabitJourney): String? =

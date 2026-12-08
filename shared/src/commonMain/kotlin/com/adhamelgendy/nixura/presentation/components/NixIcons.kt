@@ -28,7 +28,7 @@ import kotlin.math.sin
 enum class NixIcon {
     Home, Shield, CircleCheck, Calendar, Sparkle, User, Gear, Plus, Back, Chevron, Bell, Trash,
     Pencil, Flame, Send, Close, Tick, Minus, Reset, Archive, Moon, Sun, Globe, Clock, Info, Leaf,
-    Eye, EyeOff, Mail, Lock, Mic, Stop, More, Hash, Help,
+    Eye, EyeOff, Mail, Lock, Mic, Stop, More, Hash, Help, Trophy,
 
     // Habit-category glyphs (path data in TopicIcons.kt)
     Cigarette, WineGlass, Cup, Soda, Candy, Burger, Phone, Gamepad, Tv, Pill, Money, Dice, Thought, Chair, Speech,
@@ -230,6 +230,22 @@ private fun DrawScope.drawNixIcon(icon: NixIcon, c: Color, s: Float, st: Stroke)
             q.cubicTo(14.6f * s, 11.1f * s, 12f * s, 11.3f * s, 12f * s, 13.6f * s)
             drawPath(q, c, style = st)
             line(c, s, w, 12f, 16.8f, 12f, 16.9f)
+        }
+        NixIcon.Trophy -> {
+            // A cup with two handles on a stem and base (Profile's Rewards row). Not mirrored.
+            val cup = Path()
+            cup.moveTo(7f * s, 4.5f * s)
+            cup.lineTo(17f * s, 4.5f * s)
+            cup.lineTo(17f * s, 9f * s)
+            cup.cubicTo(17f * s, 11.9f * s, 14.8f * s, 14f * s, 12f * s, 14f * s)
+            cup.cubicTo(9.2f * s, 14f * s, 7f * s, 11.9f * s, 7f * s, 9f * s)
+            cup.close()
+            drawPath(cup, c, style = st)
+            drawArc(c, 90f, 180f, false, Offset(3.5f * s, 6f * s), Size(4f * s, 4.5f * s), style = st)
+            drawArc(c, -90f, 180f, false, Offset(16.5f * s, 6f * s), Size(4f * s, 4.5f * s), style = st)
+            line(c, s, w, 12f, 14f, 12f, 17.5f)
+            line(c, s, w, 8.5f, 19.5f, 15.5f, 19.5f)
+            line(c, s, w, 9.5f, 17.5f, 14.5f, 17.5f)
         }
         NixIcon.Leaf -> {
             val p = Path()
