@@ -1,33 +1,33 @@
 package com.adhamelgendy.nixura.domain.calculator
 
 /**
- * Which days of the week a weekly good habit is **due** ("3 days a week" → about every other day), shared by the
- * reminder planner and the habit card, so the notification and the card always say the same thing.
+ * Which days of the week a weekly good habit is **due** ("3 days a week"), shared by the reminder planner and the
+ * habit card, so the notification and the card always say the same thing. Owner rules of 2026-12-08: remind every
+ * day until it is done, rest days only count from a day it was done, and a week that can no longer be finished is
+ * still reminded every day (doing some is better than nothing).
  *
  * Pure and deterministic. Weeks run Saturday to Friday ([WeeklyGoalCalculator]); a day counts once however many times
- * it was logged; in the week the habit was created the goal is [WeeklyGoalCalculator.goalFor]'s smaller one.
+ * it was logged; in the week the habit was created the goal is [WeeklyGoalCalculator.goalFor]'s smaller one. Every
+ * day of the week is replayed in order from the logs, so the answer depends on the logs only.
  *
  * ## Automatic days (the default, [pickedDays] `null`)
- * The days still needed are spread evenly over the days left, recalculated from the real state:
- * - At the start (the week's first day, or the day the habit was created) the `goal` due days are that day and the
- *   ones evenly after it: day + ⌊k·open/goal⌋ for k = 0..goal−1. 3 of 7 → Sat, Mon, Wed; 2 of 7 → Sat, Tue; 7 → every day.
- * - Doing it on a due day changes nothing: the next due day stays where it was. So a plan the user follows never
- *   moves, and the card's "next one Monday" on Saturday is still Monday on Sunday.
- * - The plan is **re-spread** only when the week goes differently, from that day (the anchor) over the days after it:
- *   with `r` days still needed and `L` days left after the anchor, anchor + ⌊k·(L+1)/(r+1)⌋ for k = 1..r.
- *   - A due day was missed: the anchor is that day, and the days left come closer together (3 a week, Monday missed
- *     after Saturday: Tuesday and Thursday).
- *   - Done on a day that was not due: the anchor is that day, and the next ones move further (done Saturday and
- *     Sunday: only Wednesday is left).
- * - Every day of the week is replayed in order from the logs, so the answer depends on the logs only, never on when
- *   the plan was asked for.
+ * - **Every day until it is done.** The week (or the habit's first day) starts with every day due.
+ * - **Rest days count from the day it was done.** When it is done on a day the plan did not ask for (the first time
+ *   this week, or an extra day), the `r` days still needed are spread over the `L` days after it:
+ *   day + ⌊k·(L+1)/(r+1)⌋ for k = 1..r. 3 a week, first done Saturday → Monday and Wednesday; first done Tuesday →
+ *   Wednesday and Thursday.
+ * - Done on a due day: nothing moves, so a plan the user follows never shifts.
+ * - **A due day missed** (after the first time): every day is due again until it is done, then the rest days are
+ *   spread again from that day.
  *
- * ## Picked days ([pickedDays], the habit's "Advanced" setting)
- * Due on the picked weekdays only, from today on, while the goal is open and reachable.
+ * ## Picked days ([pickedDays], the habit's "Pick the days myself")
+ * Due on the picked weekdays. When a picked day passes undone, the next day is due too, once, as a heads-up
+ * ([WeekPlan.isHeadsUp]: "yesterday slipped by, keep the week on track"), even when it is not a picked day.
  *
  * ## Always
  * - Today already done → today is not due. Goal met → nothing is due for the rest of the week.
- * - Out of reach (more days needed than days left) → nothing is due: no hopeless reminders.
+ * - **The goal can no longer be met** (more days needed than days left) → every day left is due
+ *   ([WeekPlan.isLost]), with encouraging words and no numbers.
  */
 object WeeklySchedule {
 
@@ -44,9 +44,6 @@ object WeeklySchedule {
 
         /** The week's goal is met: nothing more this week. */
         GOAL_MET,
-
-        /** The goal can no longer be met this week: silent until the next one. */
-        OUT_OF_REACH,
     }
 
     /**
@@ -57,10 +54,10 @@ object WeeklySchedule {
      * @param remaining `goal - done`, at least 0.
      * @param daysLeft days still open to do it: the days left in the week from today, without today when it is done.
      * @param dueDays the due days from today to the week's end (today included when due), in order.
-     * @param isBehind the reminder uses the catch-up wording. Precisely: the goal is still open and reachable, a due
-     *   day earlier this week went undone, and at most one spare day is left (`remaining >= daysLeft - 1`,
-     *   `remaining >= 1`). Thursday with 1 of 3 done (Monday was due and missed) → 2 left, 2 days to go → behind.
-     *   A 7-days-a-week habit is not "behind" on Saturday just because it has no spare day: nothing was missed yet.
+     * @param isBehind the reminder uses the catch-up wording: the goal is still reachable, a due day earlier this week
+     *   went undone, and at most one spare day is left (`remaining >= daysLeft - 1`, `remaining >= 1`).
+     * @param isLost the goal can no longer be met this week: every day left is due, with encouraging words.
+     * @param isHeadsUp picked days only: today is due because the picked day before it went undone.
      */
     data class WeekPlan(
         val today: Long,
@@ -71,6 +68,8 @@ object WeeklySchedule {
         val daysLeft: Int,
         val dueDays: List<Long>,
         val isBehind: Boolean,
+        val isLost: Boolean = false,
+        val isHeadsUp: Boolean = false,
     ) {
         /** The first due day after today (`null` when there is none this week). */
         val nextDueDay: Long? get() = dueDays.firstOrNull { it > today }
@@ -97,52 +96,48 @@ object WeeklySchedule {
         val daysLeft = (weekEnd - openFrom + 1).coerceAtLeast(0).toInt()
 
         // Replay the week day by day up to today (today too when it is done), as each day saw it.
-        var due = if (pickedDays != null) (first..weekEnd).filter { WeekDays.contains(pickedDays, it) } else frontLoaded(first, weekEnd, goal)
+        var everyDay = pickedDays == null // automatic days start with every day due, until it is done
+        var due = if (pickedDays != null) (first..weekEnd).filter { WeekDays.contains(pickedDays, it) } else emptyList()
+        var headsUpDay: Long? = null
         var doneSoFar = 0
         var missedDue = false
         val last = if (doneToday) today else today - 1
         for (day in first..last) {
-            val wasDue = day in due
+            val wasDue = everyDay || day in due
             val wasDone = doneOn(day)
             if (wasDone) doneSoFar++
             if (wasDue && !wasDone) missedDue = true
-            due = when {
-                pickedDays != null || (wasDue && wasDone) -> due - day // on plan (or picked days): nothing moves
-                wasDue || wasDone -> respread(anchor = day, weekEnd, needed = goal - doneSoFar) // missed, or an extra day
-                else -> due // a rest day
-            }
-        }
-
-        val status: Status
-        val dueDays: List<Long>
-        when {
-            remaining == 0 -> {
-                status = Status.GOAL_MET
-                dueDays = emptyList()
-            }
-            remaining > daysLeft -> {
-                status = Status.OUT_OF_REACH
-                dueDays = emptyList()
-            }
-            else -> {
-                dueDays = due.filter { it >= openFrom }
-                status = when {
-                    doneToday -> Status.DONE_TODAY
-                    today in dueDays -> Status.DUE_TODAY
-                    else -> Status.REST_DAY
+            if (pickedDays != null) {
+                due = due - day
+                if (WeekDays.contains(pickedDays, day) && !wasDone) headsUpDay = day + 1
+            } else when {
+                wasDone && wasDue && !everyDay -> due = due - day // on plan: nothing moves
+                wasDone -> { // first time this week, an extra day, or done after a miss: rest days count from here
+                    everyDay = false
+                    due = respread(anchor = day, weekEnd, needed = goal - doneSoFar)
                 }
+                wasDue -> everyDay = true // a due day missed: every day until it is done
+                else -> Unit // a rest day
             }
         }
-        val behind = status != Status.GOAL_MET && status != Status.OUT_OF_REACH &&
-            missedDue && remaining >= 1 && remaining >= daysLeft - 1
-        return WeekPlan(today, status, goal, done, remaining, daysLeft, dueDays, behind)
-    }
 
-    /** [goal] days from [from] to [weekEnd], starting on [from] and evenly spread (3 of 7 → 0, 2, 4). */
-    private fun frontLoaded(from: Long, weekEnd: Long, goal: Int): List<Long> {
-        val open = (weekEnd - from + 1).toInt()
-        if (goal <= 0 || goal > open) return emptyList()
-        return (0 until goal).map { k -> from + (k.toLong() * open) / goal }
+        val open = (openFrom..weekEnd).toList()
+        val lost = remaining > daysLeft
+        val dueDays = when {
+            remaining == 0 -> emptyList()
+            lost || everyDay -> open
+            else -> (due + listOfNotNull(headsUpDay)).filter { it >= openFrom }.distinct().sorted()
+        }
+        val status = when {
+            remaining == 0 -> Status.GOAL_MET
+            doneToday -> Status.DONE_TODAY
+            today in dueDays -> Status.DUE_TODAY
+            else -> Status.REST_DAY
+        }
+        val reachable = remaining > 0 && !lost
+        val behind = reachable && missedDue && remaining >= daysLeft - 1
+        val headsUp = reachable && pickedDays != null && status == Status.DUE_TODAY && headsUpDay == today
+        return WeekPlan(today, status, goal, done, remaining, daysLeft, dueDays, behind, isLost = remaining > 0 && lost, isHeadsUp = headsUp)
     }
 
     /**

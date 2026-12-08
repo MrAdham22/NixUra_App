@@ -1507,6 +1507,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
         NotificationCopyType.CATCH_UP -> notifCopyCatchUp
         NotificationCopyType.BADGE_EARNED -> notifCopyBadgeEarned
         NotificationCopyType.BADGES_EARNED -> notifCopyBadgesEarned
+        NotificationCopyType.KEEP_GOING -> notifCopyKeepGoing
+        NotificationCopyType.PICKED_DAY_HEADS_UP -> notifCopyPickedDayHeadsUp
     }
     override fun daysPhrase(days: Int): String = if (days == 1) "1 day" else "$days days"
     override fun badgesPhrase(badges: Int): String = if (badges == 1) "1 badge" else "$badges badges"
@@ -1548,6 +1550,38 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
         CopyTemplate("Totally doable 👍", "{count} to go for {habit}, {daysLeft} to do it."),
         CopyTemplate("Still time for {habit} 🕐", "Pick a day, any day. Today works great."),
         CopyTemplate("Let's catch up 🏃", "{habit} today, and future you will cheer."),
+    )
+
+    /** A weekly habit whose goal can no longer be met this week: encouraging, no numbers. Only {habit}. */
+    open val notifCopyKeepGoing: List<CopyTemplate> = listOf(
+        CopyTemplate("Every day counts 🌱", "A bit of {habit} today still moves you forward."),
+        CopyTemplate("Some beats none", "{habit} today is a real win, whatever the week says."),
+        CopyTemplate("{habit} today? 🙂", "Each time you show up makes the next one easier."),
+        CopyTemplate("Keep the habit warm 🔥", "{habit} today keeps it alive."),
+        CopyTemplate("Small step, big deal", "Doing {habit} today still counts. Every single time."),
+        CopyTemplate("Today is yours ✨", "A little {habit} today beats a perfect plan tomorrow."),
+        CopyTemplate("Momentum check 🚲", "{habit} today keeps the wheels turning."),
+        CopyTemplate("No scoreboard today", "Just {habit}, just for today. That's enough 💛"),
+        CopyTemplate("Show up for {habit} 👋", "Whatever the week looks like, today still matters."),
+        CopyTemplate("Plant one more seed 🌿", "{habit} today, and watch it grow."),
+        CopyTemplate("One more for the jar 🫙", "Every {habit} you do adds up."),
+        CopyTemplate("You + {habit} today?", "Doing some is always better than none 💪"),
+    )
+
+    /** Picked days: the picked day before today went undone. A gentle heads-up. Only {habit}. */
+    open val notifCopyPickedDayHeadsUp: List<CopyTemplate> = listOf(
+        CopyTemplate("Quick heads-up 👋", "Yesterday's {habit} slipped by. Today keeps your week on plan."),
+        CopyTemplate("Yesterday got away 🙂", "{habit} today keeps your week in shape."),
+        CopyTemplate("Your plan still works 🗓️", "{habit} today covers yesterday. Easy fix."),
+        CopyTemplate("Small detour, same road", "Do {habit} today and your week stays on track 🛤️"),
+        CopyTemplate("{habit} rain check? ☔", "Yesterday passed, today is a great swap."),
+        CopyTemplate("Swap day 🔄", "Move yesterday's {habit} to today. Done deal."),
+        CopyTemplate("Your week, your rules 📋", "{habit} today keeps the plan you made."),
+        CopyTemplate("Today works too 👍", "Yesterday's {habit} can happen today."),
+        CopyTemplate("Back to the plan 🧭", "A bit of {habit} today and the week is tidy again."),
+        CopyTemplate("Gentle nudge", "{habit} slid past yesterday. Today is a fresh slot ✨"),
+        CopyTemplate("Plan still on 🧩", "{habit} today keeps your organized week together."),
+        CopyTemplate("Yesterday's slot moved 📦", "{habit} fits nicely into today."),
     )
 
     /** One badge was earned. */

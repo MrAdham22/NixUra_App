@@ -153,17 +153,19 @@ class HabitReminderPlannerTest {
         }
     }
 
-    @Test fun weeklyHabitRemindsOnlyWhileTheWeekIsReachable() {
+    @Test fun aWeeklyHabitIsRemindedEvenWhenTheWeekCanNoLongerBeFinished() {
         val d = days()
         val weekly = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 3, reminder = HabitReminderSettings(enabled = true, timeMinutes = 19 * 60))
-        // Thursday, nothing done this week: Thursday + Friday cannot make 3.
-        assertTrue(planner(d).plan(local(d, today, 8), "en", listOf(with(weekly)), ReminderDeviceState()).isEmpty())
-        // One day done on Saturday: 1 + Thursday + Friday = 3, reachable today; tomorrow alone (1 + Friday) is not.
+        // Thursday, nothing done this week: 3 cannot fit in Thursday + Friday, but some is better than none.
+        val lost = planner(d).plan(local(d, today, 8), "en", listOf(with(weekly)), ReminderDeviceState())
+        assertEquals(listOf(local(d, today, 19), local(d, today + 1, 19)), lost.map { it.triggerAtEpochMillis })
+        assertTrue(lost.all { it.copy?.type == NotificationCopyType.KEEP_GOING })
+        assertTrue(lost.none { it.body.any(Char::isDigit) || it.title.any(Char::isDigit) }, "no numbers")
+        // One day done on Saturday: 1 + Thursday + Friday = 3, reachable today: the catch-up words with the real numbers.
         val saturday = CivilCalendar.weekStartOf(today)
         val plan = planner(d).plan(local(d, today, 8), "en", listOf(with(weekly, 0, saturday to 1)), ReminderDeviceState())
-        assertEquals(listOf(local(d, today, 19)), plan.map { it.triggerAtEpochMillis })
-        // Behind (2 left, 2 days to go, after missed due days): the catch-up pool, with the real name and numbers.
-        val single = plan.single()
+        val single = plan.first()
+        assertEquals(local(d, today, 19), single.triggerAtEpochMillis)
         assertEquals(NotificationCopyType.CATCH_UP, single.copy?.type)
         val template = EnglishStrings.copyPool(NotificationCopyType.CATCH_UP)[single.copy!!.index]
         val filled = NotificationCopyFiller.fill(NotificationCopyType.CATCH_UP, template, CopyValues("Gym", 2, 2), EnglishStrings)
@@ -171,6 +173,8 @@ class HabitReminderPlannerTest {
         assertEquals(filled.body, single.body)
         assertEquals(1, single.progress?.current)
         assertEquals(3, single.progress?.max)
+        // Tomorrow, if today goes undone, the week is lost: still reminded, with the keep-going words.
+        assertEquals(NotificationCopyType.KEEP_GOING, plan.single { dayOf(it) == today + 1 }.copy?.type)
     }
 
     // ---- weekly: due days only ----
@@ -199,12 +203,19 @@ class HabitReminderPlannerTest {
         assertTrue(weeklyPlan(local(d, saturday, 21), weeklyOn(weekly(3), saturday)).none { dayOf(it) >= saturday })
     }
 
-    @Test fun aMissedDueDayIsReplannedFromTheRealState() {
+    @Test fun everyDayUntilItIsDoneTheFirstTime() {
         val d = days()
-        // Monday was due and missed: Tuesday is due now (then Thursday). Monday itself (yesterday) is not re-sent.
+        // Monday, nothing done yet this week: reminded today and tomorrow (3 a week).
+        val monday = weeklyPlan(local(d, saturday + 2, 8), weeklyOn(weekly(3)))
+        assertEquals(listOf(saturday + 2, saturday + 3), monday.map(::dayOf))
+        assertEquals(NotificationCopyType.DUE_REMINDER, monday.first().copy?.type)
+    }
+
+    @Test fun aMissedDueDayBringsBackDailyReminders() {
+        val d = days()
+        // Monday was due and missed: Tuesday is due, and Wednesday too if Tuesday goes undone.
         val tue = weeklyPlan(local(d, saturday + 3, 8), weeklyOn(weekly(3), saturday))
-        assertEquals(saturday + 3, tue.first().let(::dayOf))
-        assertTrue(tue.none { dayOf(it) < saturday + 3 })
+        assertEquals(listOf(saturday + 3, saturday + 4), tue.map(::dayOf))
         // Done on Tuesday: Wednesday is a rest day, nothing is planned before Thursday.
         assertTrue(weeklyPlan(local(d, saturday + 3, 21), weeklyOn(weekly(3), saturday, saturday + 3)).none { dayOf(it) >= saturday + 3 })
     }
@@ -232,10 +243,22 @@ class HabitReminderPlannerTest {
         val habit = weekly(2, picked)
         // Saturday: not picked, nothing; Sunday's reminder is planned.
         assertEquals(listOf(saturday + 1), weeklyPlan(local(d, saturday, 8), weeklyOn(habit)).map(::dayOf))
-        // Thursday (today), Sunday done: today's reminder only.
-        assertEquals(listOf(today), weeklyPlan(local(d, today, 8), weeklyOn(habit, saturday + 1)).map(::dayOf))
+        // Thursday (today), Sunday done: today's reminder, and Friday's heads-up in case today goes undone.
+        val thursday = weeklyPlan(local(d, today, 8), weeklyOn(habit, saturday + 1))
+        assertEquals(listOf(today, today + 1), thursday.map(::dayOf))
+        assertEquals(NotificationCopyType.PICKED_DAY_HEADS_UP, thursday.last().copy?.type)
         // Thursday already done: silent (goal met).
         assertTrue(weeklyPlan(local(d, today, 8), weeklyOn(habit, saturday + 1, today)).isEmpty())
+    }
+
+    @Test fun thePickedDayBeforeLeftUndoneGivesOneHeadsUp() {
+        val d = days()
+        val picked = WeekDays.toggle(WeekDays.toggle(0, 1), 5) // Sunday and Thursday
+        // Monday, Sunday went undone: a heads-up today, nothing on Tuesday (not picked, the heads-up comes once).
+        val monday = weeklyPlan(local(d, saturday + 2, 8), weeklyOn(weekly(2, picked)))
+        assertEquals(listOf(saturday + 2), monday.map(::dayOf))
+        assertEquals(NotificationCopyType.PICKED_DAY_HEADS_UP, monday.single().copy?.type)
+        assertTrue(monday.none { "{" in it.title || "{" in it.body })
     }
 
     @Test fun todaysAndTomorrowsTextsDiffer() {

@@ -2,6 +2,21 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Weekly reminders: every day until done (2026-12-08)
+
+Owner rules (2026-12-08), changing PR #50's spread-from-Saturday plan in `WeeklySchedule`:
+- Every day is due until the habit is done; rest days count from the day it was done (the days still needed are
+  spread over the days after it). Doing it on a due day never moves the plan.
+- A missed due day: every day is due again until it is done, then rest days are spread from that day.
+- A week that can no longer be finished: still reminded every day, with the new `KEEP_GOING` pool (encouraging, no
+  numbers), and it counts in "Today: x of y done". (Before: silent.)
+- Picked days: reminders on the picked days, plus one heads-up the day after a picked day goes undone (new
+  `PICKED_DAY_HEADS_UP` pool, gentle, "keep your week on plan"), also on a day that was not picked.
+- New pools have 12 templates each in English and Arabic.
+
+**Verified:** `:shared:testAndroidHostTest` 1004 tests, 0 failures; `:androidApp:assembleDebug` OK.
+**Unverified:** real-device notifications (no phone connected), iOS (Windows).
+
 ## Version 1.1 (2026-12-06)
 
 - Android `versionCode` 1 → 2 and `versionName` "1.0" → "1.1"; iOS `CURRENT_PROJECT_VERSION` 1 → 2 and

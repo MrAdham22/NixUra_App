@@ -29,62 +29,57 @@ class WeeklyScheduleTest {
         assertEquals(6, WeekDays.positionOf(fri))
     }
 
-    @Test fun aFreshWeekSpreadsTheDaysEvenly() {
-        val expected = mapOf(
-            1 to listOf(sat),
-            2 to listOf(sat, tue),
-            3 to listOf(sat, mon, wed),
-            4 to listOf(sat, sun, tue, thu),
-            5 to listOf(sat, sun, mon, wed, thu),
-            6 to listOf(sat, sun, mon, tue, wed, thu),
-            7 to listOf(sat, sun, mon, tue, wed, thu, fri),
-        )
-        for ((n, days) in expected) {
+    @Test fun everyDayIsDueUntilTheFirstTime() {
+        for (n in 1..7) {
             val p = plan(n, sat)
-            assertEquals(days, p.dueDays, "$n a week")
+            assertEquals((sat..fri).toList(), p.dueDays, "$n a week")
             assertEquals(Status.DUE_TODAY, p.status)
             assertFalse(p.isBehind)
         }
+        // Monday, nothing done yet: still due today (3 a week), with every day after it.
+        val monday = plan(3, mon)
+        assertEquals(Status.DUE_TODAY, monday.status)
+        assertEquals((mon..fri).toList(), monday.dueDays)
     }
 
-    @Test fun createdOnAnyWeekdayItStartsThatDayWithTheSmallerGoal() {
+    @Test fun createdOnAnyWeekdayItIsDueThatDay() {
         for (createdOn in sat..fri) {
             for (n in 1..7) {
                 val p = plan(n, createdOn, created = createdOn)
-                val goal = WeeklyGoalCalculator.goalFor(sat, n, createdOn)
-                assertEquals(goal, p.dueDays.size, "created ${createdOn - sat}, $n a week")
-                assertEquals(createdOn, p.dueDays.first())
-                assertTrue(p.dueDays.all { it in createdOn..fri })
-                assertEquals(p.dueDays.distinct(), p.dueDays)
+                assertEquals(Status.DUE_TODAY, p.status, "created ${createdOn - sat}, $n a week")
+                assertEquals((createdOn..fri).toList(), p.dueDays)
             }
         }
     }
 
-    /** Someone who does it every due day (and only then) gets exactly the plan of the week's first day: it never moves. */
+    @Test fun restDaysCountFromTheFirstTimeItIsDone() {
+        assertEquals(listOf(mon, wed), plan(3, sat, sat).dueDays)
+        // First done on Tuesday: the two left go on Wednesday and Thursday.
+        val tuesday = plan(3, tue, tue)
+        assertEquals(Status.DONE_TODAY, tuesday.status)
+        assertEquals(listOf(wed, thu), tuesday.dueDays)
+    }
+
+    /** Once it is done the first time, doing it on every due day (and only then) never moves the plan. */
     @Test fun followingThePlanNeverMovesIt() {
-        for (n in 1..7) {
-            val first = plan(n, sat).dueDays
-            val done = mutableListOf<Long>()
-            for (day in sat..fri) {
+        for (n in 2..7) {
+            val first = plan(n, sat, sat).dueDays
+            val done = mutableListOf(sat)
+            for (day in sun..fri) {
                 val p = plan(n, day, *done.toLongArray())
-                if (day in first) {
+                if (done.size >= n) {
+                    assertEquals(Status.GOAL_MET, p.status)
+                } else if (day in first) {
                     assertEquals(Status.DUE_TODAY, p.status, "$n a week, day ${day - sat}")
                     done += day
                     val after = plan(n, day, *done.toLongArray())
-                    if (done.size < n) {
-                        assertEquals(Status.DONE_TODAY, after.status)
-                        assertEquals(first.first { it > day }, after.nextDueDay, "next after a completion")
-                    } else {
-                        assertEquals(Status.GOAL_MET, after.status)
-                    }
-                } else if (done.size < n) {
+                    if (done.size < n) assertEquals(first.first { it > day }, after.nextDueDay, "next after a completion")
+                } else {
                     assertEquals(Status.REST_DAY, p.status, "$n a week, day ${day - sat}")
                     assertEquals(first.first { it > day }, p.nextDueDay)
-                } else {
-                    assertEquals(Status.GOAL_MET, p.status)
                 }
             }
-            assertEquals(first, done)
+            assertEquals(listOf(sat) + first, done)
         }
     }
 
@@ -95,7 +90,6 @@ class WeeklyScheduleTest {
         val sunday = plan(3, sun, sat)
         assertEquals(Status.REST_DAY, sunday.status)
         assertEquals(mon, sunday.nextDueDay)
-        assertTrue(sunday.dueDays.none { it == sun })
     }
 
     @Test fun anExtraDayPushesTheNextOneFurther() {
@@ -105,34 +99,42 @@ class WeeklyScheduleTest {
         assertEquals(listOf(wed), p.dueDays)
     }
 
-    @Test fun aMissedDayIsRecalculatedFromTheRealState() {
-        // Monday was due and missed: on Tuesday the two left go on Tuesday and Thursday.
-        val p = plan(3, tue, sat)
-        assertEquals(Status.DUE_TODAY, p.status)
-        assertEquals(listOf(tue, thu), p.dueDays)
-        assertFalse(p.isBehind, "2 left with 4 days to go is not behind")
+    @Test fun aMissedDueDayBringsBackEveryDayUntilItIsDone() {
+        // Monday was due and missed: from Tuesday every day is due again.
+        val tuesday = plan(3, tue, sat)
+        assertEquals(Status.DUE_TODAY, tuesday.status)
+        assertEquals((tue..fri).toList(), tuesday.dueDays)
+        assertEquals(Status.DUE_TODAY, plan(3, wed, sat).status)
+        // Done on Tuesday: rest days count from Tuesday again (one left over Wednesday to Friday → Thursday).
+        val done = plan(3, tue, sat, tue)
+        assertEquals(Status.DONE_TODAY, done.status)
+        assertEquals(listOf(thu), done.dueDays)
+        assertEquals(Status.REST_DAY, plan(3, wed, sat, tue).status)
     }
 
     @Test fun catchUpStartsWhenOnlyOneSpareDayIsLeftAfterAMiss() {
-        // Thursday, 1 of 3 done, due days missed: 2 left, 2 days to go.
         val thursday = plan(3, thu, sat)
         assertEquals(Status.DUE_TODAY, thursday.status)
         assertEquals(listOf(thu, fri), thursday.dueDays)
         assertEquals(2, thursday.remaining)
         assertEquals(2, thursday.daysLeft)
         assertTrue(thursday.isBehind)
-        // Wednesday: 2 left, 3 days to go (one spare) after a miss: behind as well.
+        assertFalse(thursday.isLost)
         assertTrue(plan(3, wed, sat).isBehind)
-        // Nothing missed yet: a 7-a-week habit on Saturday has no spare day, but it is not behind.
         assertFalse(plan(7, sat).isBehind)
     }
 
-    @Test fun outOfReachIsSilent() {
+    @Test fun aWeekThatCanNoLongerBeFinishedIsStillDueEveryDay() {
         val p = plan(3, thu)
-        assertEquals(Status.OUT_OF_REACH, p.status)
-        assertTrue(p.dueDays.isEmpty())
+        assertEquals(Status.DUE_TODAY, p.status)
+        assertTrue(p.isLost)
         assertFalse(p.isBehind)
-        assertNull(p.nextDueDay)
+        assertEquals(listOf(thu, fri), p.dueDays)
+        // Done today anyway: tomorrow is due too.
+        val doneToday = plan(3, thu, thu)
+        assertEquals(Status.DONE_TODAY, doneToday.status)
+        assertTrue(doneToday.isLost)
+        assertEquals(listOf(fri), doneToday.dueDays)
     }
 
     @Test fun aMetGoalIsSilentAllWeek() {
@@ -140,6 +142,7 @@ class WeeklyScheduleTest {
             val p = plan(3, day, sat, mon, tue)
             assertEquals(Status.GOAL_MET, p.status)
             assertTrue(p.dueDays.isEmpty())
+            assertFalse(p.isLost)
         }
     }
 
@@ -166,13 +169,35 @@ class WeeklyScheduleTest {
         assertEquals(Status.DONE_TODAY, tuesdayDone.status)
         assertEquals(listOf(thu), tuesdayDone.dueDays)
         assertEquals(Status.GOAL_MET, plan(3, fri, sat, tue, thu, picked = picked).status)
-        // Done on a day that was not picked still counts toward the goal.
         assertEquals(Status.GOAL_MET, plan(3, thu, sat, sun, tue, picked = picked).status)
+    }
+
+    @Test fun aPickedDayLeftUndoneGetsOneHeadsUpTheNextDay() {
+        val picked = WeekDays.toggle(WeekDays.toggle(WeekDays.toggle(0, 0), 3), 5) // Sat, Tue, Thu
+        // Saturday passed undone: Sunday (not picked) is due once, as a heads-up.
+        val sunday = plan(3, sun, picked = picked)
+        assertEquals(Status.DUE_TODAY, sunday.status)
+        assertTrue(sunday.isHeadsUp)
+        assertEquals(listOf(sun, tue, thu), sunday.dueDays)
+        // Only once: Monday rests until Tuesday.
+        val monday = plan(3, mon, picked = picked)
+        assertEquals(Status.REST_DAY, monday.status)
+        assertFalse(monday.isHeadsUp)
+        assertEquals(tue, monday.nextDueDay)
+        // Done on the heads-up day: it counts, and nothing more until Tuesday.
+        val doneSunday = plan(3, sun, sun, picked = picked)
+        assertEquals(Status.DONE_TODAY, doneSunday.status)
+        assertEquals(listOf(tue, thu), doneSunday.dueDays)
+        // A picked day right after a missed one is the heads-up day too.
+        val monTue = WeekDays.toggle(WeekDays.toggle(0, 2), 3)
+        assertTrue(plan(2, tue, picked = monTue).isHeadsUp)
+        // No heads-up while the picked days are being done.
+        assertFalse(plan(3, sun, sat, picked = picked).isHeadsUp)
     }
 
     /**
      * Every pattern of logs (2^7) for every target and every day of the week: never two due days on one day, never a
-     * due day in the past or on a done today, always exactly the days needed while reachable, silent otherwise.
+     * due day in the past or on a done today; every day due until the first time; every day due once the week is lost.
      */
     @Test fun everyPatternGivesASaneSchedule() {
         for (n in 1..7) {
@@ -181,16 +206,20 @@ class WeeklyScheduleTest {
                     val done = (0 until 7).filter { bits and (1 shl it) != 0 }.map { sat + it }.filter { it <= today }
                     val p = plan(n, today, *done.toLongArray())
                     val doneToday = today in done
+                    val open = ((if (doneToday) today + 1 else today)..fri).toList()
                     val label = "n=$n today=${today - sat} done=${done.map { it - sat }}"
                     assertEquals(p.dueDays.distinct(), p.dueDays, label)
                     assertEquals(p.dueDays.sorted(), p.dueDays, label)
-                    assertTrue(p.dueDays.all { it in (if (doneToday) today + 1 else today)..fri }, label)
+                    assertTrue(p.dueDays.all { it in open }, label)
                     when {
-                        p.remaining == 0 -> assertEquals(Status.GOAL_MET, p.status, label)
-                        p.remaining > p.daysLeft -> assertEquals(Status.OUT_OF_REACH, p.status, label)
-                        else -> assertEquals(p.remaining, p.dueDays.size, label)
+                        p.remaining == 0 -> {
+                            assertEquals(Status.GOAL_MET, p.status, label)
+                            assertTrue(p.dueDays.isEmpty(), label)
+                        }
+                        p.isLost -> assertEquals(open, p.dueDays, label)
+                        else -> assertTrue(p.dueDays.size >= p.remaining, label)
                     }
-                    if (p.status == Status.GOAL_MET || p.status == Status.OUT_OF_REACH) assertTrue(p.dueDays.isEmpty(), label)
+                    if (done.isEmpty()) assertEquals(Status.DUE_TODAY, p.status, label)
                     if (p.isBehind) assertTrue(p.remaining >= p.daysLeft - 1 && p.remaining <= p.daysLeft, label)
                 }
             }

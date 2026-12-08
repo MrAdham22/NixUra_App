@@ -35,8 +35,8 @@ data class GoodHabitStats(
 
     /**
      * The habit belongs in today's "x of y done": always for a daily habit; for a weekly one only when today is a due
-     * day or it was done today. A rest day, a goal met earlier in the week, or a week out of reach drops out, so the
-     * count agrees with the card's "Rest day · next one …".
+     * day or it was done today (a week that can no longer be finished is still due every day). A rest day or a goal met
+     * earlier in the week drops out, so the count agrees with the card's "Rest day · next one …".
      */
     val countsToday: Boolean get() = GoodHabitStatsCalculator.countsToday(isWeekly, doneToday, weekStatus)
 

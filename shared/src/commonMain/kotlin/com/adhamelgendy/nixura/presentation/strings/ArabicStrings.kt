@@ -1552,6 +1552,38 @@ object ArabicStrings : Strings() {
         CopyTemplate("هيا نلحق 🏃", "{habit} اليوم، ونسختك المستقبلية ستصفّق لك."),
     )
 
+    /** A weekly habit whose goal can no longer be met this week: encouraging, no numbers. Only {habit}. */
+    override val notifCopyKeepGoing: List<CopyTemplate> = listOf(
+        CopyTemplate("كل يوم له قيمة 🌱", "قليل من {habit} اليوم يقرّبك خطوة."),
+        CopyTemplate("القليل أفضل من لا شيء", "{habit} اليوم إنجاز حقيقي مهما كان الأسبوع."),
+        CopyTemplate("{habit} اليوم؟ 🙂", "كل مرة تحضر فيها تجعل التالية أسهل."),
+        CopyTemplate("خلّي العادة دافئة 🔥", "{habit} اليوم يبقيها حيّة."),
+        CopyTemplate("خطوة صغيرة، أثر كبير", "{habit} اليوم يُحتسب، في كل مرة."),
+        CopyTemplate("اليوم لك ✨", "قليل من {habit} اليوم أفضل من خطة مثالية غدًا."),
+        CopyTemplate("حافظ على الزخم 🚲", "{habit} اليوم يبقي العجلة تدور."),
+        CopyTemplate("بلا حسابات اليوم", "فقط {habit}، لليوم فقط. وهذا يكفي 💛"),
+        CopyTemplate("احضر لـ{habit} 👋", "مهما كان شكل الأسبوع، اليوم مهم."),
+        CopyTemplate("ازرع بذرة أخرى 🌿", "{habit} اليوم، وشاهدها تكبر."),
+        CopyTemplate("واحدة أخرى في الرصيد 🫙", "كل مرة تفعل فيها {habit} تُضاف إلى رصيدك."),
+        CopyTemplate("أنت و{habit} اليوم؟", "فعل القليل دائمًا أفضل من لا شيء 💪"),
+    )
+
+    /** Picked days: the picked day before today went undone. A gentle heads-up. Only {habit}. */
+    override val notifCopyPickedDayHeadsUp: List<CopyTemplate> = listOf(
+        CopyTemplate("تنبيه سريع 👋", "{habit} مرّ أمس دون أن يحدث. اليوم يبقي أسبوعك على الخطة."),
+        CopyTemplate("أمس مرّ بسرعة 🙂", "{habit} اليوم يحافظ على شكل أسبوعك."),
+        CopyTemplate("خطتك ما زالت تعمل 🗓️", "{habit} اليوم يعوّض أمس. سهلة."),
+        CopyTemplate("منعطف صغير، نفس الطريق", "افعل {habit} اليوم ويبقى أسبوعك على المسار 🛤️"),
+        CopyTemplate("{habit} مؤجَّل؟ ☔", "أمس مضى، واليوم بديل رائع."),
+        CopyTemplate("يوم تبديل 🔄", "انقل {habit} من أمس إلى اليوم. اتفقنا."),
+        CopyTemplate("أسبوعك، قواعدك 📋", "{habit} اليوم يحافظ على الخطة التي وضعتها."),
+        CopyTemplate("اليوم ينفع أيضًا 👍", "{habit} الذي كان أمس يمكن أن يكون اليوم."),
+        CopyTemplate("عودة إلى الخطة 🧭", "قليل من {habit} اليوم ويعود الأسبوع مرتبًا."),
+        CopyTemplate("تذكير لطيف", "{habit} مرّ أمس. اليوم فرصة جديدة ✨"),
+        CopyTemplate("الخطة مستمرة 🧩", "{habit} اليوم يبقي أسبوعك المنظّم متماسكًا."),
+        CopyTemplate("موعد أمس انتقل 📦", "{habit} يناسب اليوم تمامًا."),
+    )
+
     override val notifCopyBadgeEarned: List<CopyTemplate> = listOf(
         CopyTemplate("أحدهم كان مشغولًا… 👀", "{badge} بانتظارك."),
         CopyTemplate("شارة جديدة 🏅", "{badge}: لك الآن. تعال وألقِ نظرة."),

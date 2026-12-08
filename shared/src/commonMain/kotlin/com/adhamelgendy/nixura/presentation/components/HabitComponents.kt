@@ -748,7 +748,7 @@ fun weeklyStatusText(habit: GoodHabitUi, todayIndex: Long, s: Strings): String? 
         WeeklySchedule.Status.REST_DAY -> next()?.let(s::weeklyRestDay)
         WeeklySchedule.Status.DONE_TODAY -> next()?.let(s::weeklyDoneNext)
         WeeklySchedule.Status.GOAL_MET -> s.weeklyDoneForWeek
-        WeeklySchedule.Status.DUE_TODAY, WeeklySchedule.Status.OUT_OF_REACH, null -> null
+        WeeklySchedule.Status.DUE_TODAY, null -> null
     }
 }
 

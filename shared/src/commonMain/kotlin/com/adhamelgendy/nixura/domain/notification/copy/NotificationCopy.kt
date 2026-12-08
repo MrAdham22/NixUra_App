@@ -21,6 +21,12 @@ enum class NotificationCopyType {
 
     /** Several badges were earned at once. */
     BADGES_EARNED,
+
+    /** A weekly habit whose goal can no longer be met this week: still worth doing today. Encouraging, no numbers. */
+    KEEP_GOING,
+
+    /** A weekly habit with picked days: the picked day before today went undone. A gentle heads-up, never guilt. */
+    PICKED_DAY_HEADS_UP,
 }
 
 /**
