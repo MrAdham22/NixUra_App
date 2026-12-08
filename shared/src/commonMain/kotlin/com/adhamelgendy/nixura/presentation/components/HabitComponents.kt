@@ -87,6 +87,7 @@ import com.adhamelgendy.nixura.domain.calculator.CounterParts
 import com.adhamelgendy.nixura.domain.calculator.CounterUnit
 import com.adhamelgendy.nixura.domain.calculator.DayStatus
 import com.adhamelgendy.nixura.domain.calculator.GoodHabitStatsCalculator
+import com.adhamelgendy.nixura.domain.calculator.WeeklySchedule
 import com.adhamelgendy.nixura.domain.calculator.toCounterParts
 import com.adhamelgendy.nixura.domain.coach.CoachEngine
 import com.adhamelgendy.nixura.domain.recognition.GoodHabitFillStyle
@@ -668,6 +669,10 @@ fun GoodHabitCard(
             Column(Modifier.weight(1f)) {
                 Text(habit.name.forDisplay(), style = NixType.Heading, color = look.content, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(goodProgressText(habit, s), style = NixType.Small, color = look.contentMuted)
+                // A weekly habit's calm day: muted like the progress line, never a warning colour.
+                weeklyStatusText(habit, todayIndex, s)?.let {
+                    Text(it, style = NixType.Small, color = look.contentMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
             GoodHabitButton(habit.fillStyle, look, NixIcon.Minus, onMinus, size = 38.dp, tint = look.content, background = look.content.copy(alpha = 0.10f), secondary = true, label = s.goodMinusA11y(habit.name.forDisplay()))
             Spacer(Modifier.width(8.dp))
@@ -730,6 +735,22 @@ const val MAX_PRAYER_BEADS = 8
 /** "3 / 8 today" for a daily habit, "2 / 3 days this week" for a weekly one, "1.2 / 2 L" or "5 / 8 cups" for water. */
 fun goodProgressText(habit: GoodHabitUi, s: Strings): String =
     habit.waterProgressTextOrNull(s) ?: if (habit.isWeekly) s.weekProgress(habit.progressCount, habit.progressTarget) else s.todayProgress(habit.todayCount, habit.dailyTarget)
+
+/**
+ * A weekly habit's day in plain words, from the same plan the reminders follow: "Rest day · next one Thursday",
+ * "Done today · next one Monday" or "Done for this week". `null` on a due day (the + button says it), when the week
+ * is out of reach (nothing to nag about), and for daily habits.
+ */
+fun weeklyStatusText(habit: GoodHabitUi, todayIndex: Long, s: Strings): String? {
+    if (!habit.isWeekly) return null
+    fun next(): String? = habit.nextDueDay?.let { s.weeklyNextDay(CivilCalendar.isoWeekday(it), tomorrow = it == todayIndex + 1) }
+    return when (habit.weekStatus) {
+        WeeklySchedule.Status.REST_DAY -> next()?.let(s::weeklyRestDay)
+        WeeklySchedule.Status.DONE_TODAY -> next()?.let(s::weeklyDoneNext)
+        WeeklySchedule.Status.GOAL_MET -> s.weeklyDoneForWeek
+        WeeklySchedule.Status.DUE_TODAY, WeeklySchedule.Status.OUT_OF_REACH, null -> null
+    }
+}
 
 /** A small celebratory bounce, with a firm tap, the moment a habit's target is reached. */
 @Composable

@@ -82,18 +82,23 @@ fun GoodHabitsScreen(navigator: Navigator) {
                 onAction = { navigator.push(Route.GoodHabitForm()) },
             )
         } else if (state.habits.isNotEmpty()) {
-            // A weekly habit whose goal is met needs nothing more today.
-            val done = state.habits.count { it.settledToday }
+            // Only what today asks for: a weekly habit on a rest day (or with its goal met) is not part of today.
+            val today = state.habits.filter { it.countsToday }
+            val done = today.count { it.settledToday }
             NixCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.todayLabel.uppercase(), style = NixType.Eyebrow, color = c.textMuted, modifier = Modifier.weight(1f))
-                    Text(s.habitsDoneToday(done, state.habits.size), style = NixType.SmallStrong, color = c.textSecondary)
+                    Text(
+                        if (today.isEmpty()) s.weeklyNothingDueToday else s.habitsDoneToday(done, today.size),
+                        style = NixType.SmallStrong,
+                        color = c.textSecondary,
+                    )
                 }
                 Spacer(Modifier.height(10.dp))
                 // Partial progress counts too: a prayer card at 4 of 5 fills most of its share of the bar.
-                val progress = state.habits.sumOf { h ->
+                val progress = if (today.isEmpty()) 1.0 else today.sumOf { h ->
                     if (h.settledToday) 1.0 else (h.progressCount.toDouble() / h.progressTarget.coerceAtLeast(1)).coerceIn(0.0, 1.0)
-                } / state.habits.size
+                } / today.size
                 NixProgressBar(progress.toFloat(), color = c.positive)
             }
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

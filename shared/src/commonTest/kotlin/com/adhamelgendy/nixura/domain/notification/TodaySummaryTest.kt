@@ -109,6 +109,26 @@ class TodaySummaryTest {
         assertTrue("Reading: 1 of 1" in s.lines, s.lines.toString())
     }
 
+    /** Sunday 2026-11-22. Sat, Mon, Wed picked: Sunday is a rest day; Sun, Wed, Fri picked: Sunday is due. */
+    private fun weeklyRun(days: Int, count: Int = 0) = logged(
+        GoodHabit(11, "Run", 1, createdAtEpochMillis = 0, weeklyTarget = 3, weeklyDays = days), count,
+    )
+    private val restOnSunday = (1 shl 0) or (1 shl 2) or (1 shl 4)
+    private val dueOnSunday = (1 shl 1) or (1 shl 4) or (1 shl 6)
+
+    @Test fun aWeeklyHabitOnARestDayIsNotPartOfTodaysCount() {
+        assertEquals("Today: 0 of 1 done", summary(build(at(10), listOf(reading(), weeklyRun(restOnSunday)))).title)
+        assertEquals("Today", summary(build(at(10), listOf(weeklyRun(restOnSunday)))).title)
+    }
+
+    @Test fun aWeeklyHabitOnADueDayCountsAsPending() {
+        assertEquals("Today: 0 of 2 done", summary(build(at(10), listOf(reading(), weeklyRun(dueOnSunday)))).title)
+    }
+
+    @Test fun aWeeklyHabitDoneTodayCountsAsDone() {
+        assertEquals("Today: 1 of 2 done", summary(build(at(10), listOf(reading(), weeklyRun(restOnSunday, count = 1)))).title)
+    }
+
     @Test fun withoutWaterOrPrayerTheCollapsedLineStillShowsProgress() {
         val stretch = logged(GoodHabit(9, "Stretch", 1, createdAtEpochMillis = 0), 0)
         val run = logged(GoodHabit(10, "Run", 2, createdAtEpochMillis = 0), 1)

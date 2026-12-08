@@ -1343,6 +1343,29 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val pauseForWeek: String = "For 1 week"
     // ---- end of UX C ----
 
+    // ---- Weekly reminders (Session 2) ----
+    /** Full weekday names, Monday first (ISO order, like [weekdayShort]). */
+    open val weekdayFull: List<String> = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+    /** When the next due day of a weekly habit is: "tomorrow" or the weekday's name ([isoWeekday] 1 = Monday). */
+    open fun weeklyNextDay(isoWeekday: Int, tomorrow: Boolean): String =
+        if (tomorrow) "tomorrow" else weekdayFull[(isoWeekday - 1).coerceIn(0, 6)]
+
+    /** A weekly habit's calm day off: [next] from [weeklyNextDay]. */
+    open fun weeklyRestDay(next: String): String = "Rest day · next one $next"
+
+    /** Done today, more to come this week. */
+    open fun weeklyDoneNext(next: String): String = "Done today · next one $next"
+    open val weeklyDoneForWeek: String = "Done for this week"
+
+    /** The form's "Advanced" row for weekly habits. */
+    open val weeklyPickDays: String = "Pick the days myself"
+    open val weeklyPickDaysOnHint: String = "Reminders and rest days follow the days you pick."
+    open val weeklyPickAtLeastOne: String = "Pick at least one day."
+    /** The Build tab's Today summary when every habit is resting today (weekly rest days, goals already met). */
+    open val weeklyNothingDueToday: String = "Nothing due today"
+    // ---- end of weekly reminders ----
+
     // ---- UX D: lock screen, names hidden outside the app, the Today notification. ----
     // What a phone that hides sensitive content shows instead. Never a name.
     override fun lockScreenEvent(inText: String?): String = if (inText == null) "Event now" else "Event in $inText"

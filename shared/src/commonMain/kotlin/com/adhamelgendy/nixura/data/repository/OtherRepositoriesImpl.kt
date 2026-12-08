@@ -80,6 +80,7 @@ class GoodHabitRepositoryImpl(
         weeklyTarget: Int?,
         theme: HabitTheme,
         water: WaterGoal?,
+        weeklyDays: Int?,
     ): Long = goodHabitDao.insert(
         GoodHabitEntity(
             name = name,
@@ -91,6 +92,7 @@ class GoodHabitRepositoryImpl(
             waterGoalMl = water?.goalMl,
             waterServingMl = water?.servingMl,
             waterUnit = water?.unit?.storageKey,
+            weeklyDays = weeklyDays,
         ),
     )
 
@@ -102,8 +104,9 @@ class GoodHabitRepositoryImpl(
         weeklyTarget: Int?,
         theme: HabitTheme,
         water: WaterGoal?,
+        weeklyDays: Int?,
     ) = goodHabitDao.updateDetails(
-        id, name, dailyTarget, colorArgb, weeklyTarget,
+        id, name, dailyTarget, colorArgb, weeklyTarget, weeklyDays,
         theme.storageKey, water?.goalMl, water?.servingMl, water?.unit?.storageKey,
         clock.nowEpochMillis(),
     )

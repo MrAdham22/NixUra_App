@@ -1,7 +1,7 @@
 package com.adhamelgendy.nixura.domain.reminder
 
 import com.adhamelgendy.nixura.domain.calculator.GoodHabitStatsCalculator
-import com.adhamelgendy.nixura.domain.calculator.WeeklyGoalCalculator
+import com.adhamelgendy.nixura.domain.calculator.WeeklySchedule
 import com.adhamelgendy.nixura.domain.model.GoodHabit
 import com.adhamelgendy.nixura.domain.model.GoodHabitWithLogs
 import com.adhamelgendy.nixura.domain.notification.NotificationAction
@@ -11,6 +11,9 @@ import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationProgress
 import com.adhamelgendy.nixura.domain.notification.NotificationTiming
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
+import com.adhamelgendy.nixura.domain.notification.copy.CopyValues
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyComposer
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyType
 import com.adhamelgendy.nixura.domain.time.DayCalculator
 import kotlin.math.abs
 import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
@@ -24,7 +27,7 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
  * | Prayer | 10 min after each prayer starts (computed offline from the saved location) | that prayer is marked |
  * | Water | every 2 h inside the window (default 09:00–21:00, may pass midnight) | on or ahead of pace, or the goal is met |
  * | Daily | the chosen time (19:00) on time, a second one 3 h later (may pass midnight) when the target is above 1 | today's target is met |
- * | Weekly | the chosen time on time, on days the week's goal is still reachable | done today, or the week's goal is met |
+ * | Weekly | the chosen time on time, on the week's due days ([WeeklySchedule]: spread evenly, or the picked days) | not due, done today, goal met or out of reach |
  *
  * There are no quiet hours and no limit shared between habits (owner decision 2026-11-22): the user picks the times,
  * and each habit has its own maximum (prayer 5, water 6, daily 2, weekly 1). Prayers, chosen times and snoozes keep
@@ -36,6 +39,11 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
  * Every reminder of a habit is posted under one key (`good:<habitId>`), so a new one replaces the one showing.
  * Each moment still has its own alarm key (`good:<habitId>:<day>:<slot>`). Logs re-plan (app, widget, notification
  * button), so a reminder planned "3 of 8 glasses" is re-written or dropped as soon as the count changes.
+ *
+ * Weekly habits take their words from the shared pools (`domain/notification/copy`): `DUE_REMINDER`, or `CATCH_UP`
+ * when the week is behind ([WeeklySchedule.WeekPlan.isBehind]), with the name, the days still to do and the days
+ * left. Templates shown lately on this phone ([ReminderDeviceState.recentCopy]) are avoided, and today's and
+ * tomorrow's reminders of one type differ from each other. Daily, water and prayer reminders keep their own words.
  */
 class HabitReminderPlanner(
     private val days: DayCalculator,
@@ -59,10 +67,11 @@ class HabitReminderPlanner(
         val planDays = (today - 1) until (today + HORIZON_DAYS)
         val waterTimes = placeWater(enabled.map { it.habit }, planDays, device.location)
         val topicOf = enabled.associate { it.habit.id to topics.buildTopic(it.habit.name) }
+        val pools = PoolPicks(copy, device.recentCopy, today)
         return planDays
             .flatMap { day ->
                 enabled.flatMap { item ->
-                    remindersFor(item, day, today, nowMillis, device, waterTimes, copy).map { it.copy(topic = topicOf[item.habit.id]) }
+                    remindersFor(item, day, today, nowMillis, device, waterTimes, copy, pools).map { it.copy(topic = topicOf[item.habit.id]) }
                 }
             }
             .filter { it.triggerAtEpochMillis > earliest }
@@ -73,6 +82,19 @@ class HabitReminderPlanner(
 
     private data class WaterSlot(val habitId: Long, val day: Long, val minute: Int)
 
+    /**
+     * Pool text for one plan. Reminders from today on are picked in plan order (day, then habit), each avoiding what
+     * the ones before it of the same type took, like [com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyPicker.pickEach],
+     * so today's and tomorrow's differ. Yesterday's (already past) do not take part.
+     */
+    private class PoolPicks(val copy: HabitReminderCopy, val recent: Map<NotificationCopyType, List<Int>>, val today: Long) {
+        private val taken = HashMap<NotificationCopyType, MutableList<Int>>()
+
+        fun compose(type: NotificationCopyType, key: String, day: Long, values: CopyValues) =
+            NotificationCopyComposer.compose(copy, type, key, values, recent[type].orEmpty(), taken[type].orEmpty())
+                ?.also { if (day >= today) taken.getOrPut(type) { mutableListOf() } += it.ref.index }
+    }
+
     private fun remindersFor(
         item: GoodHabitWithLogs,
         day: Long,
@@ -81,6 +103,7 @@ class HabitReminderPlanner(
         device: ReminderDeviceState,
         waterTimes: Map<WaterSlot, Long>,
         copy: HabitReminderCopy,
+        pools: PoolPicks,
     ): List<PlannedNotification> {
         val habit = item.habit
         val count = countOn(item, day) // a day still to come has nothing logged yet
@@ -90,12 +113,12 @@ class HabitReminderPlanner(
             ReminderStrategy.PRAYER -> prayer(habit, day, count, device.location, copy)
             ReminderStrategy.WATER -> water(item, day, waterTimes, copy)
             ReminderStrategy.DAILY_TIME -> daily(item, day, copy)
-            ReminderStrategy.WEEKLY_TIME -> weekly(item, day, today, count, copy)
+            ReminderStrategy.WEEKLY_TIME -> weekly(item, day, today, pools)
         }
         // A snooze holds back the regular moments before it, also across midnight; water also the ones right after it.
         val heldUntil = snoozeAt?.let { if (strategy == ReminderStrategy.WATER) it + GAP - 1 else it }
         val kept = if (heldUntil != null) scheduled.filter { it.triggerAtEpochMillis > heldUntil } else scheduled
-        val snoozed = snoozeAt?.takeIf { days.dayIndexOf(it) == day }?.let { snoozedReminder(item, day, count, it, device.location, copy) }
+        val snoozed = snoozeAt?.takeIf { days.dayIndexOf(it) == day }?.let { snoozedReminder(item, day, today, count, it, device.location, copy, pools) }
         return (kept + listOfNotNull(snoozed)).filterNot { reminder ->
             val at = reminder.triggerAtEpochMillis
             HabitReminderRules.isPausedAt(habit, at) || (device.pausedUntilEpochMillis ?: Long.MIN_VALUE) > at
@@ -189,41 +212,51 @@ class HabitReminderPlanner(
             timing = NotificationTiming.ON_TIME,
         )
 
-    private fun weekly(item: GoodHabitWithLogs, day: Long, today: Long, count: Int, copy: HabitReminderCopy): List<PlannedNotification> {
-        val week = weekProgress(item, day, today) ?: return emptyList()
-        if (count > 0) return emptyList() // done today
-        return listOf(
-            weeklyNotification(item.habit, "$day:t1", atMinute(day, HabitReminderRules.timeOf(item.habit)), week, variant = day.toInt(), copy),
-        )
+    private fun weekly(item: GoodHabitWithLogs, day: Long, today: Long, pools: PoolPicks): List<PlannedNotification> {
+        val week = weekOf(item, day, today) ?: return emptyList()
+        if (week.status != WeeklySchedule.Status.DUE_TODAY) return emptyList() // rest day, done, met or out of reach
+        return listOf(weeklyNotification(item.habit, "$day:t1", atMinute(day, HabitReminderRules.timeOf(item.habit)), week, day, pools))
     }
 
-    /** Days done and the goal of [day]'s week, or `null` when the goal is met or out of reach. */
-    private fun weekProgress(item: GoodHabitWithLogs, day: Long, today: Long): Pair<Int, Int>? {
+    /**
+     * [day]'s week as [day] will see it, from what is logged now: days after today know nothing yet, so tomorrow is
+     * planned as if today ends as it stands (a log re-plans it). `null` for a daily habit.
+     */
+    private fun weekOf(item: GoodHabitWithLogs, day: Long, today: Long): WeeklySchedule.WeekPlan? {
         val target = item.habit.weeklyTarget ?: return null
         val created = days.dayIndexOf(item.habit.createdAtEpochMillis)
-        val weekStart = WeeklyGoalCalculator.weekStartOf(day)
-        val goal = WeeklyGoalCalculator.goalFor(weekStart, target, created)
-        // Days already done count only up to today; a later day of the week knows nothing yet.
-        val done = WeeklyGoalCalculator.doneDays(GoodHabitStatsCalculator.countsByDay(item), weekStart, minOf(today, day), created)
-        val daysLeft = (weekStart + WeeklyGoalCalculator.DAYS_IN_WEEK - day).toInt() // including [day]
-        return if (done < goal && done + daysLeft >= goal) done to goal else null
+        val counts = GoodHabitStatsCalculator.countsByDay(item).filterKeys { it <= minOf(today, day) }
+        return WeeklySchedule.plan(target, created, counts, day, item.habit.weeklyDays)
     }
 
-    private fun weeklyNotification(habit: GoodHabit, slot: String, at: Long, week: Pair<Int, Int>, variant: Int, copy: HabitReminderCopy) =
-        notification(
+    private fun weeklyNotification(habit: GoodHabit, slot: String, at: Long, week: WeeklySchedule.WeekPlan, day: Long, pools: PoolPicks): PlannedNotification {
+        val type = if (week.isBehind) NotificationCopyType.CATCH_UP else NotificationCopyType.DUE_REMINDER
+        val key = "${postKeyOf(habit.id)}:$slot"
+        val composed = pools.compose(type, key, day, CopyValues(habit = habit.name, count = week.remaining, daysLeft = week.daysLeft))
+        return notification(
             habit, slot, at,
-            title = copy.reminderHabitTitle(habit.theme, habit.name, variant),
-            body = copy.reminderWeeklyBody(habit.name, week.first, week.second),
-            progress = NotificationProgress(week.first, week.second),
+            title = composed?.title ?: pools.copy.reminderHabitTitle(habit.theme, habit.name, day.toInt()),
+            body = composed?.body ?: pools.copy.reminderWeeklyBody(habit.name, week.done, week.goal),
+            progress = NotificationProgress(week.done, week.goal),
             actions = listOf(
-                NotificationAction(NotificationActionType.LOG_ONE, copy.reminderActionDone(), habit.id),
-                snooze(habit, HabitReminderRules.SNOOZE_MINUTES, copy),
+                NotificationAction(NotificationActionType.LOG_ONE, pools.copy.reminderActionDone(), habit.id),
+                snooze(habit, HabitReminderRules.SNOOZE_MINUTES, pools.copy),
             ),
             timing = NotificationTiming.ON_TIME,
-        )
+        ).copy(copy = composed?.ref)
+    }
 
     /** The reminder the user asked to see again, as it reads at [at]; `null` when there is nothing left to do. */
-    private fun snoozedReminder(item: GoodHabitWithLogs, day: Long, count: Int, at: Long, location: GeoPoint?, copy: HabitReminderCopy): PlannedNotification? {
+    private fun snoozedReminder(
+        item: GoodHabitWithLogs,
+        day: Long,
+        today: Long,
+        count: Int,
+        at: Long,
+        location: GeoPoint?,
+        copy: HabitReminderCopy,
+        pools: PoolPicks,
+    ): PlannedNotification? {
         val habit = item.habit
         val slot = "$day:s$at"
         val notification = when (HabitReminderRules.strategyOf(habit)) {
@@ -246,9 +279,11 @@ class HabitReminderPlanner(
                 dailyNotification(habit, slot, at, done, target, variant = day.toInt(), copy)
             }
             ReminderStrategy.WEEKLY_TIME -> {
+                // Asked for again: shown even on a rest day, but not once done, met or out of reach.
                 if (count > 0) return null
-                val week = weekProgress(item, day, day) ?: return null
-                weeklyNotification(habit, slot, at, week, variant = day.toInt(), copy)
+                val week = weekOf(item, day, today) ?: return null
+                if (week.status != WeeklySchedule.Status.DUE_TODAY && week.status != WeeklySchedule.Status.REST_DAY) return null
+                weeklyNotification(habit, slot, at, week, day, pools)
             }
         }
         return notification

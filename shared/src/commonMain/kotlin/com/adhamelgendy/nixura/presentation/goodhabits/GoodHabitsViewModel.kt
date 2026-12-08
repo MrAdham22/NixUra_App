@@ -22,6 +22,7 @@ import com.adhamelgendy.nixura.domain.usecase.UpdateGoodHabitUseCase
 import com.adhamelgendy.nixura.domain.usecase.DeletableItem
 import com.adhamelgendy.nixura.domain.usecase.MAX_DAILY_COUNT
 import com.adhamelgendy.nixura.domain.calculator.WeeklyGoalCalculator
+import com.adhamelgendy.nixura.domain.calculator.WeeklySchedule
 import com.adhamelgendy.nixura.presentation.deletion.PendingDeletions
 import com.adhamelgendy.nixura.presentation.deletion.hides
 import kotlinx.coroutines.Dispatchers
@@ -71,6 +72,12 @@ data class GoodHabitUi(
     val theme: HabitTheme = HabitTheme.DEFAULT,
     /** Daily water habits only: the goal in ml. A day's count is cups of [WaterGoal.servingMl]. */
     val water: WaterGoal? = null,
+    /** Weekly habits: the picked weekdays ("Advanced", [com.adhamelgendy.nixura.domain.calculator.WeekDays]); `null` = automatic. */
+    val weeklyDays: Int? = null,
+    /** Weekly habits: today in the week's plan ([WeeklySchedule], the same one the reminders follow). */
+    val weekStatus: WeeklySchedule.Status? = null,
+    /** Weekly habits: the next due day after today, if any this week. */
+    val nextDueDay: Long? = null,
 ) {
     val isWeekly: Boolean get() = weeklyTarget != null
 
@@ -79,6 +86,9 @@ data class GoodHabitUi(
 
     /** Nothing more is needed today. */
     val settledToday: Boolean get() = doneToday || weekGoalMet
+
+    /** Belongs in today's "x of y done": a weekly habit only on a due day or when done today ([com.adhamelgendy.nixura.domain.calculator.GoodHabitStats.countsToday]). */
+    val countsToday: Boolean get() = GoodHabitStatsCalculator.countsToday(isWeekly, doneToday, weekStatus)
 
     val maxCountPerDay: Int get() = if (isWeekly) 1 else MAX_DAILY_COUNT
 }
@@ -192,11 +202,12 @@ class GoodHabitsViewModel(
         weeklyTarget: Int? = null,
         water: WaterGoal? = null,
         remindersOn: Boolean? = null,
+        weeklyDays: Int? = null,
         onSuccess: () -> Unit,
     ) {
         viewModelScope.launch {
             transient.update { it.copy(isSaving = true, errorMessage = null) }
-            val result = createGoodHabit(name, dailyTarget, colorArgb, weeklyTarget, water, remindersOn)
+            val result = createGoodHabit(name, dailyTarget, colorArgb, weeklyTarget, water, remindersOn, weeklyDays)
             if (result.isSuccess) usageStats.logAction(UsageAction.GoodHabitCreated)
             transient.update { state ->
                 state.copy(isSaving = false, errorMessage = result.exceptionOrNull()?.message)
@@ -205,11 +216,23 @@ class GoodHabitsViewModel(
         }
     }
 
-    /** Pass [water] on every save of a water habit: `null` resets it to N cups of 250 ml from [dailyTarget]. */
-    fun onUpdate(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int? = null, water: WaterGoal? = null, onSuccess: () -> Unit) {
+    /**
+     * Pass [water] on every save of a water habit: `null` resets it to N cups of 250 ml from [dailyTarget].
+     * [weeklyDays]: the picked weekdays of a weekly habit, `null` = automatic days.
+     */
+    fun onUpdate(
+        id: Long,
+        name: String,
+        dailyTarget: Int,
+        colorArgb: Long?,
+        weeklyTarget: Int? = null,
+        water: WaterGoal? = null,
+        weeklyDays: Int? = null,
+        onSuccess: () -> Unit,
+    ) {
         viewModelScope.launch {
             transient.update { it.copy(isSaving = true, errorMessage = null) }
-            val result = updateGoodHabit(id, name, dailyTarget, colorArgb, weeklyTarget, water)
+            val result = updateGoodHabit(id, name, dailyTarget, colorArgb, weeklyTarget, water, weeklyDays)
             transient.update { state ->
                 state.copy(isSaving = false, errorMessage = result.exceptionOrNull()?.message)
             }
@@ -224,6 +247,8 @@ class GoodHabitsViewModel(
     private fun GoodHabitWithLogs.toUi(today: Long): GoodHabitUi {
         val createdDay = dayCalculator.dayIndexOf(habit.createdAtEpochMillis)
         val stats = GoodHabitStatsCalculator.compute(this, today, createdDay)
+        val counts = GoodHabitStatsCalculator.countsByDay(this)
+        val week = habit.weeklyTarget?.let { WeeklySchedule.plan(it, createdDay, counts.filterKeys { day -> day <= today }, today, habit.weeklyDays) }
         return GoodHabitUi(
             id = habit.id,
             name = habit.name,
@@ -237,7 +262,7 @@ class GoodHabitsViewModel(
             daysCompleted = stats.daysCompleted,
             completion7 = stats.completionLast7,
             completion30 = stats.completionLast30,
-            countsByDay = GoodHabitStatsCalculator.countsByDay(this),
+            countsByDay = counts,
             createdDayIndex = createdDay,
             fillStyle = habit.theme.fillStyle,
             topic = topics?.let { t -> topicCache.getOrPut(habit.name) { t.buildTopic(habit.name) } } ?: HabitTopic.OTHER_BUILD,
@@ -248,6 +273,9 @@ class GoodHabitsViewModel(
             weekStartIndex = WeeklyGoalCalculator.weekStartOf(today),
             theme = habit.theme,
             water = habit.water,
+            weeklyDays = habit.weeklyDays,
+            weekStatus = week?.status,
+            nextDueDay = week?.nextDueDay,
         )
     }
 }

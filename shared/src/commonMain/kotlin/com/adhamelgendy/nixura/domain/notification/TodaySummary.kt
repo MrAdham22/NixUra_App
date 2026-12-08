@@ -218,7 +218,9 @@ class TodaySummaryBuilder(
         }
         val streakDays = streakStart?.let { (nowMillis - it).coerceAtLeast(0) / DayCalculator.MILLIS_PER_DAY }
         val streakLine = streakDays?.let(copy::todayStreak)
-        val settled = rows.count { it.stats.settledToday }
+        // The title counts only what today asks for: a weekly habit on a rest day (or with its goal met) drops out.
+        val counted = rows.filter { it.stats.countsToday }
+        val settled = counted.count { it.stats.settledToday }
 
         val prayerTimes = if (prayers != null) device.location?.let { PrayerTimeCalculator.forDay(today, it) } else null
         val unmarked = prayers?.let { Prayer.ofIndex(it.stats.todayCount + 1) }
@@ -251,7 +253,7 @@ class TodaySummaryBuilder(
                 streakLine,
             )
         // Unfinished first, so the eye lands on what is left; past MAX_RINGS the last ring says "+N".
-        val ringRows = rows.sortedBy { it.stats.settledToday }
+        val ringRows = rows.sortedBy { it.stats.settledToday || !it.stats.countsToday }
         val ringCount = if (ringRows.size > MAX_RINGS) MAX_RINGS - 1 else ringRows.size
         val rings = ringRows.take(ringCount).map {
             TodayRing(
@@ -267,7 +269,7 @@ class TodaySummaryBuilder(
 
         return TodayState.Showing(
             TodaySummary(
-                title = if (rows.isEmpty()) copy.todayTitleNoHabits() else copy.todayTitle(settled, rows.size),
+                title = if (counted.isEmpty()) copy.todayTitleNoHabits() else copy.todayTitle(settled, counted.size),
                 text = (highlights + listOfNotNull(nextLine, eventLine, streakLine)).joinToString(" · "),
                 lines = lines,
                 rings = rings,

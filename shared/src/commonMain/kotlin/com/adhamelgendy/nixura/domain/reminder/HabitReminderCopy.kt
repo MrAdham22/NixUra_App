@@ -1,5 +1,6 @@
 package com.adhamelgendy.nixura.domain.reminder
 
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopy
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 
 /**
@@ -8,8 +9,11 @@ import com.adhamelgendy.nixura.domain.theme.HabitTheme
  * Tone (PLAN.md): warm, short, specific; never guilt ("don't break your streak", "you missed").
  *
  * [variant] is a small number that changes from one reminder to the next, so the wording is not the same every time.
+ *
+ * It also holds the shared message pools ([NotificationCopy]): weekly habits' reminders take their text from the
+ * `DUE_REMINDER` and `CATCH_UP` pools.
  */
-interface HabitReminderCopy {
+interface HabitReminderCopy : NotificationCopy {
     fun reminderPrayerTitle(prayer: Prayer): String
     /** [marked] = prayers marked today so far. */
     fun reminderPrayerBody(prayer: Prayer, marked: Int): String

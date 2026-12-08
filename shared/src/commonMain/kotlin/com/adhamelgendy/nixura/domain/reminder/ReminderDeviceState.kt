@@ -1,5 +1,6 @@
 package com.adhamelgendy.nixura.domain.reminder
 
+import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyType
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -10,6 +11,8 @@ import kotlinx.coroutines.flow.Flow
  * @param snoozes habit id → when the snoozed reminder shows again.
  * @param todayHiddenDay the day "Today" was dismissed on: it stays away for that day.
  * @param todayExcluded good habits the user took out of the Today notification (the habit sheet's row).
+ * @param recentCopy the pool templates shown lately on this phone, per type, newest first
+ *   (`NotificationCopyHistoryRepository.recent()`), so planned reminders do not repeat them.
  */
 data class ReminderDeviceState(
     val location: GeoPoint? = null,
@@ -17,6 +20,7 @@ data class ReminderDeviceState(
     val snoozes: Map<Long, Long> = emptyMap(),
     val todayHiddenDay: Long? = null,
     val todayExcluded: Set<Long> = emptySet(),
+    val recentCopy: Map<NotificationCopyType, List<Int>> = emptyMap(),
 )
 
 /** Stores [ReminderDeviceState] and the record of handled notification buttons. */

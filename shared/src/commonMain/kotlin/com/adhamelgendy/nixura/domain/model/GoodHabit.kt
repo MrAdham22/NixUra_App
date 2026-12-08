@@ -24,6 +24,12 @@ data class GoodHabit(
     val water: WaterGoal? = null,
     /** Reminder choices (phase C). The defaults mean "not chosen": prayer and water are on, the rest off. */
     val reminder: HabitReminderSettings = HabitReminderSettings(),
+    /**
+     * Weekly habits only: the weekdays the user picked in "Advanced" ([com.adhamelgendy.nixura.domain.calculator.WeekDays]
+     * bits, Saturday = bit 0). `null` = automatic: the app spreads the due days
+     * ([com.adhamelgendy.nixura.domain.calculator.WeeklySchedule]). When set, [weeklyTarget] is the number of days picked.
+     */
+    val weeklyDays: Int? = null,
 ) {
     val isWeekly: Boolean get() = weeklyTarget != null
 }
