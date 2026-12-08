@@ -34,10 +34,11 @@ enum class NixChannel(
     GOOD_HABITS("nixura_good_habits", NixChannelGroup.HABITS, ChannelImportance.DEFAULT),
     QUIT_PROGRESS("nixura_quit_progress", NixChannelGroup.HABITS, ChannelImportance.LOW),
     /**
-     * Earned coins and badges. LOW like the quit milestones they replace: only time-bound kinds make a sound, and a
-     * reward is never urgent (the user can raise it in the system settings).
+     * Earned coins and badges. DEFAULT, so a new badge makes a sound and pops up (owner, 2026-12-08). It was LOW as
+     * `nixura_rewards` in 1.2; Android never lets an app raise an existing channel's importance, so it has a new ID
+     * and the old one is retired.
      */
-    REWARDS("nixura_rewards", NixChannelGroup.HABITS, ChannelImportance.LOW),
+    REWARDS("nixura_rewards_v2", NixChannelGroup.HABITS, ChannelImportance.DEFAULT),
     COACH("nixura_coach", NixChannelGroup.COACH_AND_APP, ChannelImportance.LOW),
     APP("nixura_app", NixChannelGroup.COACH_AND_APP, ChannelImportance.LOW),
 
@@ -48,8 +49,8 @@ enum class NixChannel(
 /** Pure mapping from a notification's kind to where and how it is posted. Shared so iOS can mirror it. */
 object NotificationChannels {
 
-    /** Channels that existed once and must be deleted on start. None yet: nothing has been retired. */
-    val RETIRED_CHANNEL_IDS: List<String> = emptyList()
+    /** Channels that existed once and must be deleted on start. `nixura_rewards`: the silent 1.2 rewards channel. */
+    val RETIRED_CHANNEL_IDS: List<String> = listOf("nixura_rewards")
 
     fun channelFor(kind: NotificationKind): NixChannel = when (kind) {
         NotificationKind.EVENT -> NixChannel.EVENTS
