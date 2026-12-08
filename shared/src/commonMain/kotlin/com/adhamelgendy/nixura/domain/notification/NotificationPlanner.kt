@@ -24,7 +24,8 @@ import com.adhamelgendy.nixura.domain.relapse.SlipComfort
 
 /**
  * Pure planner: turns current app data into the list of notifications that should exist.
- * Three kinds: event reminders (user-chosen lead times), streak milestones, and a daily check-in. The first check-in
+ * Three kinds: event reminders (user-chosen lead times), streak milestones (only where no reward notification
+ * speaks, see [RewardNotificationPlanner]), and a daily check-in. The first check-in
  * after a slip is a private "new day" note instead ([SlipComfort.morningNote]): no name, no habit, nothing about it.
  * One of the two exits where a hidden name is taken out ([OutsideAppPrivacy]).
  */
@@ -44,6 +45,12 @@ class NotificationPlanner(
         badHabits: List<HabitTracking>,
         goodHabits: List<GoodHabitWithLogs>,
         events: List<Event>,
+        /**
+         * Each quit habit's reward moments ([RewardNotificationPlanner.momentsByHabit]). A milestone that lands on one
+         * is left to the reward notification (owner decision 2026-12-07: one notification per moment, never both).
+         * Empty = no reward notifications, every milestone is planned.
+         */
+        rewardMoments: Map<Long, Set<Long>> = emptyMap(),
     ): List<PlannedNotification> {
         if (!settings.notificationsEnabled) return emptyList()
         val shownLanguage = language.update(settings.languageCode)
@@ -76,12 +83,16 @@ class NotificationPlanner(
             }
         }
 
-        // 2. Streak milestones (next two per habit)
+        // 2. Streak milestones (next two per habit). A milestone with a reward at the same moment is the reward
+        // notification's (the first streak's coins); what is left are the milestones a streak after a slip reaches
+        // again, which earn no new coin.
         for (item in badHabits) {
             val start = item.tracking.activePeriodStartEpochMillis ?: continue
             val elapsed = (nowMillis - start).coerceAtLeast(0).milliseconds
-            val justPassed = MILESTONES.filter { it <= elapsed && start + it.inWholeMilliseconds > lateLimit }
-            (justPassed + MILESTONES.filter { it > elapsed }.take(2)).forEach { threshold ->
+            val rewarded = rewardMoments[item.habit.id].orEmpty()
+            val open = MILESTONES.filter { start + it.inWholeMilliseconds !in rewarded }
+            val justPassed = open.filter { it <= elapsed && start + it.inWholeMilliseconds > lateLimit }
+            (justPassed + open.filter { it > elapsed }.take(2)).forEach { threshold ->
                 val name = OutsideAppPrivacy.nameOutside(item.habit)
                 val note = coach.milestoneNote(name, threshold)
                 planned += PlannedNotification(

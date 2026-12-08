@@ -10,8 +10,9 @@ package com.adhamelgendy.nixura.domain.notification.copy
  *   (`willPresent` / `didReceive`) from the request's `userInfo`, or, if delivery cannot be observed while the app is
  *   closed, at scheduling time for the soonest request. The history format does not change either way.
  *
- * Who reads: whoever builds a plan. `NotificationSyncService` does not read it yet; the session that wires the
- * first pool into a planner reads [recent] once per sync and passes it in as plain input, keeping planners pure.
+ * Who reads: whoever builds a plan. `NotificationSyncService` reads [recent] once per sync and passes it in as plain
+ * input (badge notifications, `RewardNotificationPlanner`), keeping planners pure; it also records a reward
+ * notification's message when it posts one.
  */
 interface NotificationCopyHistoryRepository {
     /** Shown indices per type, newest first, at most [KEEP] each. Types never shown are absent. */

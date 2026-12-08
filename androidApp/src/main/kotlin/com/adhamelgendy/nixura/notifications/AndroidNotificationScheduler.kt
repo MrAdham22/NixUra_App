@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.adhamelgendy.nixura.domain.notification.NotificationArming
+import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationTiming
 import com.adhamelgendy.nixura.domain.notification.NotificationScheduler
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
@@ -52,6 +53,26 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
 
     override fun withdrawNamesOf(hiddenHabitIds: Set<Long>) {
         NixNotifications.withdrawNamesOf(appContext, hiddenHabitIds)
+    }
+
+    /** A reward earned in the background (see `NotificationSyncService.syncOnce`): posted at once, no alarm. */
+    override fun postNow(item: PlannedNotification) {
+        NixNotifications.post(
+            appContext,
+            NixNotificationRequest(
+                key = item.postKey,
+                kind = item.kind,
+                title = item.title,
+                body = item.body,
+                targetId = item.targetId,
+                publicTitle = item.publicTitle,
+                namedHabitId = item.namedHabitId,
+            ),
+        )
+    }
+
+    override fun dismissShown(kind: NotificationKind) {
+        NixNotifications.cancelKind(appContext, kind)
     }
 
     /**

@@ -36,6 +36,8 @@ fun platformModule(
     }
     single<NotificationScheduler> { scheduler }
     single<TodayPresenter> { today }
+    // Reward notifications (Session 3): nothing is posted while the app is on screen.
+    single<com.adhamelgendy.nixura.domain.notification.AppForeground> { com.adhamelgendy.nixura.data.platform.AndroidAppForeground }
     single<NotificationPermissionGateway> { permissionGateway }
     // The Android gateway also reports blocked notifications / exact alarms; any other gateway reports "all allowed".
     single<ReminderCapabilities> { permissionGateway as? ReminderCapabilities ?: AlwaysAvailableReminderCapabilities }

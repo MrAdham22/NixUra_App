@@ -162,6 +162,15 @@ object NixNotifications {
         NotificationManagerCompat.from(context).cancel(idOf(key))
     }
 
+    /** Removes every notification of [kind] that is showing, and its bundle (rewards, once the app played them). */
+    fun cancelKind(context: Context, kind: NotificationKind) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val group = NotificationChannels.groupKeyFor(kind)
+        runCatching { manager.activeNotifications.toList() }.getOrDefault(emptyList())
+            .filter { it.notification.group == group }
+            .forEach { manager.cancel(it.tag, it.id) }
+    }
+
     /**
      * "Hide name outside the app" was turned on: takes away what is already showing that name (a milestone, a
      * check-in), and a bundle left with nothing in it. What is showing without the name stays.

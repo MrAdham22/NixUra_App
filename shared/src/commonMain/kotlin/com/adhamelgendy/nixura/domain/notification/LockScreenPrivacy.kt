@@ -26,6 +26,7 @@ object LockScreenPrivacy {
         NotificationKind.QUIT_MILESTONE,
         NotificationKind.COACH,
         NotificationKind.APP,
+        NotificationKind.REWARD, // may name a habit; the public version says only "You earned a new reward"
         -> LockScreenVisibility.PRIVATE
     }
 }

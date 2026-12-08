@@ -18,6 +18,8 @@
     <string name="channel_good_habits_description">Nudges at the right moment for water, prayer and your other good habits</string>
     <string name="channel_quit_progress_name">Quit progress</string>
     <string name="channel_quit_progress_description">Quiet notes when a quit streak reaches a milestone</string>
+    <string name="channel_rewards_name">Rewards</string>
+    <string name="channel_rewards_description">When you earn a new coin or badge</string>
     <string name="channel_coach_name">Coach</string>
     <string name="channel_coach_description">Your daily check-in and notes from the coach</string>
     <string name="channel_app_name">App &amp; account</string>

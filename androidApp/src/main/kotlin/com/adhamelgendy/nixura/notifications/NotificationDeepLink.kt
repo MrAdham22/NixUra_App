@@ -49,6 +49,12 @@ object NotificationDeepLink {
             }
             NotificationKind.COACH -> navigator.selectTab(Route.Coach)
             NotificationKind.TODAY -> navigator.selectTab(Route.Home)
+            // The moments waiting play at once over this screen (AppRoot's RewardMomentsHost); after them the user is
+            // on the rewards screen, where what they just earned sits.
+            NotificationKind.REWARD -> {
+                navigator.selectTab(Route.Home)
+                navigator.push(Route.Journey())
+            }
             NotificationKind.APP, null -> Unit // just open the app
         }
         intent.removeExtra(EXTRA_KIND)

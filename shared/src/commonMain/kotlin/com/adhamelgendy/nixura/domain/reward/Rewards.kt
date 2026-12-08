@@ -19,27 +19,40 @@ enum class CoinTier(val units: Int) {
 sealed class Reward {
     abstract val day: Long
 
+    /**
+     * The exact moment it was earned, when the history knows it (quit habits: the start plus whole days); `null` for
+     * good habits, which are earned on a day ([day]). Used to plan its notification and to tell a reward that
+     * happened before the habit was added (a backdated start) from one earned since.
+     */
+    abstract val atMillis: Long?
+
     /** Stable id, used to remember that the earned moment was shown. */
     abstract val id: String
 
-    data class Coin(val tier: CoinTier, override val day: Long) : Reward() {
+    data class Coin(val tier: CoinTier, override val day: Long, override val atMillis: Long? = null) : Reward() {
         override val id get() = "coin:${tier.name}"
     }
 
     /** Suhayl (quit) or Eclipse (good): 3 days back after a slip, at most once every 30 days. */
-    data class Comeback(override val day: Long) : Reward() {
+    data class Comeback(override val day: Long, override val atMillis: Long? = null) : Reward() {
         override val id get() = "comeback:$day"
     }
 
     /** Further Than Ever: a streak after a slip passed the best one before it ([from] → [to]). */
-    data class Record(val from: Int, val to: Int, override val day: Long) : Reward() {
+    data class Record(val from: Int, val to: Int, override val day: Long, override val atMillis: Long? = null) : Reward() {
         override val id get() = "record:$to"
     }
 }
 
-/** One unbroken streak: the local day on which each of its units (days, or weeks for weekly habits) was completed. */
-data class StreakRun(val unitDays: List<Long>) {
+/**
+ * One unbroken streak: the local day on which each of its units (days, or weeks for weekly habits) was completed.
+ * [unitMillis] is the exact moment of each unit when known (quit habits), else empty.
+ */
+data class StreakRun(val unitDays: List<Long>, val unitMillis: List<Long> = emptyList()) {
     val units: Int get() = unitDays.size
+
+    /** The exact moment unit [index] (0-based) was completed, or `null` when the history has no moments. */
+    fun momentOf(index: Int): Long? = unitMillis.getOrNull(index)
 }
 
 /**
@@ -63,8 +76,10 @@ data class HabitJourney(
     val colorArgb: Long? = null,
     /** A quit habit's recognised topic (its card's icon); `null` when unknown. Good habits use [theme]. */
     val topic: HabitTopic? = null,
+    /** When the habit was added to the app. Rewards dated before it came from a backdated start (see [RewardQueue]). */
+    val addedAtMillis: Long? = null,
 ) {
-    val key: String get() = (if (kind == HabitKind.QUIT) "q" else "g") + habitId
+    val key: String get() = RewardKeys.habitKey(kind, habitId)
     val coins: List<Reward.Coin> get() = rewards.filterIsInstance<Reward.Coin>()
 
     /** The next coin not earned yet, and how many units are left to it on the current streak. */
@@ -75,7 +90,14 @@ data class HabitJourney(
     }
 
     /** Key of one reward, unique across habits: what "seen" remembers. */
-    fun keyOf(reward: Reward): String = "$key:${reward.id}"
+    fun keyOf(reward: Reward): String = RewardKeys.of(kind, habitId, reward)
+}
+
+/** The one spelling of a reward's key ("q12:coin:WEEK"), shared by the rewards screen and the notifications. */
+object RewardKeys {
+    fun habitKey(kind: HabitKind, habitId: Long): String = (if (kind == HabitKind.QUIT) "q" else "g") + habitId
+
+    fun of(kind: HabitKind, habitId: Long, reward: Reward): String = "${habitKey(kind, habitId)}:${reward.id}"
 }
 
 /** The reward rules (docs/STREAK_REWARDS_DESIGN.md, sections 7 and 8). Pure: same history, same rewards. */
@@ -93,7 +115,7 @@ object RewardRules {
 
     /** Each coin once per habit, on the day the first streak reached it. */
     fun coins(runs: List<StreakRun>): List<Reward.Coin> = CoinTier.entries.mapNotNull { tier ->
-        runs.firstOrNull { it.units >= tier.units }?.let { Reward.Coin(tier, it.unitDays[tier.units - 1]) }
+        runs.firstOrNull { it.units >= tier.units }?.let { Reward.Coin(tier, it.unitDays[tier.units - 1], it.momentOf(tier.units - 1)) }
     }
 
     fun comebacks(runs: List<StreakRun>): List<Reward.Comeback> {
@@ -102,7 +124,7 @@ object RewardRules {
             val day = run.unitDays.getOrNull(COMEBACK_UNITS - 1) ?: return@mapNotNull null
             if (last != null && day - last!! < COMEBACK_GAP_DAYS) return@mapNotNull null
             last = day
-            Reward.Comeback(day)
+            Reward.Comeback(day, run.momentOf(COMEBACK_UNITS - 1))
         }
     }
 
@@ -110,7 +132,7 @@ object RewardRules {
     fun records(runs: List<StreakRun>): List<Reward.Record> {
         var best = runs.firstOrNull()?.units ?: return emptyList()
         return runs.drop(1).mapNotNull { run ->
-            val record = if (best >= RECORD_MIN_BEST && run.units > best) Reward.Record(best, best + 1, run.unitDays[best]) else null
+            val record = if (best >= RECORD_MIN_BEST && run.units > best) Reward.Record(best, best + 1, run.unitDays[best], run.momentOf(best)) else null
             best = maxOf(best, run.units)
             record
         }

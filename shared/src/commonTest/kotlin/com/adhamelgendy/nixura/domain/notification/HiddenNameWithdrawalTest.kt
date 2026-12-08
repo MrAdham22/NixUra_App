@@ -24,8 +24,14 @@ class HiddenNameWithdrawalTest {
         assertFalse(HiddenNameWithdrawal.shouldRemove(NotificationKind.COACH, ShownName.Unknown, emptySet()))
     }
 
+    @Test fun aRewardShowingAHiddenNameIsRemoved() {
+        assertTrue(HiddenNameWithdrawal.shouldRemove(NotificationKind.REWARD, ShownName.Of(7), hidden))
+        assertFalse(HiddenNameWithdrawal.shouldRemove(NotificationKind.REWARD, ShownName.None, hidden))
+    }
+
     @Test fun otherTypesAreNeverTouched() {
-        for (kind in NotificationKind.entries.filter { it != NotificationKind.COACH && it != NotificationKind.QUIT_MILESTONE }) {
+        val naming = setOf(NotificationKind.COACH, NotificationKind.QUIT_MILESTONE, NotificationKind.REWARD)
+        for (kind in NotificationKind.entries.filter { it !in naming }) {
             assertFalse(HiddenNameWithdrawal.shouldRemove(kind, ShownName.Unknown, hidden), kind.name)
         }
     }

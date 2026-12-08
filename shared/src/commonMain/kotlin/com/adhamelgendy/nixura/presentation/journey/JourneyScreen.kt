@@ -49,7 +49,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Where the rewards live: every habit's coins (Night Journey) or badges (Dawn Badges), with comebacks and records.
- * Opened from the pop-up on Home's progress card (new rewards play first) or from Profile.
+ * Opened from Profile, Help, or a reward notification (its moments play first, over this screen).
  */
 @Composable
 fun JourneyScreen(focusKey: String?, navigator: Navigator) {
@@ -76,7 +76,7 @@ fun JourneyScreen(focusKey: String?, navigator: Navigator) {
         }
     }
     open?.let { (j, reward) -> RewardSheet(j, reward, onDismiss = { open = null }) }
-    EarnedMomentHost(vm, state.moments)
+    // New rewards play over any screen (AppRoot's RewardMomentsHost), this one included.
 }
 
 @Composable
@@ -253,3 +253,10 @@ private fun quote(s: Strings, kind: HabitKind, reward: Reward): String = when (r
 
 /** "2 days", or "2 weeks" for a weekly habit. */
 internal fun units(s: Strings, journey: HabitJourney, n: Int) = if (journey.weekly) s.weeksCount(n) else s.daysCount(n)
+
+/** The reward notifications' words, from the app's strings (bound in DI for the domain planner). */
+internal fun rewardNotificationText(s: Strings): com.adhamelgendy.nixura.domain.notification.RewardNotificationText =
+    object : com.adhamelgendy.nixura.domain.notification.RewardNotificationText {
+        override fun rewardName(kind: HabitKind, reward: Reward): String = title(s, kind, reward)
+        override val rewardLockScreenTitle: String get() = s.rewardLockScreenTitle
+    }

@@ -21,6 +21,12 @@ enum class NotificationKind {
     /** The app itself: sync problems, account, updates. */
     APP,
 
+    /**
+     * A reward (coin or badge) was earned: a tap plays its moment in the app. Replaces [QUIT_MILESTONE] where a reward
+     * lands on the same moment ([RewardNotificationPlanner]).
+     */
+    REWARD,
+
     /** The opt-in, silent "Today" notification that stays on the lock screen ([TodaySummary]). Never planned. */
     TODAY,
     ;
@@ -30,6 +36,7 @@ enum class NotificationKind {
         const val MILESTONE_PREFIX = "milestone:"
         const val DAILY_PREFIX = "daily:"
         const val GOOD_HABIT_PREFIX = "good:"
+        const val REWARD_PREFIX = "reward:"
 
         /**
          * Infers the kind from a stable notification key. Plans stored before phase B have no kind, so this keeps
@@ -40,6 +47,7 @@ enum class NotificationKind {
             key.startsWith(MILESTONE_PREFIX) -> QUIT_MILESTONE
             key.startsWith(DAILY_PREFIX) -> COACH
             key.startsWith(GOOD_HABIT_PREFIX) -> GOOD_HABIT
+            key.startsWith(REWARD_PREFIX) -> REWARD
             else -> APP
         }
     }

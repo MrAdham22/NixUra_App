@@ -38,7 +38,7 @@ data class NixNotificationStyle(
 object NixNotificationStyles {
     @ColorInt private const val ROSE = 0xFFAE445A.toInt() // quit cards
     @ColorInt private const val WINE = 0xFF862549.toInt() // events
-    @ColorInt private const val AMBER = 0xFFF39F5A.toInt() // coach and app
+    @ColorInt private const val AMBER = 0xFFF39F5A.toInt() // coach, app and rewards
     @ColorInt private const val BLUSH = 0xFFE8BCB9.toInt() // other good habits and Today: the palette's soft blush
     @ColorInt private const val WATER = 0xFF5BB6EC.toInt() // HabitThemeVisuals.WaterDark
     @ColorInt private const val GOLD = 0xFFF1B451.toInt() // HabitThemeVisuals.GoldDark
@@ -61,6 +61,7 @@ object NixNotificationStyles {
         NotificationKind.COACH -> NixNotificationStyle(R.drawable.ic_notif_coach, AMBER, NotificationCompat.CATEGORY_RECOMMENDATION)
         NotificationKind.APP -> NixNotificationStyle(R.drawable.ic_notification, AMBER, NotificationCompat.CATEGORY_STATUS)
         NotificationKind.TODAY -> NixNotificationStyle(R.drawable.ic_notification, BLUSH, NotificationCompat.CATEGORY_STATUS)
+        NotificationKind.REWARD -> NixNotificationStyle(R.drawable.ic_notif_reward, AMBER, NotificationCompat.CATEGORY_STATUS)
     }
 
     @StringRes
@@ -71,6 +72,7 @@ object NixNotificationStyles {
         NixChannel.COACH -> R.string.channel_coach_name
         NixChannel.APP -> R.string.channel_app_name
         NixChannel.TODAY -> R.string.channel_today_name
+        NixChannel.REWARDS -> R.string.channel_rewards_name
     }
 
     @StringRes
@@ -81,6 +83,7 @@ object NixNotificationStyles {
         NixChannel.COACH -> R.string.channel_coach_description
         NixChannel.APP -> R.string.channel_app_description
         NixChannel.TODAY -> R.string.channel_today_description
+        NixChannel.REWARDS -> R.string.channel_rewards_description
     }
 
     @StringRes

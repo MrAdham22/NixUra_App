@@ -2,169 +2,163 @@ package com.adhamelgendy.nixura.presentation.journey
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.adhamelgendy.nixura.domain.reward.EarnedMoment
 import com.adhamelgendy.nixura.domain.reward.HabitKind
+import com.adhamelgendy.nixura.domain.reward.MomentScreen
 import com.adhamelgendy.nixura.domain.reward.Reward
 import com.adhamelgendy.nixura.presentation.components.NixButton
+import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
 import com.adhamelgendy.nixura.presentation.components.Text
-import com.adhamelgendy.nixura.presentation.components.pressable
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
+import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
 import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
-import com.adhamelgendy.nixura.presentation.util.forDisplay
-import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Home's progress card ([card]) with the newest unseen reward popped onto its top end corner, half outside the frame
- * like a notification. With more than one new, the one before peeks out behind it, with a count. A tap opens the
- * rewards screen, which plays each new one; once seen, the badge goes away and the card is as it always was.
+ * Plays the rewards still waiting ([screens], from [JourneyViewModel]), full screen, one screen at a time: a single
+ * reward's moment, or a backdated habit's summary. Shown by `AppRoot` over any screen, so it covers opening the app
+ * ("since last visit"), a tap on a reward notification and a reward earned while the app is open, once each.
+ *
+ * "Keep it" (or back) keeps the screen shown; "Skip all" (top end, only while more than one screen waits: with one
+ * left it would do the same as "Keep it") keeps every one at once.
  */
 @Composable
-fun ProgressCardWithRewards(onOpenRewards: () -> Unit, card: @Composable () -> Unit) {
-    val vm: JourneyViewModel = koinViewModel()
-    val state by vm.uiState.collectAsStateWithLifecycle()
-    Box {
-        card()
-        val moments = state.moments
-        if (moments.isNotEmpty()) CornerBadges(moments, onOpenRewards)
-    }
-}
-
-@Composable
-private fun BoxScope.CornerBadges(moments: List<EarnedMoment>, onOpen: () -> Unit) {
+fun RewardMomentsHost(vm: JourneyViewModel, screens: List<MomentScreen>) {
+    val screen = screens.firstOrNull() ?: return
     val s = LocalStrings.current
-    val reduced = rememberReducedMotion()
-    val newest = moments.last()
-    val enter = remember(newest.journey.keyOf(newest.reward)) { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(enter) { if (!reduced) enter.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = 300f)) }
-    val pulse = rememberInfiniteTransition(label = "badge")
-    val breathe by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breathe")
-    val sweep by pulse.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(keyframes { durationMillis = 4500; 0f at 0; 0f at 3150 using LinearEasing; 1f at 4500 }),
-        label = "shine",
-    )
-    val t = enter.value
-    val pop = Modifier.graphicsLayer {
-        scaleX = 0.3f + 0.7f * t; scaleY = scaleX
-        rotationZ = -40f * (1f - t)
-        translationY = -34f * density * (1f - t)
-        alpha = t.coerceIn(0f, 1f)
-    }
-    moments.getOrNull(moments.size - 2)?.let { before ->
-        RewardArt(
-            before.journey.kind, before.reward, before.journey.weekly, 46.dp,
-            Modifier.align(Alignment.TopEnd).offset(x = (-30).dp, y = (-34).dp).then(pop).graphicsLayer { rotationZ += -12f },
-        )
-    }
-    val label = s.journeyPopupLabel(title(s, newest.journey.kind, newest.reward), newest.journey.name.forDisplay(), moments.size)
-    Box(
-        Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-22).dp).size(60.dp).then(pop)
-            .semantics { contentDescription = label; role = Role.Button }
-            .pressable(pressedScale = 0.9f, haptic = true, onClick = onOpen),
-    ) {
-        // A soft warm glow that breathes behind the coin.
-        if (!reduced) {
-            Box(
-                Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f + 0.16f * breathe; scaleY = scaleX; alpha = 0.55f + 0.45f * breathe }
-                    .background(Brush.radialGradient(listOf(NixUraPalette.Orange.copy(alpha = 0.45f), Color.Transparent)), CircleShape),
-            )
-        }
-        RewardArt(newest.journey.kind, newest.reward, newest.journey.weekly, 60.dp)
-        // Now and then a line of light crosses the metal.
-        if (!reduced) {
-            Box(
-                Modifier.fillMaxSize().padding(3.dp).clip(CircleShape).drawWithContent {
-                    val x = -0.6f * size.width + sweep * 1.9f * size.width
-                    drawRect(
-                        Brush.linearGradient(
-                            listOf(Color.Transparent, Color.White.copy(alpha = 0.55f), Color.Transparent),
-                            start = Offset(x, 0f), end = Offset(x + size.width * 0.4f, size.height * 0.15f),
-                        ),
-                    )
-                },
-            )
-        }
-        // Which habit it is for, at a glance: the habit's own colour and icon on the coin's lower start edge.
-        HabitMark(newest.journey, 24.dp, Modifier.align(Alignment.BottomStart).offset(x = (-4).dp, y = 4.dp), ring = NixUraPalette.Navy)
-        if (moments.size > 1) {
-            Text(
-                moments.size.toString(),
-                style = NixType.SmallStrong,
-                color = Color.White,
-                modifier = Modifier.align(Alignment.TopStart).offset(x = (-6).dp, y = (-4).dp)
-                    .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
-                    .border(2.dp, NixUraPalette.Navy, RoundedCornerShape(11.dp))
-                    .background(NixUraPalette.Rose, RoundedCornerShape(11.dp))
-                    .padding(horizontal = 6.dp, vertical = 1.dp),
-            )
+    Dialog(onDismissRequest = { vm.keep(screen) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NixUraPalette.Navy, NixUraPalette.Purple)))
+                .windowInsetsPadding(WindowInsets.safeDrawing),
+        ) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 56.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.weight(1f))
+                key(screen.keys.joinToString()) {
+                    when (screen) {
+                        is MomentScreen.Single -> RewardMoment(screen.moment.journey, screen.moment.reward)
+                        is MomentScreen.Summary -> RewardSummary(screen)
+                    }
+                }
+                Spacer(Modifier.height(28.dp))
+                NixButton(s.journeyKeepIt, { vm.keep(screen) }, Modifier.fillMaxWidth())
+                Spacer(Modifier.weight(1f))
+            }
+            if (screens.size > 1) {
+                NixButton(
+                    s.rewardSkipAll, vm::skipAll,
+                    Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 12.dp),
+                    style = NixButtonStyle.Ghost,
+                )
+            }
         }
     }
 }
 
-/** Shows each new reward once, full screen, oldest first. Skippable: "Keep it" or back both keep it. */
+/**
+ * A backdated habit's rewards in one short moment: the highest one large (it turns in like a single moment), the
+ * others as small icons beside it, popping in one after another (all still with reduced motion).
+ */
 @Composable
-internal fun EarnedMomentHost(vm: JourneyViewModel, moments: List<EarnedMoment>) {
-    val moment = moments.firstOrNull() ?: return
-    Dialog(onDismissRequest = { vm.keep(moment) }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(
-            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(NixUraPalette.Navy, NixUraPalette.Purple)))
-                .verticalScroll(rememberScrollState()).padding(28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+private fun RewardSummary(summary: MomentScreen.Summary) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val journey = summary.journey
+    val highest = summary.highest
+    val others = summary.others
+    val (startSide, endSide) = others.withIndex().partition { it.index % 2 == 0 }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val names = others.joinToString { title(s, journey.kind, it.reward) }
+        Row(
+            Modifier.clearAndSetSemantics { contentDescription = s.rewardSummaryOthersLabel(names) },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Spacer(Modifier.weight(1f))
-            androidx.compose.runtime.key(moment.journey.keyOf(moment.reward)) { RewardMoment(moment.journey, moment.reward) }
-            Spacer(Modifier.height(28.dp))
-            NixButton(LocalStrings.current.journeyKeepIt, { vm.keep(moment) }, Modifier.fillMaxWidth())
-            Spacer(Modifier.weight(1f))
+            SmallRewards(startSide.map { it.index to it.value })
+            SpinningCoin(journey.kind, highest.reward, journey.weekly, fromMystery = true)
+            SmallRewards(endSide.map { it.index to it.value })
         }
+        Spacer(Modifier.height(14.dp))
+        EarnedForPill(journey)
+        Spacer(Modifier.height(14.dp))
+        Text(family(s, journey.kind).uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
+        Text(
+            s.rewardSummaryHeadline(units(s, journey, journey.currentUnits)),
+            style = NixType.Title, color = c.textPrimary, textAlign = TextAlign.Center,
+        )
+        Text(s.rewardSummaryUnlocked(summary.moments.size), style = NixType.BodyStrong, color = c.textSecondary, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(10.dp))
+        Text(s.rewardSummaryNote, style = NixType.Body, color = c.textSecondary, textAlign = TextAlign.Center)
     }
 }
+
+/** A column of small reward icons; [items] carry their place in the summary, which sets when each pops in. */
+@Composable
+private fun SmallRewards(items: List<Pair<Int, EarnedMoment>>) {
+    if (items.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        items.forEach { (index, moment) -> SmallReward(moment.journey.kind, moment.reward, moment.journey.weekly, index) }
+    }
+}
+
+@Composable
+private fun SmallReward(kind: HabitKind, reward: Reward, weekly: Boolean, index: Int) {
+    val reduced = rememberReducedMotion()
+    val pop = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!reduced) {
+            // After the big coin has turned in (SpinningCoin's reveal takes 1.9 s), one after another.
+            kotlinx.coroutines.delay(SUMMARY_FIRST_POP_MILLIS + index * SUMMARY_POP_STEP_MILLIS)
+            pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 320f))
+        }
+    }
+    RewardArt(
+        kind, reward, weekly, 44.dp,
+        Modifier.width(44.dp).graphicsLayer {
+            val t = pop.value
+            scaleX = 0.4f + 0.6f * t; scaleY = scaleX
+            alpha = t.coerceIn(0f, 1f)
+        },
+    )
+}
+
+private const val SUMMARY_FIRST_POP_MILLIS = 900L
+private const val SUMMARY_POP_STEP_MILLIS = 140L
 
 /**
  * The coin drops in and turns twice, like the sample's "Play the moment" (still, with reduced motion). With

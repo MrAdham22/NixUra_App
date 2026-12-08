@@ -164,10 +164,8 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Loading -> HomeSkeleton()
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
-                        // A new reward pops up on this card's corner; a tap opens the rewards screen.
-                        com.adhamelgendy.nixura.presentation.journey.ProgressCardWithRewards(onOpenRewards = { navigator.push(Route.Journey()) }) {
-                            ProgressCard(stats, onOpen = { scoreSheet = it })
-                        }
+                        // New rewards play as their own moment (a notification, or on opening the app), not on this card.
+                        ProgressCard(stats, onOpen = { scoreSheet = it })
 
                         com.adhamelgendy.nixura.presentation.guide.GettingStartedCard(
                             navigator,
