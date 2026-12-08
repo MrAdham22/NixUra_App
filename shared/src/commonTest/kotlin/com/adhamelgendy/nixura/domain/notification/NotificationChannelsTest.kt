@@ -38,9 +38,10 @@ class NotificationChannelsTest {
     }
 
     @Test
-    fun onlyTimeBoundKindsMakeSound() {
+    fun onlyTimeBoundKindsAndNewBadgesMakeSound() {
+        // New badges make a sound too (owner, 2026-12-08); coach, app news and quit progress stay quiet.
         val loud = NixChannel.entries.filter { it.importance == ChannelImportance.DEFAULT && !it.silent }.toSet()
-        assertEquals(setOf(NixChannel.EVENTS, NixChannel.GOOD_HABITS), loud)
+        assertEquals(setOf(NixChannel.EVENTS, NixChannel.GOOD_HABITS, NixChannel.REWARDS), loud)
     }
 
     @Test
@@ -90,5 +91,15 @@ class NotificationChannelsTest {
         assertTrue(plan.filter { it.kind == NotificationKind.EVENT }.all { it.targetId == 5L })
         assertTrue(plan.filter { it.kind == NotificationKind.QUIT_MILESTONE }.all { it.targetId == 7L })
         assertTrue(plan.any { it.kind == NotificationKind.COACH && it.targetId == null })
+    }
+
+    @Test
+    fun badgesMakeASoundOnANewChannelAndTheSilentOneIsRetired() {
+        val rewards = NotificationChannels.channelFor(NotificationKind.REWARD)
+        assertEquals(ChannelImportance.DEFAULT, rewards.importance)
+        assertEquals(false, rewards.silent)
+        // Android can't raise an existing channel's importance, so the sound needs a new ID.
+        assertTrue(rewards.id != "nixura_rewards")
+        assertTrue("nixura_rewards" in NotificationChannels.RETIRED_CHANNEL_IDS)
     }
 }
