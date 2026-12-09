@@ -24,6 +24,8 @@ the debug key, which is fine for testing on a phone but refused by Play.
 | Play Console account | **You** (Part B) |
 | Firebase fingerprints of the upload key and debug key | Done 2026-12-08 (SHA-1 + SHA-256 of each) |
 | Firebase fingerprints of the Play signing key | **After the first upload** (A5). Without it, Google sign-in fails for Play installs |
+| Google sign-in screen in production | Done 2026-12-09 (anyone with a Google account can sign in) |
+| Google verification of the Calendar and Tasks scopes | **Before the public release**: justification + YouTube demo in Google Cloud > Google Auth Platform > Data Access. Until then Calendar import shows an "unverified app" warning |
 
 ---
 

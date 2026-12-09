@@ -2,6 +2,14 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Google sign-in only worked for test users (2026-12-09, fixed in Google Cloud)
+
+- **Symptom:** a friend with the release APK tapped "Continue with Google" and nothing happened, even after the fingerprint fix below.
+- **Cause:** the Google sign-in screen (Google Cloud > Google Auth Platform) was still in **Testing**, so only the two listed test users could sign in.
+- **Fix (owner-approved, done in the console):** Branding now has the home page `https://nixura.web.app`, privacy `https://nixura.web.app/privacy`, terms `https://nixura.web.app/terms` and the authorized domain `nixura.web.app`; the publishing status is now **In production**. No app change or rebuild.
+- **Still open:** the console says the app "requires verification" because Data Access lists two sensitive scopes, `calendar.readonly` and `tasks.readonly` (Google Calendar and Tasks import on the Integrations screen). Plain sign-in only uses name and email, so it does not need verification. Until verification, people who connect Google Calendar see Google's "unverified app" warning and the Calendar link is capped at 100 users. Verification needs a written justification and a YouTube demo video; do it before the public Play release.
+- **Not verified:** the friend's sign-in after the change.
+
 ## Google sign-in "nothing happens" (2026-12-08, fixed in Firebase)
 
 - **Symptom (owner, 1.2 release APK):** tap Google, the account chooser shows, then it closes and nothing happens.
