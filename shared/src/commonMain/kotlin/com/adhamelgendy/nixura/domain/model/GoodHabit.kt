@@ -39,6 +39,8 @@ data class GoodHabitLog(
     val goodHabitId: Long,
     val dayIndex: Long,
     val count: Int,
+    /** When this day's count last changed: the planner times "N hours after you last did it" from it. */
+    val updatedAtEpochMillis: Long = 0,
 )
 
 data class GoodHabitWithLogs(

@@ -2,6 +2,22 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Repeating reminders for every good habit (2026-12-10)
+
+Owner rules (2026-12-10):
+- Reminders are on by default for every new and existing habit (an explicit "off" stays off).
+- Every habit but prayer has "Every N hours" (1-12, default 5 h; water keeps 2 h) and From/Until (default 09:00-21:00).
+- Daily and weekly (on due days) habits: first reminder at the window's start, then N hours after the **last log**
+  (eye drops 4 a day every 4 h), until done for the day; tomorrow starts again at the window's start. At most 12 a day.
+- Any two notifications closer than 2 minutes come 2 minutes apart (`domain/notification/NotificationStagger`).
+- The reminders sheet text was cut to one short line per habit type.
+
+Database: Room **v12**, `MIGRATION_11_12` adds the nullable `good_habits.reminder_interval` (owner-approved; synced as
+`reminderInterval`). The old `reminder_time` column is no longer read. `tools/room_migration_check.py`: ALL OK.
+
+Verified: `:shared:testAndroidHostTest` (1010 tests) and `:androidApp:assembleDebug` pass on Windows.
+**Not verified:** on a phone (none was connected), and iOS (not built here).
+
 ## Google sign-in only worked for test users (2026-12-09, fixed in Google Cloud)
 
 - **Symptom:** a friend with the release APK tapped "Continue with Google" and nothing happened, even after the fingerprint fix below.

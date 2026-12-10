@@ -56,18 +56,20 @@ class HabitRemindersViewModel(
 
     fun setEnabled(habit: GoodHabit, enabled: Boolean) = save(habit) { it.copy(enabled = enabled, pausedUntilEpochMillis = null) }
 
-    fun setTime(habit: GoodHabit, minutes: Int) = save(habit) { it.copy(timeMinutes = minutes) }
+    /** The time between reminders, kept between 1 h and 12 h. */
+    fun setInterval(habit: GoodHabit, minutes: Int) =
+        save(habit) { it.copy(intervalMinutes = minutes.coerceIn(HabitReminderRules.MIN_INTERVAL_MINUTES, HabitReminderRules.MAX_INTERVAL_MINUTES)) }
 
     fun setWindowStart(habit: GoodHabit, minutes: Int) =
-        saveWindow(habit, HabitReminderRules.windowStartingAt(HabitReminderRules.waterWindowOf(habit), minutes))
+        saveWindow(habit, HabitReminderRules.windowStartingAt(HabitReminderRules.windowOf(habit), minutes))
 
     fun setWindowEnd(habit: GoodHabit, minutes: Int) =
-        saveWindow(habit, HabitReminderRules.windowEndingAt(HabitReminderRules.waterWindowOf(habit), minutes))
+        saveWindow(habit, HabitReminderRules.windowEndingAt(HabitReminderRules.windowOf(habit), minutes))
 
     private fun saveWindow(habit: GoodHabit, times: Pair<Int, Int>) =
         save(habit) { it.copy(windowStartMinutes = times.first, windowEndMinutes = times.second) }
 
-    /** "Pause for today": until tomorrow starts, or until a late water window is over. */
+    /** "Pause for today": until tomorrow starts, or until a late window is over. */
     fun pauseToday(habit: GoodHabit) = pauseDays(habit, 1)
 
     fun pauseWeek(habit: GoodHabit) = pauseDays(habit, 7)

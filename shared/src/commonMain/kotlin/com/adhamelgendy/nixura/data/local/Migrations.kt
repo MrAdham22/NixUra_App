@@ -188,3 +188,10 @@ val MIGRATION_10_11 = object : Migration(10, 11) {
         connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `weekly_days` INTEGER")
     }
 }
+
+/** v12: minutes between a good habit's repeating reminders. Existing habits get null: the default for their type. */
+val MIGRATION_11_12 = object : Migration(11, 12) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `reminder_interval` INTEGER")
+    }
+}

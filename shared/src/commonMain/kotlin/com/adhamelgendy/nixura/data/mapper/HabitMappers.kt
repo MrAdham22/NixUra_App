@@ -85,6 +85,7 @@ fun GoodHabitEntity.toDomain(theme: HabitTheme): GoodHabit = GoodHabit(
         windowStartMinutes = reminderWindowStart,
         windowEndMinutes = reminderWindowEnd,
         pausedUntilEpochMillis = reminderPausedUntil,
+        intervalMinutes = reminderInterval,
     ),
     weeklyDays = if (weeklyTarget != null) com.adhamelgendy.nixura.domain.calculator.WeekDays.sanitize(weeklyDays) else null,
 )
@@ -99,7 +100,7 @@ private fun GoodHabitEntity.storedWaterGoal(): WaterGoal? {
 
 fun GoodHabitEntity.storedTheme(): HabitTheme? = HabitTheme.fromStorageKey(theme)
 
-fun GoodHabitLogEntity.toDomain(): GoodHabitLog = GoodHabitLog(goodHabitId, dayIndex, count)
+fun GoodHabitLogEntity.toDomain(): GoodHabitLog = GoodHabitLog(goodHabitId, dayIndex, count, updatedAtEpochMillis)
 
 fun EventEntity.toDomain(): Event = Event(
     id = id,

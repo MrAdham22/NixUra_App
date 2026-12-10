@@ -1319,24 +1319,25 @@ object ArabicStrings : Strings() {
 
     override fun reminderSheetRow(status: String): String = "التذكيرات: $status"
     override val reminderStatusOff: String = "متوقفة"
-    override val reminderStatusWater: String = "مفعّلة · كل ساعتين"
     override val reminderStatusWaterSpread: String = "مفعّلة · حتى 6 في اليوم"
     override val reminderStatusPrayer: String = "مفعّلة · في أوقات الصلاة"
-    override fun reminderStatusAt(time: String): String = "مفعّلة · $time"
+    override fun reminderStatusEvery(hours: Int): String = "مفعّلة · " + when {
+        hours == 1 -> "كل ساعة"
+        hours == 2 -> "كل ساعتين"
+        hours in 3..10 -> "كل $hours ساعات"
+        else -> "كل $hours ساعة"
+    }
     override val reminderStatusNeedsLocation: String = "تحتاج إلى موقعك"
     override fun reminderStatusPausedUntil(date: String): String = "متوقفة مؤقتًا حتى $date"
     override val reminderSwitch: String = "ذكّرني"
-    override val reminderExplainPrayer: String =
-        "بعد دخول وقت كل صلاة بنحو 10 دقائق، للصلاة التي لم تسجّلها بعد. الأوقات تُحسب على هاتفك من موقعك."
-    override val reminderExplainWater: String =
-        "كل ساعتين بين الوقتين أدناه، أو 6 تذكيرات موزّعة إن زادت المدة على 12 ساعة. يمكن أن تنتهي بعد منتصف الليل. فقط عندما تكون متأخرًا، وقد يتحرك التذكير قليلًا كي لا يتزامن مع غيره."
-    override val reminderExplainDaily: String =
-        "في الوقت أدناه مرة في اليوم (وتذكير ثانٍ بعد 3 ساعات إن كان هدفك أكثر من مرة، حتى بعد منتصف الليل). لا يصل إذا اكتمل هدف اليوم."
-    override val reminderExplainWeekly: String =
-        "في الوقت أدناه، في الأيام التي ما زال فيها هدف الأسبوع ممكنًا. لا يصل في يوم أنجزتها فيه."
+    override val reminderExplainPrayer: String = "بعد كل وقت صلاة بنحو 10 دقائق."
+    override val reminderExplainWater: String = "فقط عندما تكون متأخرًا."
+    override val reminderExplainDaily: String = "تتوقف في يومها بمجرد أن تنجزها."
+    override val reminderExplainWeekly: String = "في الأيام المطلوبة، حتى تنجزها."
+    override val reminderEvery: String = "كل"
+    override val reminderHoursSuffix: String = " س"
     override val reminderFrom: String = "من"
     override val reminderUntil: String = "إلى"
-    override val reminderTime: String = "الوقت"
     override val reminderPauseToday: String = "إيقاف لليوم"
     override val reminderPauseWeek: String = "إيقاف لأسبوع"
     override val reminderResume: String = "استئناف التذكيرات"
@@ -1346,7 +1347,8 @@ object ArabicStrings : Strings() {
         "حتى يذكّرك NixUra بهذه العادة في الوقت المناسب. يمكنك إيقافها من هنا متى شئت."
     override val reminderFormLine: String = "التذكيرات مفعّلة، غيّرها متى شئت"
     override val reminderFormHintPrayer: String = "بعد كل وقت صلاة بنحو 10 دقائق."
-    override val reminderFormHintWater: String = "كل ساعتين من 9:00 إلى 21:00، فقط عندما تكون متأخرًا."
+    override val reminderFormHintWater: String = "كل ساعتين، فقط عندما تكون متأخرًا."
+    override val reminderFormHintDaily: String = "كل 5 ساعات حتى تنجزها."
     override val reminderAllowNotifications: String = "اسمح بالإشعارات"
 
     override val locationTitle: String = "أوقات الصلاة تحتاج إلى موقعك"

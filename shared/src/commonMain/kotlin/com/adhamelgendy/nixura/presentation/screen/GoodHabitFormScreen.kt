@@ -291,11 +291,12 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
             }
         }
 
-        // Phase C: prayer and water habits get reminders by default; one line to turn them off right here.
-        val remindable = !editing && !weekly && (water || (prayer && target == PrayerHabitDetector.DAILY_PRAYERS))
+        // Every new habit gets reminders by default; one line to turn them off right here.
+        val remindable = !editing
         if (remindable) {
             com.adhamelgendy.nixura.presentation.goodhabits.reminders.ReminderFormCard(
-                prayer = !water,
+                prayer = !weekly && !water && prayer && target == PrayerHabitDetector.DAILY_PRAYERS,
+                water = !weekly && water,
                 on = remindersOn,
                 onChange = { remindersOn = it },
             )

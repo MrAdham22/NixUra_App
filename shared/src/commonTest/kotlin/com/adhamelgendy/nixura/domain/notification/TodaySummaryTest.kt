@@ -53,7 +53,7 @@ class TodaySummaryTest {
     private fun prayer(count: Int = 0) = logged(GoodHabit(2, "Pray", 5, createdAtEpochMillis = 0, theme = HabitTheme.PRAYER), count)
 
     private fun reading(count: Int = 0) = logged(
-        GoodHabit(3, "Reading", 1, createdAtEpochMillis = 0, reminder = HabitReminderSettings(enabled = true, timeMinutes = 21 * 60)), count,
+        GoodHabit(3, "Reading", 1, createdAtEpochMillis = 0, reminder = HabitReminderSettings(windowStartMinutes = 21 * 60, windowEndMinutes = 23 * 60, intervalMinutes = 12 * 60)), count,
     )
 
     private fun logged(habit: GoodHabit, count: Int) =
@@ -132,7 +132,7 @@ class TodaySummaryTest {
     @Test fun withoutWaterOrPrayerTheCollapsedLineStillShowsProgress() {
         val stretch = logged(GoodHabit(9, "Stretch", 1, createdAtEpochMillis = 0), 0)
         val run = logged(GoodHabit(10, "Run", 2, createdAtEpochMillis = 0), 1)
-        assertEquals("Stretch: 0 of 1 · Run: 1 of 2", summary(build(at(10), listOf(stretch, run))).text)
+        assertEquals("Stretch: 0 of 1 · Run: 1 of 2 · Next: Stretch 2:00 PM", summary(build(at(10), listOf(stretch, run))).text)
     }
 
     @Test fun manyHabitsStayFewLines() {

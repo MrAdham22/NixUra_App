@@ -74,8 +74,8 @@ private suspend fun shapeOf(
 
 /**
  * [water] is the goal chosen on the form; null = N cups of 250 ml from [dailyTarget]. Ignored unless it is water.
- * [remindersOn] is the form's "Reminders on, change anytime" switch (prayer and water habits): `false` stores the
- * user's "off"; `null` / `true` keep the default for the habit's type (on for prayer and water).
+ * [remindersOn] is the form's "Reminders on, change anytime" switch (every new habit): `false` stores the
+ * user's "off"; `null` / `true` keep the default (on).
  */
 class CreateGoodHabitUseCase(private val repository: GoodHabitRepository, private val themes: HabitThemeDetector) {
     suspend operator fun invoke(
