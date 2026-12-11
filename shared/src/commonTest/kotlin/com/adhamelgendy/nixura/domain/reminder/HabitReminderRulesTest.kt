@@ -38,6 +38,17 @@ class HabitReminderRulesTest {
         assertEquals(12, HabitReminderRules.repeatingSlots(0..24 * 60, 60).size, "at most 12 a day")
     }
 
+    @Test fun aWindowThatFitsFewerRemindersThanTheGoalIsFlagged() {
+        val drops = habit(HabitTheme.DEFAULT, target = 4)
+            .copy(reminder = HabitReminderSettings(intervalMinutes = 240, windowStartMinutes = 12 * 60, windowEndMinutes = 14 * 60))
+        assertEquals(1, HabitReminderRules.tooFewFit(drops), "12:00 PM to 2:00 PM fits one")
+        assertEquals(null, HabitReminderRules.tooFewFit(drops.copy(reminder = drops.reminder.copy(windowEndMinutes = 2 * 60))), "to 2:00 AM fits four")
+        val reading = habit(HabitTheme.READING).copy(reminder = HabitReminderSettings(windowStartMinutes = 9 * 60, windowEndMinutes = 11 * 60))
+        assertEquals(null, HabitReminderRules.tooFewFit(reading), "a goal of one always fits")
+        assertEquals(null, HabitReminderRules.tooFewFit(habit(HabitTheme.WATER, target = 8)), "water follows its pace")
+        assertEquals(null, HabitReminderRules.tooFewFit(habit(HabitTheme.READING, target = 4, weekly = 3)), "weekly needs one a day")
+    }
+
     @Test fun theUsersChoiceWins() {
         assertFalse(HabitReminderRules.isEnabled(habit(HabitTheme.WATER, target = 8, enabled = false)))
         assertTrue(HabitReminderRules.isEnabled(habit(HabitTheme.READING, enabled = true)))

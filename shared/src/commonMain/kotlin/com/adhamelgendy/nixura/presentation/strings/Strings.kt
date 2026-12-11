@@ -1305,6 +1305,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val reminderExplainWater: String = "Only when you're behind."
     open val reminderExplainDaily: String = "Stops for the day once it's done."
     open val reminderExplainWeekly: String = "On the days it's due, until it's done."
+    open fun reminderTooFewFit(count: Int, from: String, until: String): String =
+        if (count == 1) "Only 1 reminder fits between $from and $until." else "Only $count reminders fit between $from and $until."
     open val reminderEvery: String = "Every"
     open val reminderHoursSuffix: String = " h"
     open val reminderFrom: String = "From"

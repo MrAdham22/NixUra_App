@@ -146,6 +146,15 @@ object HabitReminderRules {
             .take(MAX_PER_DAY)
             .toList()
 
+    /**
+     * How many reminders fit in one day of a daily habit's window when that is fewer than its daily goal, else `null`.
+     * The sheet shows it, so a slip like 12:00 PM to 2:00 PM for drops every 4 h is seen at once.
+     */
+    fun tooFewFit(habit: GoodHabit): Int? {
+        if (strategyOf(habit) != ReminderStrategy.DAILY_TIME) return null
+        return repeatingSlots(windowOf(habit), intervalOf(habit)).size.takeIf { it < habit.dailyTarget }
+    }
+
     /** How far past midnight [habit]'s reminders of one day reach, in minutes; negative when they all end before it. */
     private fun minutesPastMidnight(habit: GoodHabit): Int = when (strategyOf(habit)) {
         ReminderStrategy.PRAYER -> -1

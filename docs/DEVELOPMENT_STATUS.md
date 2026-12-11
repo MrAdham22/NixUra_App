@@ -11,12 +11,19 @@ Owner rules (2026-12-10):
   (eye drops 4 a day every 4 h), until done for the day; tomorrow starts again at the window's start. At most 12 a day.
 - Any two notifications closer than 2 minutes come 2 minutes apart (`domain/notification/NotificationStagger`).
 - The reminders sheet text was cut to one short line per habit type.
+- 2026-12-11: when a daily habit's window fits fewer reminders than its daily goal, the sheet's hint line says so in
+  orange ("Only 1 reminder fits between 12:00 PM and 2:00 PM.") and the Until time turns orange
+  (`HabitReminderRules.tooFewFit`; no new element). Found on the owner's phone: eye drops 4 a day every 4 h had
+  12:00 PM to 2:00 PM picked instead of 2:00 AM, so only one reminder could come.
 
 Database: Room **v12**, `MIGRATION_11_12` adds the nullable `good_habits.reminder_interval` (owner-approved; synced as
 `reminderInterval`). The old `reminder_time` column is no longer read. `tools/room_migration_check.py`: ALL OK.
 
 Verified: `:shared:testAndroidHostTest` (1010 tests) and `:androidApp:assembleDebug` pass on Windows.
-**Not verified:** on a phone (none was connected), and iOS (not built here).
+On the phone (2026-12-11): the owner ran the release build since 2026-12-10 and every habit's reminders came as
+picked. The window hint build passes `:shared:testAndroidHostTest` and `:androidApp:assembleRelease` and is installed
+on the phone; the hint itself was not looked at on screen yet.
+**Not verified:** iOS (not built here).
 
 ## Google sign-in only worked for test users (2026-12-09, fixed in Google Cloud)
 

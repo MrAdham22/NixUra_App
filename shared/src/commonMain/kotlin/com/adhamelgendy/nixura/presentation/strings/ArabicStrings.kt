@@ -1333,6 +1333,9 @@ object ArabicStrings : Strings() {
     override val reminderExplainPrayer: String = "بعد كل وقت صلاة بنحو 10 دقائق."
     override val reminderExplainWater: String = "فقط عندما تكون متأخرًا."
     override val reminderExplainDaily: String = "تتوقف في يومها بمجرد أن تنجزها."
+    override fun reminderTooFewFit(count: Int, from: String, until: String): String =
+        "لا يتسع الوقت من $from إلى $until إلا " +
+            ArabicPlurals.format(count.toLong(), "لـ%d تذكير", "لتذكير واحد", "لتذكيرين", "لـ%d تذكيرات", "لـ%d تذكيرًا", "لـ%d تذكير") + "."
     override val reminderExplainWeekly: String = "في الأيام المطلوبة، حتى تنجزها."
     override val reminderEvery: String = "كل"
     override val reminderHoursSuffix: String = " س"
