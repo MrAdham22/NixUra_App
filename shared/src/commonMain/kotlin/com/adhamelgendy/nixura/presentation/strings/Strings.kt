@@ -94,6 +94,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val greetingMorning: String = "Good morning"
     open val greetingAfternoon: String = "Good afternoon"
     open val greetingEvening: String = "Good evening"
+    open val greetingNight: String = "Up late"
     open val todaysFocus: String = "Today's focus"
     open val momentum: String = "Momentum"
     open val momentumDelta: (Int) -> String = { if (it >= 0) "+$it pts vs last week" else "$it pts vs last week" }

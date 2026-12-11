@@ -54,6 +54,7 @@ import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.NixSheet
 import com.adhamelgendy.nixura.presentation.components.pressable
+import com.adhamelgendy.nixura.presentation.components.softLift
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
 import com.adhamelgendy.nixura.presentation.navigation.Route
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
@@ -307,20 +308,20 @@ private fun reminderText(r: HabitReminderSettings, s: Strings): String {
     return r.intervalMinutes?.let { s.actionReminderEvery(it / 60, from, until) } ?: s.actionReminderWindow(from, until)
 }
 
-/** Home's voice entry: a round gradient mic in the greeting row (48dp touch area, read out as "Say it, I'll add it"). */
+/** Home's voice entry: a round gradient mic in the greeting row (54dp disc in a 56dp touch area, read out as "Say it, I'll add it"). */
 @Composable
 fun VoiceMicButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Nix.colors
     val label = LocalStrings.current.voiceCardTitle
     Box(
-        modifier.size(48.dp).pressable(pressedScale = 0.92f, haptic = true, onClick = onClick).semantics { contentDescription = label },
+        modifier.size(56.dp).pressable(pressedScale = 0.92f, haptic = true, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(42.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm))),
+            Modifier.size(54.dp).softLift(CircleShape, c.accent).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm))),
             contentAlignment = Alignment.Center,
         ) {
-            NixIconView(NixIcon.Mic, c.onAccent, size = 20.dp, strokeWidth = 2f)
+            NixIconView(NixIcon.Mic, c.onAccent, size = 26.dp, strokeWidth = 2f)
         }
     }
 }

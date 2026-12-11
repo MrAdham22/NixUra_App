@@ -130,6 +130,7 @@ object ArabicStrings : Strings() {
     override val greetingMorning: String = "صباح الخير"
     override val greetingAfternoon: String = "طاب يومك"
     override val greetingEvening: String = "مساء الخير"
+    override val greetingNight: String = "سهرة طيبة"
     override val todaysFocus: String = "تركيز اليوم"
     override val momentum: String = "الزخم"
     override val momentumDelta: (Int) -> String = { if (it >= 0) "$LRM+$it نقطة عن الأسبوع الماضي" else "$LRM$it نقطة عن الأسبوع الماضي" }

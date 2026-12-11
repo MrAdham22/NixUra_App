@@ -7,6 +7,8 @@
 - **Mic:** the full-width "Say it, I'll add it" card on Home is gone. A round gradient mic (`VoiceMicButton` in `presentation/voice/VoiceNoteSheet.kt`, 42dp inside a 48dp touch area, read out as "Say it, I'll add it") now sits at the end of the greeting row. It still shows only where voice notes work (`voiceVm.supported`), carries `GuideTarget.Voice` (first-visit tip and Help "Show me"), and is on screen while Home loads or is empty, like the card was. The greeting is now one line with an ellipsis so a long first name cannot push the mic off.
 - **Coach thought:** moved from the bottom of Home to just under the score card (Ready state only).
 - **Account sheet:** the Profile row uses the person icon (`NixIcon.User`) instead of the leaf.
+- **Bigger mic, fewer gradients:** the mic is a 54dp disc (56dp touch area) with the soft lift. The header "+" (`GlowIconButton`) is a flat rose tint and the avatar a navy disc in a thin gradient ring, so the mic is the one solid gradient at the top of Home (DESIGN.md updated).
+- **Greeting in four parts:** `domain/time/DayPart` (night 00-04, morning 05-11, afternoon 12-17, evening 18-23, tested in `DayPartTest`). New `greetingNight`: "Up late" / "سهرة طيبة".
 - **Verification:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass. Not checked on a device: no phone was attached.
 
 ## Relapse calendar on the quit-habit detail screen (2026-12-12)

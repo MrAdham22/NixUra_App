@@ -126,10 +126,11 @@ fun HomeScreen(navigator: Navigator) {
     val quitActions = rememberQuitCardActions(navigator, deleteFlow)
 
     val hour = (days.millisOfDay(now) / 3_600_000L).toInt()
-    val greeting = when {
-        hour < 12 -> s.greetingMorning
-        hour < 18 -> s.greetingAfternoon
-        else -> s.greetingEvening
+    val greeting = when (com.adhamelgendy.nixura.domain.time.DayPart.ofHour(hour)) {
+        com.adhamelgendy.nixura.domain.time.DayPart.NIGHT -> s.greetingNight
+        com.adhamelgendy.nixura.domain.time.DayPart.MORNING -> s.greetingMorning
+        com.adhamelgendy.nixura.domain.time.DayPart.AFTERNOON -> s.greetingAfternoon
+        com.adhamelgendy.nixura.domain.time.DayPart.EVENING -> s.greetingEvening
     }
     val nextEvent = events.events.firstOrNull { it.targetAtEpochMillis > now }
     val stats = profile.stats
