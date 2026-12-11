@@ -10,6 +10,17 @@
 > category), checked with the add form rules in `domain/coach/ai/CoachActionRules`. The corrected values are what
 > `ApplyCoachActionsUseCase` saves, and an item that breaks a rule (for example an event in the past) is never added
 > until the user fixes it. No change on the Worker: the AI still sends the same action list.
+>
+> **Spoken reminders (2026-12-12, Worker change not deployed yet).** "Kidney medicine 5 times a day, remind me every 3
+> hours during the day" used to keep the default reminders. The action list now has optional reminder parts, filled only
+> when the user asks to be reminded (English or Arabic): a good habit's `remind` = `{everyHours, from, until, at,
+> timesADay}` and an event's `remindBefore` = minutes before it. The prompt maps "during the day" to 09:00-21:00 (the
+> app's default window), "in the morning" to 06:00-12:00, "afternoon" 12:00-18:00, "evening" 17:00-23:00. The Worker
+> (`cleanActions`) keeps only real values (1-12 h, "HH:MM" read whole, at most 12 times and 3 event reminders); the app
+> maps them onto the closest setting it has (`domain/reminder/SpokenReminderMapper`: an interval of 1-12 h in a window of
+> at least 2 h; "at 8am and 8pm" = 08:00 to 20:00 every 12 h; "4 times a day" = the window split so 4 fit). The review
+> card shows the result with a bell line ("Reminders every 3 h, 9:00 AM to 9:00 PM", "Reminder: 1 hour before"). Nothing
+> said = no change. Older apps ignore the new fields.
 
 Status today: the coach is **offline and rule-based** (`domain/coach/CoachEngine.kt` +
 `HabitKnowledgeBase.kt`). It is free, private and works without internet. It is bound in

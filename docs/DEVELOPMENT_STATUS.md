@@ -2,6 +2,24 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Voice notes understand reminder requests (2026-12-12)
+
+- **Problem (owner's phone):** "I want to take a kidney medicine 5 times a day and be reminded every 3 hours during the
+  day" made the habit with 5 a day, but the reminders stayed at the defaults. The Worker's action list had no reminder
+  fields, so the AI was never asked, and voice/chat events were always saved with no reminders.
+- **Fix:** Worker prompt and `cleanActions` (`workers/notion/src/ai`) get an optional `remind` part on good habits
+  (`everyHours`, `from`, `until`, `at`, `timesADay`) and `remindBefore` (minutes) on events, with English and Arabic
+  examples. App: `AiActionDto` reads them, `domain/reminder/SpokenReminderMapper` turns them into the closest
+  `HabitReminderSettings` (interval 1-12 h, window of at least 2 h; "during the day" = 09:00-21:00),
+  `ApplyCoachActionsUseCase` saves them (event reminders already past are dropped), and the review card shows a bell
+  line. Nothing said about reminders = today's defaults. No database change.
+- **Verified:** `npm test` in `workers/notion` (20 tests) and `tsc --noEmit`; `:shared:testAndroidHostTest` (new
+  `SpokenReminderMapperTest`, plus `AiCoachClientTest`, `ApplyCoachActionsUseCaseTest`, `ArabicCoverageTest`) and
+  `:androidApp:assembleDebug` pass on Windows.
+- **Not verified:** not tried with a real voice note (needs the Worker deployed; owner's OK first:
+  `cd workers/notion; npx wrangler deploy`), not installed on the phone (none attached), the bell line not seen on screen,
+  iOS not built.
+
 ## Repeating reminders for every good habit (2026-12-10)
 
 Owner rules (2026-12-10):

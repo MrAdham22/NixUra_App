@@ -32,10 +32,24 @@ export interface QuitItem {
 const SLIP_TIMES = ['morning', 'afternoon', 'evening', 'night'] as const;
 const MAX_TIPS = 2;
 
+/**
+ * What the user asked about a good habit's reminders, as said. The app maps it to its own settings (an interval of
+ * 1-12 h inside a time window); each part is left out when it was not said.
+ */
+export interface RemindRequest {
+  everyHours?: number;
+  from?: string;
+  until?: string;
+  /** Times of day, "HH:MM", sorted. */
+  at?: string[];
+  timesADay?: number;
+}
+
 export type CoachAction =
   | { type: 'quit'; name: string }
-  | { type: 'build'; name: string; perDay: number; daysPerWeek: number | null }
-  | { type: 'event'; title: string; date: string; time: string | null };
+  | { type: 'build'; name: string; perDay: number; daysPerWeek: number | null; remind?: RemindRequest }
+  /** remindBefore: minutes before the event, smallest first; left out when no reminder was asked for. */
+  | { type: 'event'; title: string; date: string; time: string | null; remindBefore?: number[] };
 
 export interface ChatBody {
   messages: { role: 'user' | 'assistant'; text: string }[];
@@ -53,6 +67,10 @@ const MAX_MESSAGE = 500;
 const MAX_TURNS = 12;
 const MAX_ITEMS = 30;
 const MAX_ACTIONS = 8;
+const MAX_REMIND_TIMES = 12;
+const MAX_EVENT_REMINDERS = 3;
+/** A year, the longest an event reminder may come before it (the app's own limit). */
+const MAX_LEAD_MINUTES = 365 * 24 * 60;
 /** About 90 seconds of 32 kbit/s audio, base64 encoded. */
 export const MAX_AUDIO_BASE64 = 600_000;
 const AUDIO_MIMES = ['audio/mp4', 'audio/m4a', 'audio/aac', 'audio/mpeg', 'audio/wav', 'audio/webm', 'audio/ogg'];
@@ -162,6 +180,39 @@ export function extractJson(text: string): Record<string, unknown> | null {
   }
 }
 
+/** A "HH:MM" time; read whole, so "10:00 pm" is dropped rather than cut to 10:00 in the morning. */
+const time = (v: unknown): string | undefined => {
+  const t = str(v, 16);
+  return TIME.test(t) ? t : undefined;
+};
+const wholeIn = (v: unknown, min: number, max: number): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? Math.round(v) : undefined;
+
+/** A good habit's reminder request, or undefined when nothing usable was said. */
+function cleanRemind(v: unknown): RemindRequest | undefined {
+  if (!isObj(v)) return undefined;
+  const out: RemindRequest = {};
+  const every = wholeIn(v.everyHours, 1, 12);
+  if (every !== undefined) out.everyHours = every;
+  const from = time(v.from);
+  const until = time(v.until);
+  if (from !== until) {
+    if (from) out.from = from;
+    if (until) out.until = until;
+  }
+  const at = [...new Set((Array.isArray(v.at) ? v.at : []).map(time).filter((t): t is string => !!t))].sort().slice(0, MAX_REMIND_TIMES);
+  if (at.length) out.at = at;
+  const times = wholeIn(v.timesADay, 1, MAX_REMIND_TIMES);
+  if (times !== undefined) out.timesADay = times;
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Minutes before an event, each between 0 and a year, smallest first. */
+function cleanLeads(v: unknown): number[] {
+  const leads = (Array.isArray(v) ? v : []).map((m) => wholeIn(m, 0, MAX_LEAD_MINUTES)).filter((m): m is number => m !== undefined);
+  return [...new Set(leads)].sort((a, b) => a - b).slice(0, MAX_EVENT_REMINDERS);
+}
+
 /** Keeps only well-formed things to add; a model's answer is never trusted as is. */
 export function cleanActions(v: unknown): CoachAction[] {
   const out: CoachAction[] = [];
@@ -173,12 +224,14 @@ export function cleanActions(v: unknown): CoachAction[] {
     } else if (a.type === 'build') {
       const name = str(a.name, 80);
       const week = typeof a.daysPerWeek === 'number' ? int(a.daysPerWeek, 1, 7, 7) : null;
-      if (name) out.push({ type: 'build', name, perDay: week !== null && week < 7 ? 1 : int(a.perDay, 1, 99, 1), daysPerWeek: week !== null && week < 7 ? week : null });
+      const remind = cleanRemind(a.remind);
+      if (name) out.push({ type: 'build', name, perDay: week !== null && week < 7 ? 1 : int(a.perDay, 1, 99, 1), daysPerWeek: week !== null && week < 7 ? week : null, ...(remind ? { remind } : {}) });
     } else if (a.type === 'event') {
       const title = str(a.title, 80);
       const date = str(a.date, 10);
-      const time = str(a.time, 5);
-      if (title && realDate(date)) out.push({ type: 'event', title, date, time: TIME.test(time) ? time : null });
+      const at = str(a.time, 5);
+      const leads = cleanLeads(a.remindBefore);
+      if (title && realDate(date)) out.push({ type: 'event', title, date, time: TIME.test(at) ? at : null, ...(leads.length ? { remindBefore: leads } : {}) });
     }
   }
   return out;

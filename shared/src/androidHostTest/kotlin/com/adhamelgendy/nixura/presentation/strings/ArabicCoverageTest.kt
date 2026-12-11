@@ -45,6 +45,9 @@ class ArabicCoverageTest {
             a.errorText("Habit name cannot be empty") to e.errorText("Habit name cannot be empty"),
             a.slipTalkMessage("X", null) to e.slipTalkMessage("X", null),
             a.gsCount(1, 7) to e.gsCount(1, 7),
+            a.actionReminderEvery(3, "9", "21") to e.actionReminderEvery(3, "9", "21"),
+            a.actionReminderWindow("9", "21") to e.actionReminderWindow("9", "21"),
+            a.actionReminderBefore("x") to e.actionReminderBefore("x"),
         ) + reminderSamples(a, e) + rewardSamples(a, e) +
             com.adhamelgendy.nixura.domain.relapse.SlipFeeling.entries.flatMap {
                 listOf(a.slipFeeling(it) to e.slipFeeling(it), a.slipTalkMessage("X", it) to e.slipTalkMessage("X", it))

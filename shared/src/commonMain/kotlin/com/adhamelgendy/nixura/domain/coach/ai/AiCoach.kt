@@ -1,15 +1,22 @@
 package com.adhamelgendy.nixura.domain.coach.ai
 
 import com.adhamelgendy.nixura.domain.model.EventCategory
+import com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings
 
 /** Something the AI understood the user wants to add. Nothing is created until the user confirms it. */
 sealed interface CoachAction {
     data class Quit(val name: String) : CoachAction
 
-    /** [daysPerWeek] null = every day, [perDay] times a day; 1..6 = a weekly habit. */
-    data class Build(val name: String, val perDay: Int, val daysPerWeek: Int?) : CoachAction
+    /**
+     * [daysPerWeek] null = every day, [perDay] times a day; 1..6 = a weekly habit. [reminder] is what the user asked for
+     * ([com.adhamelgendy.nixura.domain.reminder.SpokenReminderMapper]); `null` = the usual defaults.
+     */
+    data class Build(val name: String, val perDay: Int, val daysPerWeek: Int?, val reminder: HabitReminderSettings? = null) : CoachAction
 
-    /** A local date and, when [hour] is set, a local time. The AI leaves [category] at Event; the user can change it. */
+    /**
+     * A local date and, when [hour] is set, a local time. The AI leaves [category] at Event; the user can change it.
+     * [remindBeforeMinutes]: the reminders the user asked for, in minutes before it; empty = none.
+     */
     data class Event(
         val title: String,
         val year: Int,
@@ -18,6 +25,7 @@ sealed interface CoachAction {
         val hour: Int?,
         val minute: Int?,
         val category: EventCategory = EventCategory.EVENT,
+        val remindBeforeMinutes: List<Int> = emptyList(),
     ) : CoachAction
 }
 

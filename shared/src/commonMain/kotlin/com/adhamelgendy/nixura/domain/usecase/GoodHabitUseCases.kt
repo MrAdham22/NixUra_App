@@ -75,7 +75,8 @@ private suspend fun shapeOf(
 /**
  * [water] is the goal chosen on the form; null = N cups of 250 ml from [dailyTarget]. Ignored unless it is water.
  * [remindersOn] is the form's "Reminders on, change anytime" switch (every new habit): `false` stores the
- * user's "off"; `null` / `true` keep the default (on).
+ * user's "off"; `null` / `true` keep the default (on). [reminder] stores reminder choices made elsewhere (a voice
+ * note's "every 3 hours during the day"); it is ignored when [remindersOn] is `false`.
  */
 class CreateGoodHabitUseCase(private val repository: GoodHabitRepository, private val themes: HabitThemeDetector) {
     suspend operator fun invoke(
@@ -86,12 +87,16 @@ class CreateGoodHabitUseCase(private val repository: GoodHabitRepository, privat
         water: WaterGoal? = null,
         remindersOn: Boolean? = null,
         weeklyDays: Int? = null,
+        reminder: HabitReminderSettings? = null,
     ): Result<Long> =
         HabitNameValidator.validate(name).mapCatching { valid ->
             val shape = shapeOf(themes, valid, dailyTarget, weeklyTarget, water)
             val days = pickedDaysOf(weeklyTarget, weeklyDays)
             val id = repository.create(valid, shape.dailyTarget, colorArgb, days.target, shape.theme, shape.water, days.mask)
-            if (remindersOn == false) repository.setReminder(id, HabitReminderSettings(enabled = false))
+            when {
+                remindersOn == false -> repository.setReminder(id, HabitReminderSettings(enabled = false))
+                reminder != null -> repository.setReminder(id, reminder)
+            }
             id
         }
 }

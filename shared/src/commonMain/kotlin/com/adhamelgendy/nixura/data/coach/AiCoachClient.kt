@@ -11,6 +11,8 @@ import com.adhamelgendy.nixura.domain.coach.ai.AiTurn
 import com.adhamelgendy.nixura.domain.coach.ai.AiTurnRole
 import com.adhamelgendy.nixura.domain.coach.ai.AiVoiceReply
 import com.adhamelgendy.nixura.domain.coach.ai.CoachAction
+import com.adhamelgendy.nixura.domain.reminder.SpokenReminder
+import com.adhamelgendy.nixura.domain.reminder.SpokenReminderMapper
 import com.adhamelgendy.nixura.domain.coach.ai.VoiceClip
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -73,6 +75,18 @@ internal data class AiActionDto(
     val daysPerWeek: Int? = null,
     val date: String = "",
     val time: String? = null,
+    val remind: AiRemindDto? = null,
+    val remindBefore: List<Int> = emptyList(),
+)
+
+/** A good habit's reminder request, as the Worker cleaned it; times are "HH:MM". */
+@Serializable
+internal data class AiRemindDto(
+    val everyHours: Int? = null,
+    val from: String? = null,
+    val until: String? = null,
+    val at: List<String> = emptyList(),
+    val timesADay: Int? = null,
 )
 
 @Serializable
@@ -157,17 +171,29 @@ internal class AiCoachClient(private val api: AuthorizedApi) : AiCoachGateway {
             "quit" -> a.name.trim().takeIf { it.isNotEmpty() }?.let { CoachAction.Quit(it.take(60)) }
             "build" -> a.name.trim().takeIf { it.isNotEmpty() }?.let {
                 val week = a.daysPerWeek?.takeIf { d -> d in 1..6 }
-                CoachAction.Build(it.take(80), if (week != null) 1 else a.perDay.coerceIn(1, 99), week)
+                CoachAction.Build(it.take(80), if (week != null) 1 else a.perDay.coerceIn(1, 99), week, a.remind?.toSettings())
             }
             "event" -> {
                 val d = a.date.split('-').mapNotNull { it.toIntOrNull() }
-                val t = a.time?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 && it[0] in 0..23 && it[1] in 0..59 }
+                val t = minutesOf(a.time)
                 val title = a.title.trim()
+                val leads = a.remindBefore.filter { it in 0..MAX_LEAD_MINUTES }.distinct().sorted().take(MAX_EVENT_REMINDERS)
                 if (title.isEmpty() || d.size != 3 || d[1] !in 1..12 || d[2] !in 1..31) null
-                else CoachAction.Event(title.take(80), d[0], d[1], d[2], t?.get(0), t?.get(1))
+                else CoachAction.Event(title.take(80), d[0], d[1], d[2], t?.div(60), t?.rem(60), remindBeforeMinutes = leads)
             }
             else -> null
         }
+
+        private const val MAX_LEAD_MINUTES = 365 * 24 * 60
+        private const val MAX_EVENT_REMINDERS = 3
+
+        /** "HH:MM" as minutes after midnight, or null when it is not a real time. */
+        private fun minutesOf(time: String?): Int? =
+            time?.split(':')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 2 && it[0] in 0..23 && it[1] in 0..59 }?.let { it[0] * 60 + it[1] }
+
+        private fun AiRemindDto.toSettings() = SpokenReminderMapper.settingsFor(
+            SpokenReminder(everyHours, minutesOf(from), minutesOf(until), at.mapNotNull(::minutesOf), timesADay),
+        )
 
         private fun AiRemainingDto.toQuota() = AiQuota(chat, voice, chatLimit, voiceLimit)
 

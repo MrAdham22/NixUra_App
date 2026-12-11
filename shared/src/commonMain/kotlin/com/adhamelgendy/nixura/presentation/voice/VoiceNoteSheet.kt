@@ -61,7 +61,10 @@ import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.strings.Strings
 import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
+import com.adhamelgendy.nixura.domain.reminder.HabitReminderRules
+import com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings
 import com.adhamelgendy.nixura.presentation.util.formatClockMinutes
+import com.adhamelgendy.nixura.presentation.util.formatLead
 import com.adhamelgendy.nixura.presentation.util.formatDate
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
@@ -221,7 +224,7 @@ private fun ReviewList(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Str
     Spacer(Modifier.height(14.dp))
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         review.items.forEachIndexed { index, item ->
-            val (icon, kind, title, detail) = describe(item.action, s)
+            val (icon, kind, title, detail, reminder) = describe(item.action, s)
             NixCard(
                 Modifier.fillMaxWidth(),
                 onClick = { vm.onToggle(index) },
@@ -239,6 +242,13 @@ private fun ReviewList(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Str
                         Text(kind.uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
                         Text(title, style = NixType.BodyStrong, color = if (item.checked) c.textPrimary else c.textMuted)
                         Text(detail, style = NixType.Small, color = c.textSecondary)
+                        if (reminder != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                NixIconView(NixIcon.Bell, c.accent, size = 13.dp)
+                                Spacer(Modifier.width(4.dp))
+                                Text(reminder, style = NixType.Small, color = c.textSecondary)
+                            }
+                        }
                         if (item.problem != null) {
                             Text(s.voiceNeedsFix, style = NixType.SmallStrong, color = c.accentWarm)
                         }
@@ -270,20 +280,31 @@ private fun ReviewList(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Str
     Text(s.voiceReviewHint, style = NixType.Small, color = c.textMuted, textAlign = TextAlign.Center)
 }
 
-private data class ActionText(val icon: NixIcon, val kind: String, val title: String, val detail: String)
+private data class ActionText(val icon: NixIcon, val kind: String, val title: String, val detail: String, val reminder: String? = null)
 
 private fun describe(action: CoachAction, s: Strings): ActionText = when (action) {
     is CoachAction.Quit -> ActionText(NixIcon.Shield, s.actionQuit, action.name, s.actionQuitDetail)
     is CoachAction.Build -> ActionText(
         NixIcon.CircleCheck, s.actionBuild, action.name,
         action.daysPerWeek?.let { s.actionDaysAWeek(it) } ?: s.actionTimesADay(action.perDay),
+        action.reminder?.let { reminderText(it, s) },
     )
     is CoachAction.Event -> {
         val date = formatDate(CivilCalendar.dayIndexFromCivil(action.year, action.month, action.day), s, includeWeekday = true)
         val time = action.hour?.let { formatClockMinutes(it * 60 + (action.minute ?: 0), s) }
         val category = if (action.category == EventCategory.EVENT) "" else " · ${s.categoryLabel(action.category)}"
-        ActionText(NixIcon.Calendar, s.actionEvent, action.title, (if (time != null) "$date · $time" else date) + category)
+        val leads = action.remindBeforeMinutes.takeIf { it.isNotEmpty() }
+            ?.joinToString(", ") { formatLead(it * 60_000L, s) }
+            ?.let(s::actionReminderBefore)
+        ActionText(NixIcon.Calendar, s.actionEvent, action.title, (if (time != null) "$date · $time" else date) + category, leads)
     }
+}
+
+/** The reminder a voice note asked for; a part that was not said shows the app's default (09:00 to 21:00). */
+private fun reminderText(r: HabitReminderSettings, s: Strings): String {
+    val from = formatClockMinutes(r.windowStartMinutes ?: HabitReminderRules.WINDOW_START_MINUTES, s)
+    val until = formatClockMinutes(r.windowEndMinutes ?: HabitReminderRules.WINDOW_END_MINUTES, s)
+    return r.intervalMinutes?.let { s.actionReminderEvery(it / 60, from, until) } ?: s.actionReminderWindow(from, until)
 }
 
 /** The entry card on Home: one tap to say what you want to add. */

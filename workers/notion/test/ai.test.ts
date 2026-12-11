@@ -107,6 +107,38 @@ test('a voice note is understood directly, or by speech-to-text plus a chat mode
   assert.equal((await deaf.usage.get('u1', '2026-11-11')).voice, 0);
 });
 
+test('reminder requests in actions are kept when well formed and dropped otherwise', () => {
+  assert.deepEqual(cleanActions([
+    // "Kidney medicine 5 times a day, remind me every 3 hours during the day"
+    { type: 'build', name: 'Kidney medicine', perDay: 5, daysPerWeek: null, remind: { everyHours: 3, from: '09:00', until: '21:00', at: null, timesADay: null } },
+    // "at 8am and 8pm", out of order and repeated
+    { type: 'build', name: 'Pills', perDay: 2, remind: { at: ['20:00', '08:00', '20:00', '9am'] } },
+    { type: 'build', name: 'Stretch', remind: { timesADay: 4 } },
+    // Nothing usable, or nothing said: no remind key at all
+    { type: 'build', name: 'Read', remind: { everyHours: 30, from: '25:00', until: '10:00 pm', timesADay: 0 } },
+    { type: 'build', name: 'Walk', remind: null },
+    { type: 'build', name: 'Same', remind: { from: '10:00', until: '10:00' } },
+    { type: 'event', title: 'Exam', date: '2026-12-20', time: '09:00', remindBefore: [1440, 60, 60, -5, 'x', 600000, 10, 0] },
+    { type: 'event', title: 'Trip', date: '2026-12-21', time: null, remindBefore: [] },
+  ]), [
+    { type: 'build', name: 'Kidney medicine', perDay: 5, daysPerWeek: null, remind: { everyHours: 3, from: '09:00', until: '21:00' } },
+    { type: 'build', name: 'Pills', perDay: 2, daysPerWeek: null, remind: { at: ['08:00', '20:00'] } },
+    { type: 'build', name: 'Stretch', perDay: 1, daysPerWeek: null, remind: { timesADay: 4 } },
+    { type: 'build', name: 'Read', perDay: 1, daysPerWeek: null },
+    { type: 'build', name: 'Walk', perDay: 1, daysPerWeek: null },
+    { type: 'build', name: 'Same', perDay: 1, daysPerWeek: null },
+    { type: 'event', title: 'Exam', date: '2026-12-20', time: '09:00', remindBefore: [0, 10, 60] },
+    { type: 'event', title: 'Trip', date: '2026-12-21', time: null },
+  ]);
+
+  const voice = voiceSystem(parseContext(CTX), true);
+  assert.match(voice, /"remind"/);
+  assert.match(voice, /everyHours/);
+  assert.match(voice, /During the day.*09:00 to 21:00/);
+  assert.match(voice, /في النهار/);
+  assert.match(voice, /remindBefore/);
+});
+
 test('requests and model answers are cleaned before use', () => {
   const ctx = parseContext({ ...CTX, quit: [{ name: 'x'.repeat(200), streakHours: -5 }, { name: '' }], events: [{ title: 'Bad', date: '2026-02-31' }, ...CTX.events], name: 'Ann', email: 'a@b.c' });
   assert.equal(ctx.quit.length, 1);
