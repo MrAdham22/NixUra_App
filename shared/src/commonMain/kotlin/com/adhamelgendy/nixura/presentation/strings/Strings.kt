@@ -928,6 +928,11 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val actionBuild: String = "Build"
     open fun actionTimesADay(count: Int): String = if (count == 1) "Every day" else "$count times a day"
     open fun actionDaysAWeek(count: Int): String = if (count == 1) "1 day a week" else "$count days a week"
+
+    /** A voice note's reminder request, on its review card: "Reminders every 3 h, 9:00 AM to 9:00 PM". */
+    open fun actionReminderEvery(hours: Int, from: String, until: String): String = "Reminders every $hours h, $from to $until"
+    open fun actionReminderWindow(from: String, until: String): String = "Reminders $from to $until"
+    open fun actionReminderBefore(leads: String): String = "Reminder: $leads"
     open val actionEvent: String = "Event"
     open val visualQuitEyebrow: String = "Quitting"
     open val visualGoodEyebrow: String = "Building"

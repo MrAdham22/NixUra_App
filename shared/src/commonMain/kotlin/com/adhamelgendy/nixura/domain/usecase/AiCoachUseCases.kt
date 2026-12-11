@@ -155,14 +155,17 @@ class ApplyCoachActionsUseCase(
             val result = when (action) {
                 // The counter starts now, like the "I quit just now" choice in the form.
                 is CoachAction.Quit -> createQuit(action.name, clock.nowEpochMillis())
-                is CoachAction.Build -> createGood(action.name, action.perDay, null, action.daysPerWeek)
-                is CoachAction.Event -> saveEvent(
-                    id = null,
-                    title = action.title,
-                    category = action.category,
-                    targetAtEpochMillis = CoachActionRules.eventMillis(action, days),
-                    reminderLeadMillis = emptyList(),
-                )
+                is CoachAction.Build -> createGood(action.name, action.perDay, null, action.daysPerWeek, reminder = action.reminder)
+                is CoachAction.Event -> {
+                    val at = CoachActionRules.eventMillis(action, days)
+                    saveEvent(
+                        id = null,
+                        title = action.title,
+                        category = action.category,
+                        targetAtEpochMillis = at,
+                        reminderLeadMillis = CoachActionRules.leadsStillAhead(action, at, clock.nowEpochMillis()),
+                    )
+                }
             }
             if (result.isSuccess) added++
         }

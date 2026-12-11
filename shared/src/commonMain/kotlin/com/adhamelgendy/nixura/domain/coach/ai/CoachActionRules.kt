@@ -33,6 +33,13 @@ object CoachActionRules {
     fun eventMillis(action: CoachAction.Event, days: DayCalculator): Long =
         days.epochMillisOf(action.year, action.month, action.day, action.hour ?: DEFAULT_EVENT_HOUR, action.minute ?: 0)
 
+    /**
+     * The reminders the user asked for, as lead times in milliseconds, without those already past at [nowMillis]
+     * (a "remind me a day before" for something tomorrow morning). The event was moved in the editor? They follow it.
+     */
+    fun leadsStillAhead(action: CoachAction.Event, eventMillis: Long, nowMillis: Long): List<Long> =
+        action.remindBeforeMinutes.map { it * 60_000L }.filter { eventMillis - it > nowMillis }
+
     /** The user switched between quit and build: keep the name, use the build defaults (once a day). */
     fun switchKind(action: CoachAction): CoachAction = when (action) {
         is CoachAction.Quit -> CoachAction.Build(action.name, perDay = 1, daysPerWeek = null)

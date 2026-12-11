@@ -100,6 +100,28 @@ class AiCoachClientTest {
         assertTrue(""""audio":"QUJD"""" in t.bodies.single())
     }
 
+    @Test fun spokenRemindersReachTheActions() = runTest {
+        val t = Recorder {
+            TransportResponse(
+                200,
+                """{"transcript":"kidney medicine 5 times a day, remind me every 3 hours during the day; exam Sunday 9am, remind me a day before","actions":[
+                    {"type":"build","name":"Kidney medicine","perDay":5,"daysPerWeek":null,"remind":{"everyHours":3,"from":"09:00","until":"21:00"}},
+                    {"type":"event","title":"Exam","date":"2026-11-22","time":"09:00","remindBefore":[1440,99999999,-1]}],"remaining":{}}""",
+            )
+        }
+        val reply = (assertIs<AiResult.Ok<*>>(client(t).voice(VoiceClip("QUJD", "audio/mp4"), context)).value as com.adhamelgendy.nixura.domain.coach.ai.AiVoiceReply)
+        assertEquals(
+            listOf(
+                CoachAction.Build(
+                    "Kidney medicine", 5, null,
+                    com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings(enabled = true, windowStartMinutes = 540, windowEndMinutes = 1260, intervalMinutes = 180),
+                ),
+                CoachAction.Event("Exam", 2026, 11, 22, 9, 0, remindBeforeMinutes = listOf(1440)),
+            ),
+            reply.actions,
+        )
+    }
+
     @Test fun badActionsFromTheServerAreDropped() {
         fun action(type: String, name: String = "", title: String = "", perDay: Int = 1, week: Int? = null, date: String = "", time: String? = null) =
             AiCoachClient.toAction(AiActionDto(type, name, title, perDay, week, date, time))
@@ -111,6 +133,7 @@ class AiCoachClientTest {
         assertEquals(CoachAction.Build("Gym", 1, 3), action("build", name = "Gym", perDay = 4, week = 3))
         assertEquals(CoachAction.Build("Run", 99, null), action("build", name = "Run", perDay = 500, week = 7))
         assertNull(AiCoachClient.visualKey("b3", context))
+        assertNull(action("build", name = "Walk")!!.let { (it as CoachAction.Build).reminder }, "no reminder said: the defaults stay")
         assertNull(AiCoachClient.visualKey("q0", context))
     }
 }

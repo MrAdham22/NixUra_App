@@ -48,8 +48,14 @@ function buildExtras(b: CoachContext['build'][number]): string {
 
 const ACTIONS_SPEC = `"actions" is a list of things to add to the app, each one of:
 {"type":"quit","name":"Smoking"} a bad habit to stop (short noun, Title Case, in the user's language)
-{"type":"build","name":"Drink water","perDay":5,"daysPerWeek":null} a good habit; perDay = times a day (1 if not said); daysPerWeek = 1-6 only when the user says some days a week, else null
-{"type":"event","title":"Meeting","date":"YYYY-MM-DD","time":"HH:MM"} a dated event; work the date out from Now ("next Monday" = the first Monday after today); 24-hour time, null if no time was said`;
+{"type":"build","name":"Drink water","perDay":5,"daysPerWeek":null,"remind":null} a good habit; perDay = times a day (1 if not said); daysPerWeek = 1-6 only when the user says some days a week, else null
+{"type":"event","title":"Meeting","date":"YYYY-MM-DD","time":"HH:MM","remindBefore":null} a dated event; work the date out from Now ("next Monday" = the first Monday after today); 24-hour time, null if no time was said
+"remind" (good habits) stays null unless the user asks to be reminded; then it is {"everyHours":3,"from":"09:00","until":"21:00","at":null,"timesADay":null}, each part null when not said:
+- everyHours: hours between reminders, 1-12 ("every 3 hours", "كل 3 ساعات").
+- from / until: the hours reminders may come in, 24-hour. "During the day" / "في النهار" = 09:00 to 21:00; "in the morning" / "الصبح" = 06:00 to 12:00; "in the afternoon" / "بعد الظهر" = 12:00 to 18:00; "in the evening" / "بالليل" = 17:00 to 23:00; "from 8 to 10" = the hours said.
+- at: specific times of day said, e.g. "at 8am and 8pm" / "الساعة 8 الصبح و8 بالليل" = ["08:00","20:00"].
+- timesADay: "remind me 4 times a day" = 4 (how many reminders, not how many times the habit is done).
+"remindBefore" (events) stays null unless the user asks to be reminded; then minutes before the event: "an hour before" = [60], "a day before and 10 minutes before" = [10,1440], "remind me" with no time = [0] (at the event time).`;
 
 export function chatSystem(ctx: CoachContext, focus?: string): string {
   return `You are the coach inside NixUra, an app for quitting bad habits and building good ones. You bring together the knowledge of a clinical psychologist, an addiction and behaviour-change specialist, a physician, and a sleep and nutrition expert, and you talk like a warm, calm friend who has that training. Reply in the user's language (English or Arabic). Plain text, no headings; **bold** is allowed for one key phrase. Fit the length to the moment: a line or two for small talk, at most 120 words when the user needs more.

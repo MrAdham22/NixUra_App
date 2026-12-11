@@ -46,15 +46,20 @@ class ApplyCoachActionsUseCaseTest {
         }
         override suspend fun update(id: Long, name: String, dailyTarget: Int, colorArgb: Long?, weeklyTarget: Int?, theme: com.adhamelgendy.nixura.domain.theme.HabitTheme, water: com.adhamelgendy.nixura.domain.theme.WaterGoal?, weeklyDays: Int?) = error("unused")
         override suspend fun archive(id: Long) = error("unused")
-        override suspend fun setReminder(id: Long, reminder: com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings) = error("unused")
+        val reminders = mutableMapOf<Long, com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings>()
+        override suspend fun setReminder(id: Long, reminder: com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings) {
+            reminders[id] = reminder
+        }
         override suspend fun setCount(id: Long, dayIndex: Long, count: Int) = error("unused")
     }
 
     private class Events : EventRepository {
         val created = mutableListOf<Triple<String, EventCategory, Long>>()
+        val leads = mutableListOf<List<Long>>()
         override fun observeEvents(): Flow<List<Event>> = emptyFlow()
         override suspend fun create(title: String, category: EventCategory, targetAtEpochMillis: Long, reminderLeadMillis: List<Long>): Long {
             created += Triple(title, category, targetAtEpochMillis)
+            leads += reminderLeadMillis
             return created.size.toLong()
         }
         override suspend fun update(id: Long, title: String, category: EventCategory, targetAtEpochMillis: Long, reminderLeadMillis: List<Long>) = error("unused")
@@ -93,5 +98,21 @@ class ApplyCoachActionsUseCaseTest {
     fun eventWithoutTimeOrCategoryUsesTheDefaults() = kotlinx.coroutines.test.runTest {
         apply(listOf(CoachAction.Event("Trip", 2026, 12, 1, null, null)))
         assertEquals(listOf(Triple("Trip", EventCategory.EVENT, days.epochMillisOf(2026, 12, 1, 9, 0))), events.created)
+    }
+
+    @Test
+    fun spokenRemindersAreSavedAndUnsaidOnesKeepTheDefaults() = kotlinx.coroutines.test.runTest {
+        val every3h = com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings(enabled = true, windowStartMinutes = 540, windowEndMinutes = 1260, intervalMinutes = 180)
+        apply(
+            listOf(
+                CoachAction.Build("Kidney medicine", perDay = 5, daysPerWeek = null, reminder = every3h),
+                CoachAction.Build("Read", perDay = 1, daysPerWeek = null),
+                // Now is 14 Nov 12:00: "a day before" an event tomorrow at 9:00 is already past and is left out.
+                CoachAction.Event("Exam", 2026, 11, 15, 9, 0, remindBeforeMinutes = listOf(60, 1440)),
+                CoachAction.Event("Trip", 2026, 12, 1, null, null),
+            ),
+        )
+        assertEquals(mapOf(1L to every3h), goods.reminders)
+        assertEquals(listOf(listOf(3_600_000L), emptyList()), events.leads)
     }
 }
