@@ -116,7 +116,7 @@ class GoodHabitRepositoryImpl(
     override suspend fun setReminder(id: Long, reminder: com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings) =
         goodHabitDao.updateReminder(
             id, reminder.enabled, reminder.timeMinutes, reminder.windowStartMinutes, reminder.windowEndMinutes,
-            reminder.pausedUntilEpochMillis, clock.nowEpochMillis(),
+            reminder.pausedUntilEpochMillis, reminder.intervalMinutes, clock.nowEpochMillis(),
         )
 
     override suspend fun dayCountOf(id: Long, dayIndex: Long): GoodHabitDayCount? {

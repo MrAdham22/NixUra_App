@@ -119,7 +119,7 @@ class ReminderActionHandlerTest {
 
     /** The last water reminder comes exactly at the window's end, so its button is always pressed after it. */
     @Test fun aPressShortlyAfterTheLastNightReminderStillCountsTheEvening() = runSuspend {
-        val read = GoodHabit(3, "Read", 2, createdAtEpochMillis = 0, reminder = HabitReminderSettings(enabled = true, timeMinutes = 22 * 60 + 50))
+        val read = GoodHabit(3, "Read", 2, createdAtEpochMillis = 0, reminder = HabitReminderSettings(windowStartMinutes = 22 * 60 + 50, windowEndMinutes = 60 + 50, intervalMinutes = 3 * 60))
         val late = water.copy(reminder = HabitReminderSettings(windowStartMinutes = 14 * 60, windowEndMinutes = 2 * 60))
         val night = Repo(late, read)
         night.earlier[1] = 5

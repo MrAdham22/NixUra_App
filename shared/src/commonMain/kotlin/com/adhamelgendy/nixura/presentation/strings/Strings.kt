@@ -1295,24 +1295,22 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     /** The row in a good habit's long-press sheet, e.g. "Reminders: On · every 2 h". */
     open fun reminderSheetRow(status: String): String = "Reminders: $status"
     open val reminderStatusOff: String = "Off"
-    open val reminderStatusWater: String = "On · every 2 h"
     open val reminderStatusWaterSpread: String = "On · up to 6 a day"
     open val reminderStatusPrayer: String = "On · at prayer times"
-    open fun reminderStatusAt(time: String): String = "On · $time"
+    open fun reminderStatusEvery(hours: Int): String = "On · every $hours h"
     open val reminderStatusNeedsLocation: String = "Needs your location"
     open fun reminderStatusPausedUntil(date: String): String = "Paused until $date"
     open val reminderSwitch: String = "Remind me"
-    open val reminderExplainPrayer: String =
-        "About 10 minutes after each prayer starts, for the prayer you haven't marked yet. Times come from your location, worked out on this phone."
-    open val reminderExplainWater: String =
-        "Every 2 hours between the times below, or 6 spread out if that's over 12 hours. The end can be after midnight. Only when you're behind; a reminder may move a little so it doesn't land on another."
-    open val reminderExplainDaily: String =
-        "At the time below, once a day (a second one 3 hours later when your goal is more than once, even after midnight). Skipped once today's goal is done."
-    open val reminderExplainWeekly: String =
-        "At the time below, on days your weekly goal can still be reached. Skipped on days you've already done it."
+    open val reminderExplainPrayer: String = "About 10 minutes after each prayer time."
+    open val reminderExplainWater: String = "Only when you're behind."
+    open val reminderExplainDaily: String = "Stops for the day once it's done."
+    open val reminderExplainWeekly: String = "On the days it's due, until it's done."
+    open fun reminderTooFewFit(count: Int, from: String, until: String): String =
+        if (count == 1) "Only 1 reminder fits between $from and $until." else "Only $count reminders fit between $from and $until."
+    open val reminderEvery: String = "Every"
+    open val reminderHoursSuffix: String = " h"
     open val reminderFrom: String = "From"
     open val reminderUntil: String = "Until"
-    open val reminderTime: String = "Time"
     open val reminderPauseToday: String = "Pause for today"
     open val reminderPauseWeek: String = "Pause for 1 week"
     open val reminderResume: String = "Resume reminders"
@@ -1322,7 +1320,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
         "So NixUra can remind you of this habit at the right moment. You can turn it off here anytime."
     open val reminderFormLine: String = "Reminders on, change anytime"
     open val reminderFormHintPrayer: String = "About 10 minutes after each prayer time."
-    open val reminderFormHintWater: String = "Every 2 hours from 9:00 to 21:00, only when you're behind."
+    open val reminderFormHintWater: String = "Every 2 hours, only when you're behind."
+    open val reminderFormHintDaily: String = "Every 5 hours until it's done."
     open val reminderAllowNotifications: String = "Allow notifications"
 
     // Prayer times need the phone's location (PLAN.md decision 1).

@@ -20,11 +20,33 @@ class HabitReminderRulesTest {
         assertTrue(HabitReminderRules.isEnabled(habit(HabitTheme.WATER, target = 8)))
     }
 
-    @Test fun everythingElseIsOffByDefault() {
+    @Test fun everyHabitIsOnByDefault() {
         listOf(HabitTheme.WALK, HabitTheme.WORKOUT, HabitTheme.READING, HabitTheme.SLEEP, HabitTheme.DEFAULT).forEach {
-            assertFalse(HabitReminderRules.isEnabled(habit(it, target = 2)), "$it")
+            assertTrue(HabitReminderRules.isEnabled(habit(it, target = 2)), "$it")
         }
-        assertFalse(HabitReminderRules.isEnabled(habit(HabitTheme.WATER, weekly = 3)), "a weekly water habit is not time-based")
+        assertTrue(HabitReminderRules.isEnabled(habit(HabitTheme.WATER, weekly = 3)), "weekly too")
+    }
+
+    @Test fun theIntervalDefaultsByTypeAndStaysBetweenOneAndTwelveHours() {
+        assertEquals(5 * 60, HabitReminderRules.intervalOf(habit(HabitTheme.READING)))
+        assertEquals(2 * 60, HabitReminderRules.intervalOf(habit(HabitTheme.WATER, target = 8)))
+        assertEquals(4 * 60, HabitReminderRules.intervalOf(habit(HabitTheme.READING).copy(reminder = HabitReminderSettings(intervalMinutes = 240))))
+        assertEquals(5 * 60, HabitReminderRules.intervalOf(habit(HabitTheme.READING).copy(reminder = HabitReminderSettings(intervalMinutes = 10))), "out of range")
+        assertEquals(60, HabitReminderRules.stepInterval(60, -1))
+        assertEquals(12 * 60, HabitReminderRules.stepInterval(12 * 60, 1))
+        assertEquals(listOf(9 * 60, 14 * 60, 19 * 60), HabitReminderRules.repeatingSlots(9 * 60..21 * 60, 5 * 60))
+        assertEquals(12, HabitReminderRules.repeatingSlots(0..24 * 60, 60).size, "at most 12 a day")
+    }
+
+    @Test fun aWindowThatFitsFewerRemindersThanTheGoalIsFlagged() {
+        val drops = habit(HabitTheme.DEFAULT, target = 4)
+            .copy(reminder = HabitReminderSettings(intervalMinutes = 240, windowStartMinutes = 12 * 60, windowEndMinutes = 14 * 60))
+        assertEquals(1, HabitReminderRules.tooFewFit(drops), "12:00 PM to 2:00 PM fits one")
+        assertEquals(null, HabitReminderRules.tooFewFit(drops.copy(reminder = drops.reminder.copy(windowEndMinutes = 2 * 60))), "to 2:00 AM fits four")
+        val reading = habit(HabitTheme.READING).copy(reminder = HabitReminderSettings(windowStartMinutes = 9 * 60, windowEndMinutes = 11 * 60))
+        assertEquals(null, HabitReminderRules.tooFewFit(reading), "a goal of one always fits")
+        assertEquals(null, HabitReminderRules.tooFewFit(habit(HabitTheme.WATER, target = 8)), "water follows its pace")
+        assertEquals(null, HabitReminderRules.tooFewFit(habit(HabitTheme.READING, target = 4, weekly = 3)), "weekly needs one a day")
     }
 
     @Test fun theUsersChoiceWins() {
@@ -40,8 +62,8 @@ class HabitReminderRulesTest {
     }
 
     @Test fun aWaterWindowMayPassMidnight() {
-        assertEquals(14 * 60..26 * 60, HabitReminderRules.waterWindowOf(window(14 * 60, 2 * 60)))
-        assertEquals(22 * 60..24 * 60, HabitReminderRules.waterWindowOf(window(22 * 60, 0)))
+        assertEquals(14 * 60..26 * 60, HabitReminderRules.windowOf(window(14 * 60, 2 * 60)))
+        assertEquals(22 * 60..24 * 60, HabitReminderRules.windowOf(window(22 * 60, 0)))
     }
 
     @Test fun pickingATimeTooCloseMovesTheOtherOneInsteadOfResettingBoth() {
@@ -63,10 +85,10 @@ class HabitReminderRulesTest {
         assertEquals(days.startOfDayMillis(21), HabitReminderRules.pauseEndOf(window(9 * 60, 21 * 60), days, days.startOfDayMillis(20) + hour, 1))
     }
 
-    @Test fun pauseForTodayCoversTheSecondReminderAfterMidnight() {
+    @Test fun pauseForTodayCoversALateWindowAfterMidnight() {
         val days = DayCalculator(TimeZoneOffsetProvider { 0L })
         val minute = 60_000L
-        val night = GoodHabit(1, "Read", 2, createdAtEpochMillis = 0, reminder = HabitReminderSettings(enabled = true, timeMinutes = 22 * 60 + 50))
+        val night = GoodHabit(1, "Read", 2, createdAtEpochMillis = 0, reminder = HabitReminderSettings(windowStartMinutes = 22 * 60 + 50, windowEndMinutes = 60 + 50))
         val second = days.startOfDayMillis(21) + 110 * minute
         assertEquals(second + minute, HabitReminderRules.pauseEndOf(night, days, days.startOfDayMillis(20) + 16 * 60 * minute, 1))
         assertEquals(second + minute, HabitReminderRules.pauseEndOf(night, days, days.startOfDayMillis(21) + 30 * minute, 1))
@@ -84,8 +106,8 @@ class HabitReminderRulesTest {
     }
 
     @Test fun aBrokenWaterWindowFallsBackToTheDefault() {
-        assertEquals(9 * 60..21 * 60, HabitReminderRules.waterWindowOf(window(20 * 60, 20 * 60)), "no length")
-        assertEquals(9 * 60..21 * 60, HabitReminderRules.waterWindowOf(window(20 * 60, 21 * 60)), "under 2 h")
-        assertEquals(9 * 60..21 * 60, HabitReminderRules.waterWindowOf(window(-5, 21 * 60)), "not a time")
+        assertEquals(9 * 60..21 * 60, HabitReminderRules.windowOf(window(20 * 60, 20 * 60)), "no length")
+        assertEquals(9 * 60..21 * 60, HabitReminderRules.windowOf(window(20 * 60, 21 * 60)), "under 2 h")
+        assertEquals(9 * 60..21 * 60, HabitReminderRules.windowOf(window(-5, 21 * 60)), "not a time")
     }
 }

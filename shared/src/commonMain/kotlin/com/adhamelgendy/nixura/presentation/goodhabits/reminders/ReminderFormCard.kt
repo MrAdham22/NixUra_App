@@ -34,12 +34,12 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * The create form's one line for prayer and water habits (PLAN.md): "Reminders on, change anytime" with a switch.
+ * The create form's one line for every new habit: "Reminders on, change anytime" with a switch.
  * The card itself is the reason, so its buttons go straight to the system dialogs: notifications (Android 13+) and,
  * for prayer, the city-level location (the only place besides the habit's sheet that asks for it).
  */
 @Composable
-fun ReminderFormCard(prayer: Boolean, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun ReminderFormCard(prayer: Boolean, water: Boolean, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val s = LocalStrings.current
     val c = Nix.colors
     val permission = koinInject<NotificationPermissionGateway>()
@@ -60,7 +60,12 @@ fun ReminderFormCard(prayer: Boolean, on: Boolean, onChange: (Boolean) -> Unit, 
             NixSwitch(on, onChange)
         }
         Spacer(Modifier.height(6.dp))
-        Text(if (prayer) s.reminderFormHintPrayer else s.reminderFormHintWater, style = NixType.Small, color = c.textMuted)
+        Text(
+            when {
+                prayer -> s.reminderFormHintPrayer
+                water -> s.reminderFormHintWater
+                else -> s.reminderFormHintDaily
+            }, style = NixType.Small, color = c.textMuted)
         if (!on) return@NixCard
 
         when (access) {

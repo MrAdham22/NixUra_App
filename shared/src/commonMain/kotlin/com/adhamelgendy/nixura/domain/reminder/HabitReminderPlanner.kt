@@ -25,12 +25,12 @@ import com.adhamelgendy.nixura.domain.recognition.HabitTopicDetector
  * | Strategy | When | Skip |
  * |---|---|---|
  * | Prayer | 10 min after each prayer starts (computed offline from the saved location) | that prayer is marked |
- * | Water | every 2 h inside the window (default 09:00–21:00, may pass midnight) | on or ahead of pace, or the goal is met |
- * | Daily | the chosen time (19:00) on time, a second one 3 h later (may pass midnight) when the target is above 1 | today's target is met |
- * | Weekly | the chosen time on time, on the week's due days ([WeeklySchedule]: every day until done, then rest days from that day; or the picked days, plus a heads-up the day after a picked day goes undone) | rest day, done today or goal met |
+ * | Water | every interval (default 2 h) inside the window (default 09:00–21:00, may pass midnight) | on or ahead of pace, or the goal is met |
+ * | Daily | from the window's start, then every interval (default 5 h) after the last log, up to the window's end | today's target is met |
+ * | Weekly | like daily, on the week's due days ([WeeklySchedule]: every day until done, then rest days from that day; or the picked days, plus a heads-up the day after a picked day goes undone) | rest day, done today or goal met |
  *
- * There are no quiet hours and no limit shared between habits (owner decision 2026-11-22): the user picks the times,
- * and each habit has its own maximum (prayer 5, water 6, daily 2, weekly 1). Prayers, chosen times and snoozes keep
+ * There are no quiet hours and no limit shared between habits (owner decision 2026-11-22): the user picks the window
+ * and the interval, and each habit has its own maximum (prayer 5, water 6, daily and weekly 12). Prayers, chosen times and snoozes keep
  * their moment. A water reminder that would come within 30 min of one **moves** inside its window; it is never dropped
  * for being close. Where it moves depends on the schedule only, not on what is logged, so logging another habit cannot
  * pull it back to a time already past. Also: per-habit pause and the phone-wide pause. A snoozed habit gets one
@@ -167,8 +167,8 @@ class HabitReminderPlanner(
     private fun water(item: GoodHabitWithLogs, day: Long, times: Map<WaterSlot, Long>, copy: HabitReminderCopy): List<PlannedNotification> {
         val habit = item.habit
         val target = habit.dailyTarget.coerceAtLeast(1)
-        val window = HabitReminderRules.waterWindowOf(habit)
-        return HabitReminderRules.waterSlotsOf(window).mapIndexedNotNull { n, minute ->
+        val window = HabitReminderRules.windowOf(habit)
+        return HabitReminderRules.waterSlotsOf(window, HabitReminderRules.intervalOf(habit)).mapIndexedNotNull { n, minute ->
             val count = countBy(item, day, minute)
             if (count >= target) return@mapIndexedNotNull null
             // Behind pace only: on or ahead of where the goal spread over the window says you'd be.
@@ -194,12 +194,37 @@ class HabitReminderPlanner(
     private fun daily(item: GoodHabitWithLogs, day: Long, copy: HabitReminderCopy): List<PlannedNotification> {
         val habit = item.habit
         val target = habit.dailyTarget.coerceAtLeast(1)
-        return HabitReminderRules.dailyTimesOf(habit).mapIndexedNotNull { n, minute ->
-            val count = countBy(item, day, minute)
-            if (count >= target) return@mapIndexedNotNull null
-            dailyNotification(habit, "$day:t${n + 1}", atMinute(day, minute), count, target, variant = (day + n).toInt(), copy)
+        val count = countBy(item, day, HabitReminderRules.windowOf(habit).last)
+        if (count >= target) return emptyList()
+        return repeatingTimes(item, day).mapIndexed { n, (slot, at) ->
+            dailyNotification(habit, slot, at, count, target, variant = (day + n).toInt(), copy)
         }
     }
+
+    /**
+     * A daily or weekly habit's reminders on [day], with their slot keys: from the window's start, or one interval
+     * after the last log of that day (eye drops every 4 h), then every interval up to the window's end.
+     */
+    private fun repeatingTimes(item: GoodHabitWithLogs, day: Long): List<Pair<String, Long>> {
+        val window = HabitReminderRules.windowOf(item.habit)
+        val interval = HabitReminderRules.intervalOf(item.habit)
+        val start = atMinute(day, window.first)
+        val from = lastLogAt(item, day, window)?.let { last -> maxOf(start, last + interval * MINUTE) } ?: start
+        val end = atMinute(day, window.last)
+        return generateSequence(from) { it + interval * MINUTE }
+            .takeWhile { it <= end }
+            .take(HabitReminderRules.MAX_PER_DAY)
+            .map { at -> "$day:r${(at - start) / MINUTE}" to at }
+            .toList()
+    }
+
+    /** When [day]'s count last changed, also after midnight for a window that passes it; `null` when nothing is logged. */
+    private fun lastLogAt(item: GoodHabitWithLogs, day: Long, window: IntRange): Long? =
+        item.logs
+            .filter { it.count > 0 && (it.dayIndex == day || (window.last >= MINUTES_PER_DAY && it.dayIndex == day + 1)) }
+            .map { it.updatedAtEpochMillis }
+            .filter { it > 0 }
+            .maxOrNull()
 
     private fun dailyNotification(habit: GoodHabit, slot: String, at: Long, count: Int, target: Int, variant: Int, copy: HabitReminderCopy) =
         notification(
@@ -217,7 +242,7 @@ class HabitReminderPlanner(
     private fun weekly(item: GoodHabitWithLogs, day: Long, today: Long, pools: PoolPicks): List<PlannedNotification> {
         val week = weekOf(item, day, today) ?: return emptyList()
         if (week.status != WeeklySchedule.Status.DUE_TODAY) return emptyList() // rest day, done today or goal met
-        return listOf(weeklyNotification(item.habit, "$day:t1", atMinute(day, HabitReminderRules.timeOf(item.habit)), week, day, pools))
+        return repeatingTimes(item, day).map { (slot, at) -> weeklyNotification(item.habit, slot, at, week, day, pools) }
     }
 
     /**
@@ -310,8 +335,8 @@ class HabitReminderPlanner(
         }
         val placed = mutableMapOf<WaterSlot, Long>()
         for (habit in habits.filter { HabitReminderRules.strategyOf(it) == ReminderStrategy.WATER }.sortedBy { it.id }) {
-            val window = HabitReminderRules.waterWindowOf(habit)
-            val minutes = HabitReminderRules.waterSlotsOf(window)
+            val window = HabitReminderRules.windowOf(habit)
+            val minutes = HabitReminderRules.waterSlotsOf(window, HabitReminderRules.intervalOf(habit))
             for (day in planDays) {
                 var previous = atMinute(day, window.first)
                 minutes.forEachIndexed { i, minute ->
@@ -327,14 +352,14 @@ class HabitReminderPlanner(
         return placed
     }
 
-    /** The moments that never move: prayers and chosen times. */
+    /** The moments water keeps away from: prayers, and the other habits' reminders as if nothing were logged. */
     private fun fixedTimesOf(habit: GoodHabit, day: Long, location: GeoPoint?): List<Long> = when (HabitReminderRules.strategyOf(habit)) {
         ReminderStrategy.PRAYER -> location
             ?.let { PrayerTimeCalculator.forDay(day, it).starts.values.map { start -> start + HabitReminderRules.PRAYER_OFFSET_MINUTES * MINUTE } }
             .orEmpty()
         ReminderStrategy.WATER -> emptyList()
-        ReminderStrategy.DAILY_TIME -> HabitReminderRules.dailyTimesOf(habit).map { atMinute(day, it) }
-        ReminderStrategy.WEEKLY_TIME -> listOf(atMinute(day, HabitReminderRules.timeOf(habit)))
+        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME ->
+            HabitReminderRules.repeatingSlots(HabitReminderRules.windowOf(habit), HabitReminderRules.intervalOf(habit)).map { atMinute(day, it) }
     }
 
     private fun freeTimeNear(wanted: Long, after: Long, latest: Long, busy: List<Long>): Long {

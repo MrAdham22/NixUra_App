@@ -33,6 +33,8 @@ data class GoodHabitEntity(
     @ColumnInfo(name = "reminder_paused_until") val reminderPausedUntil: Long? = null,
     /** Weekly habits' picked weekdays (v11; bit 0 = Saturday). Null = automatic days. */
     @ColumnInfo(name = "weekly_days") val weeklyDays: Int? = null,
+    /** Minutes between a habit's repeating reminders (v12). Null = the default for its type. */
+    @ColumnInfo(name = "reminder_interval") val reminderInterval: Int? = null,
 )
 
 /** [syncId] is `<good habit sync id>:<day>`, so two devices logging the same day update one row instead of adding two. */

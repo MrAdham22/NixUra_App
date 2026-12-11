@@ -122,7 +122,7 @@ class ArabicCoverageTest {
             add(a.reminderLoggedHabit("Gym", 3, 3) to e.reminderLoggedHabit("Gym", 3, 3))
             add(a.reminderSnoozed(60) to e.reminderSnoozed(60))
             add(a.reminderSheetRow("x") to e.reminderSheetRow("x"))
-            add(a.reminderStatusAt("7:00") to e.reminderStatusAt("7:00"))
+            add(a.reminderStatusEvery(5) to e.reminderStatusEvery(5))
             add(a.reminderStatusPausedUntil("Sat") to e.reminderStatusPausedUntil("Sat"))
         }
     }

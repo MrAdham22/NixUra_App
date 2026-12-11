@@ -153,10 +153,12 @@ class NotificationSyncService(
         } else {
             emptyList()
         }
+        // Two moments that fall together come a couple of minutes apart instead of at once.
+        val notifications = NotificationStagger.spread(base + reminders)
         SyncPlan(
-            notifications = (base + reminders).sortedBy { it.triggerAtEpochMillis },
+            notifications = notifications,
             hiddenHabitIds = bad.filter { it.habit.hideNameOutside }.map { it.habit.id }.toSet(),
-            today = todayBuilder?.build(now, shownLanguage, settings, good, bad, upcoming, reminders, device) ?: TodayState.Off,
+            today = todayBuilder?.build(now, shownLanguage, settings, good, bad, upcoming, notifications.filter { it.kind == NotificationKind.GOOD_HABIT }, device) ?: TodayState.Off,
             dueReward = dueReward,
             language = shownLanguage,
             seenRewards = seen,

@@ -41,8 +41,18 @@ class HabitReminderPlannerTest {
 
     private fun prayer(id: Long = 2) = GoodHabit(id, "Pray", 5, createdAtEpochMillis = 0, theme = HabitTheme.PRAYER)
 
+    /** One reminder a day at [time]: a 2 h window that starts then, with a 12 h interval. */
+    private fun at(time: Int, enabled: Boolean? = true) = HabitReminderSettings(
+        enabled = enabled, windowStartMinutes = time, windowEndMinutes = (time + 120) % (24 * 60), intervalMinutes = 12 * 60,
+    )
+
     private fun daily(id: Long, time: Int, target: Int = 1, enabled: Boolean? = true, theme: HabitTheme = HabitTheme.DEFAULT) =
-        GoodHabit(id, "Habit $id", target, createdAtEpochMillis = 0, theme = theme, reminder = HabitReminderSettings(enabled = enabled, timeMinutes = time))
+        GoodHabit(id, "Habit $id", target, createdAtEpochMillis = 0, theme = theme, reminder = at(time, enabled))
+
+    private fun repeating(id: Long, target: Int, reminder: HabitReminderSettings = HabitReminderSettings()) =
+        GoodHabit(id, "Eye drops", target, createdAtEpochMillis = 0, reminder = reminder)
+
+    private fun loggedAt(habit: GoodHabit, day: Long, count: Int, at: Long) = GoodHabitWithLogs(habit, listOf(GoodHabitLog(habit.id, day, count, at)))
 
     private fun with(habit: GoodHabit, todayCount: Int = 0, vararg extra: Pair<Long, Int>) =
         GoodHabitWithLogs(habit, (listOf(today to todayCount) + extra).filter { it.second > 0 }.map { GoodHabitLog(habit.id, it.first, it.second) })
@@ -126,17 +136,39 @@ class HabitReminderPlannerTest {
 
     // ---- daily / weekly ----
 
-    @Test fun otherHabitsAreOffUntilTurnedOn() {
+    @Test fun everyHabitIsRemindedEveryFiveHoursByDefault() {
         val d = days()
-        val habit = daily(3, time = 18 * 60, enabled = null)
-        assertTrue(planner(d).plan(local(d, today, 8), "en", listOf(with(habit)), ReminderDeviceState()).isEmpty())
+        val plan = planner(d).plan(local(d, today, 8), "en", listOf(with(repeating(3, target = 1))), ReminderDeviceState())
+        assertEquals(listOf(9, 14, 19).map { local(d, today, it) }, plan.on(d, today).map { it.triggerAtEpochMillis })
+        assertEquals(listOf(NotificationActionType.LOG_ONE, NotificationActionType.SNOOZE), plan.first().actions.map { it.type })
+        assertTrue(planner(d).plan(local(d, today, 8), "en", listOf(with(daily(3, 18 * 60, enabled = false))), ReminderDeviceState()).isEmpty(), "off stays off")
     }
 
-    @Test fun aDailyHabitGetsItsTimeAndASecondOneThreeHoursLater() {
+    @Test fun thePickedIntervalAndWindowAreUsed() {
         val d = days()
-        val plan = planner(d).plan(local(d, today, 8), "en", listOf(with(daily(3, time = 18 * 60, target = 3))), ReminderDeviceState())
-        assertEquals(listOf(18, 21).map { local(d, today, it) }, plan.on(d, today).map { it.triggerAtEpochMillis })
-        assertEquals(listOf(NotificationActionType.LOG_ONE, NotificationActionType.SNOOZE), plan.first().actions.map { it.type })
+        val habit = repeating(3, target = 4, HabitReminderSettings(windowStartMinutes = 8 * 60, windowEndMinutes = 22 * 60, intervalMinutes = 4 * 60))
+        val plan = planner(d).plan(local(d, today, 7), "en", listOf(with(habit)), ReminderDeviceState())
+        assertEquals(listOf(8, 12, 16, 20).map { local(d, today, it) }, plan.on(d, today).map { it.triggerAtEpochMillis })
+    }
+
+    /** Eye drops 4 a day, every 4 h: after a drop at 10:30, the next reminder is 14:30, not the 12:00 slot. */
+    @Test fun theNextReminderCountsFromTheLastLog() {
+        val d = days()
+        val habit = repeating(3, target = 4, HabitReminderSettings(windowStartMinutes = 8 * 60, windowEndMinutes = 22 * 60, intervalMinutes = 4 * 60))
+        val plan = planner(d).plan(local(d, today, 10, 31), "en", listOf(loggedAt(habit, today, 1, local(d, today, 10, 30))), ReminderDeviceState())
+        assertEquals(listOf(local(d, today, 14, 30), local(d, today, 18, 30)), plan.on(d, today).map { it.triggerAtEpochMillis })
+        assertEquals(1, plan.first().progress?.current)
+        // Done for the day: silent until tomorrow, which starts again at the window's start.
+        val done = planner(d).plan(local(d, today, 21), "en", listOf(loggedAt(habit, today, 4, local(d, today, 20, 50))), ReminderDeviceState())
+        assertTrue(done.on(d, today).isEmpty())
+        assertEquals(local(d, today + 1, 8), done.first().triggerAtEpochMillis)
+    }
+
+    @Test fun aWeeklyHabitRepeatsOnItsDueDayUntilDone() {
+        val d = days()
+        val habit = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 3)
+        val plan = planner(d).plan(local(d, saturday, 8), "en", listOf(GoodHabitWithLogs(habit, emptyList())), ReminderDeviceState())
+        assertEquals(listOf(9, 14, 19).map { local(d, saturday, it) }, plan.on(d, saturday).map { it.triggerAtEpochMillis })
     }
 
     @Test fun aDoneHabitIsSkipped() {
@@ -155,7 +187,7 @@ class HabitReminderPlannerTest {
 
     @Test fun aWeeklyHabitIsRemindedEvenWhenTheWeekCanNoLongerBeFinished() {
         val d = days()
-        val weekly = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 3, reminder = HabitReminderSettings(enabled = true, timeMinutes = 19 * 60))
+        val weekly = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 3, reminder = at(19 * 60))
         // Thursday, nothing done this week: 3 cannot fit in Thursday + Friday, but some is better than none.
         val lost = planner(d).plan(local(d, today, 8), "en", listOf(with(weekly)), ReminderDeviceState())
         assertEquals(listOf(local(d, today, 19), local(d, today + 1, 19)), lost.map { it.triggerAtEpochMillis })
@@ -182,7 +214,7 @@ class HabitReminderPlannerTest {
     private val saturday = CivilCalendar.weekStartOf(today)
     private fun weekly(target: Int, picked: Int? = null) = GoodHabit(
         4, "Dandruff shampoo", 1, createdAtEpochMillis = 0, weeklyTarget = target, weeklyDays = picked,
-        reminder = HabitReminderSettings(enabled = true, timeMinutes = 20 * 60),
+        reminder = at(20 * 60),
     )
     private fun weeklyOn(habit: GoodHabit, vararg doneDays: Long) = GoodHabitWithLogs(habit, doneDays.map { GoodHabitLog(habit.id, it, 1) })
     private fun weeklyPlan(now: Long, item: GoodHabitWithLogs, device: ReminderDeviceState = ReminderDeviceState()) =
@@ -291,7 +323,7 @@ class HabitReminderPlannerTest {
     /** A flexible alarm is held by deep sleep and then dropped when 45 min late: a time the user picked must not be. */
     @Test fun chosenTimesAndTheirSnoozesRingOnTime() {
         val d = days()
-        val weekly = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 1, reminder = HabitReminderSettings(enabled = true, timeMinutes = 6 * 60 + 30))
+        val weekly = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 1, reminder = at(6 * 60 + 30))
         val habits = listOf(with(daily(3, time = 50, target = 2)), GoodHabitWithLogs(weekly, emptyList()))
         val plan = planner(d).plan(local(d, today, 0), "en", habits, ReminderDeviceState(snoozes = mapOf(3L to local(d, today, 2))))
         assertTrue(plan.any { it.key.contains(":s") }, "the snooze is planned")
@@ -299,9 +331,12 @@ class HabitReminderPlannerTest {
         assertTrue(plan.all { it.timing == NotificationTiming.ON_TIME })
     }
 
-    @Test fun theSecondReminderMayPassMidnight() {
+    /** A late window: 22:50 to 01:50, every 3 h. */
+    private fun lateDaily() = repeating(3, target = 2, HabitReminderSettings(windowStartMinutes = 22 * 60 + 50, windowEndMinutes = 60 + 50, intervalMinutes = 3 * 60))
+
+    @Test fun aWindowMayPassMidnight() {
         val d = days()
-        val plan = planner(d).plan(local(d, today, 20), "en", listOf(with(daily(3, time = 22 * 60 + 50, target = 2))), ReminderDeviceState())
+        val plan = planner(d).plan(local(d, today, 20), "en", listOf(with(lateDaily())), ReminderDeviceState())
         val expected = listOf(local(d, today, 22, 50), local(d, today + 1, 1, 50))
         assertEquals(expected, plan.filter { it.key.startsWith("good:3:$today:") }.map { it.triggerAtEpochMillis })
     }
@@ -309,10 +344,10 @@ class HabitReminderPlannerTest {
     @Test fun theSecondReminderAfterMidnightCountsTheEvening() {
         val d = days()
         val now = local(d, today, 0, 30)
-        val habit = daily(3, time = 22 * 60 + 50, target = 2)
+        val habit = lateDaily()
         fun second(evening: Int, night: Int) = planner(d)
             .plan(now, "en", listOf(with(habit, night, today - 1 to evening)), ReminderDeviceState())
-            .filter { it.key == "good:3:${today - 1}:t2" }
+            .filter { it.key == "good:3:${today - 1}:r180" }
         val one = second(evening = 1, night = 0).single()
         assertEquals(local(d, today, 1, 50), one.triggerAtEpochMillis)
         assertEquals(1, one.progress?.current)
@@ -323,7 +358,7 @@ class HabitReminderPlannerTest {
     @Test fun aNightSnoozeRemembersTheEvening() {
         val d = days()
         val at = local(d, today, 2, 50) // snoozed from 01:50
-        val habit = daily(3, time = 22 * 60 + 50, target = 2)
+        val habit = lateDaily()
         val plan = planner(d).plan(local(d, today, 1, 51), "en", listOf(with(habit, 0, today - 1 to 1)), ReminderDeviceState(snoozes = mapOf(3L to at)))
         assertEquals(1, plan.single { it.triggerAtEpochMillis == at }.progress?.current)
     }
@@ -341,7 +376,7 @@ class HabitReminderPlannerTest {
         val habits = listOf(
             GoodHabitWithLogs(water(), listOf(GoodHabitLog(1, november, 1))),
             GoodHabitWithLogs(prayer(), emptyList()),
-            GoodHabitWithLogs(daily(3, time = 15 * 60 + 30, target = 3), emptyList()),
+            GoodHabitWithLogs(repeating(3, 3, HabitReminderSettings(windowStartMinutes = 15 * 60 + 30, windowEndMinutes = 18 * 60 + 30, intervalMinutes = 3 * 60)), emptyList()),
         )
         val plan = planner(d).plan(local(d, november, 0, 1), "en", habits, ReminderDeviceState(location = cairo))
         val water = plan.waterSlots(november)

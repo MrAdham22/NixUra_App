@@ -38,6 +38,7 @@ import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.NixSheet
 import com.adhamelgendy.nixura.presentation.components.NixSwitch
 import com.adhamelgendy.nixura.presentation.components.SectionLabel
+import com.adhamelgendy.nixura.presentation.components.Stepper
 import com.adhamelgendy.nixura.presentation.components.Text
 import com.adhamelgendy.nixura.presentation.components.TimePickerDialog
 import com.adhamelgendy.nixura.presentation.components.rememberNotificationAsk
@@ -84,7 +85,7 @@ fun rememberHabitReminders(): HabitReminders {
     }
 }
 
-/** "Off", "Paused until Sat", "Needs your location", "On · every 2 h", "On · 7:00 PM"... */
+/** "Off", "Paused until Sat", "Needs your location", "On · every 5 h"... */
 fun reminderStatusText(habit: GoodHabit, device: ReminderDeviceState, now: Long, days: DayCalculator, s: Strings): String {
     if (!HabitReminderRules.isEnabled(habit)) return s.reminderStatusOff
     val paused = maxOf(habit.reminder.pausedUntilEpochMillis ?: 0L, device.pausedUntilEpochMillis ?: 0L)
@@ -92,12 +93,16 @@ fun reminderStatusText(habit: GoodHabit, device: ReminderDeviceState, now: Long,
     return when (HabitReminderRules.strategyOf(habit)) {
         ReminderStrategy.PRAYER -> if (device.location == null) s.reminderStatusNeedsLocation else s.reminderStatusPrayer
         ReminderStrategy.WATER ->
-            if (HabitReminderRules.isSpreadOut(HabitReminderRules.waterWindowOf(habit))) s.reminderStatusWaterSpread else s.reminderStatusWater
-        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> s.reminderStatusAt(formatClockMinutes(HabitReminderRules.timeOf(habit), s))
+            if (HabitReminderRules.isSpreadOut(HabitReminderRules.windowOf(habit), HabitReminderRules.intervalOf(habit))) {
+                s.reminderStatusWaterSpread
+            } else {
+                s.reminderStatusEvery(HabitReminderRules.intervalOf(habit) / 60)
+            }
+        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> s.reminderStatusEvery(HabitReminderRules.intervalOf(habit) / 60)
     }
 }
 
-private enum class TimeField { TIME, FROM, UNTIL }
+private enum class TimeField { FROM, UNTIL }
 
 /** A window past midnight ends after 24:00; its time of day is the remainder. */
 private const val MINUTES_PER_DAY = 24 * 60
@@ -112,6 +117,11 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
     val ask = rememberNotificationAsk()
     val strategy = HabitReminderRules.strategyOf(habit)
     val enabled = HabitReminderRules.isEnabled(habit)
+    val window = HabitReminderRules.windowOf(habit)
+    val fromText = formatClockMinutes(window.first, s)
+    val untilText = formatClockMinutes(window.last % MINUTES_PER_DAY, s)
+    // The same hint line, in warm color, when the window holds fewer reminders than the day's goal (no new element).
+    val tooFew = if (enabled) HabitReminderRules.tooFewFit(habit) else null
     var editing by remember { mutableStateOf<TimeField?>(null) }
     // Re-read what the OS allows when the user comes back from a system dialog or settings.
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -137,14 +147,14 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    when (strategy) {
+                    if (tooFew != null) s.reminderTooFewFit(tooFew, fromText, untilText) else when (strategy) {
                         ReminderStrategy.PRAYER -> s.reminderExplainPrayer
                         ReminderStrategy.WATER -> s.reminderExplainWater
                         ReminderStrategy.DAILY_TIME -> s.reminderExplainDaily
                         ReminderStrategy.WEEKLY_TIME -> s.reminderExplainWeekly
                     },
                     style = NixType.Small,
-                    color = c.textMuted,
+                    color = if (tooFew != null) c.accentWarm else c.textMuted,
                 )
             }
 
@@ -158,14 +168,10 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
 
                 when (strategy) {
                     ReminderStrategy.PRAYER -> LocationCard(state, vm, resumeTick)
-                    ReminderStrategy.WATER -> {
-                        val window = HabitReminderRules.waterWindowOf(habit)
-                        TimeRow(s.reminderFrom, formatClockMinutes(window.first, s)) { editing = TimeField.FROM }
-                        TimeRow(s.reminderUntil, formatClockMinutes(window.last % MINUTES_PER_DAY, s)) { editing = TimeField.UNTIL }
-                    }
-                    ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> {
-                        val time = HabitReminderRules.timeOf(habit)
-                        TimeRow(s.reminderTime, formatClockMinutes(time, s)) { editing = TimeField.TIME }
+                    else -> {
+                        IntervalRow(HabitReminderRules.intervalOf(habit) / 60) { hours -> vm.setInterval(habit, hours * 60) }
+                        TimeRow(s.reminderFrom, fromText) { editing = TimeField.FROM }
+                        TimeRow(s.reminderUntil, untilText, warn = tooFew != null) { editing = TimeField.UNTIL }
                     }
                 }
 
@@ -188,21 +194,17 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
     }
 
     editing?.let { field ->
-        val window = HabitReminderRules.waterWindowOf(habit)
         TimePickerDialog(
             initialMinutes = when (field) {
-                TimeField.TIME -> HabitReminderRules.timeOf(habit)
                 TimeField.FROM -> window.first
                 TimeField.UNTIL -> window.last % MINUTES_PER_DAY
             },
             title = when (field) {
-                TimeField.TIME -> s.reminderTime
                 TimeField.FROM -> s.reminderFrom
                 TimeField.UNTIL -> s.reminderUntil
             },
             onConfirm = { minutes ->
                 when (field) {
-                    TimeField.TIME -> vm.setTime(habit, minutes)
                     TimeField.FROM -> vm.setWindowStart(habit, minutes)
                     TimeField.UNTIL -> vm.setWindowEnd(habit, minutes)
                 }
@@ -214,14 +216,35 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
 }
 
 @Composable
-private fun TimeRow(label: String, value: String, onClick: () -> Unit) {
+private fun TimeRow(label: String, value: String, warn: Boolean = false, onClick: () -> Unit) {
     val c = Nix.colors
     NixCard(onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NixIconView(NixIcon.Clock, c.accent, size = 22.dp)
             Spacer(Modifier.width(12.dp))
             Text(label, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
-            Text(value, style = NixType.BodyStrong, color = c.accent)
+            Text(value, style = NixType.BodyStrong, color = if (warn) c.accentWarm else c.accent)
+        }
+    }
+}
+
+/** "Every  − 5 h +": the time between reminders, 1 h to 12 h. */
+@Composable
+private fun IntervalRow(hours: Int, onChange: (Int) -> Unit) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    NixCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NixIconView(NixIcon.Reset, c.accent, size = 22.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(s.reminderEvery, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
+            Stepper(
+                value = hours,
+                onChange = onChange,
+                min = HabitReminderRules.MIN_INTERVAL_MINUTES / 60,
+                max = HabitReminderRules.MAX_INTERVAL_MINUTES / 60,
+                suffix = s.reminderHoursSuffix,
+            )
         }
     }
 }
