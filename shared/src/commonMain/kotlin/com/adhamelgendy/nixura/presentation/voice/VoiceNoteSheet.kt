@@ -307,30 +307,20 @@ private fun reminderText(r: HabitReminderSettings, s: Strings): String {
     return r.intervalMinutes?.let { s.actionReminderEvery(it / 60, from, until) } ?: s.actionReminderWindow(from, until)
 }
 
-/** The entry card on Home: one tap to say what you want to add. */
+/** Home's voice entry: a round gradient mic in the greeting row (48dp touch area, read out as "Say it, I'll add it"). */
 @Composable
-fun VoiceCard(onClick: () -> Unit) {
+fun VoiceMicButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Nix.colors
-    val s = LocalStrings.current
-    NixCard(
-        Modifier.fillMaxWidth(),
-        onClick = onClick,
-        color = c.accent.copy(alpha = 0.10f),
-        borderColor = c.accent.copy(alpha = 0.30f),
-        padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    val label = LocalStrings.current.voiceCardTitle
+    Box(
+        modifier.size(48.dp).pressable(pressedScale = 0.92f, haptic = true, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(46.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm))),
-                contentAlignment = Alignment.Center,
-            ) {
-                NixIconView(NixIcon.Mic, c.onAccent, size = 22.dp, strokeWidth = 2f)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(s.voiceCardTitle, style = NixType.BodyStrong, color = c.textPrimary)
-                Text(s.voiceCardBody, style = NixType.Small, color = c.textSecondary)
-            }
+        Box(
+            Modifier.size(42.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm))),
+            contentAlignment = Alignment.Center,
+        ) {
+            NixIconView(NixIcon.Mic, c.onAccent, size = 20.dp, strokeWidth = 2f)
         }
     }
 }
