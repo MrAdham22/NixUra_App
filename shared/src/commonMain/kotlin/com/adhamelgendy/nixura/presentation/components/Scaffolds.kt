@@ -19,6 +19,12 @@ import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.unit.dp
 import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
@@ -27,19 +33,40 @@ import com.adhamelgendy.nixura.presentation.theme.NixType
 @Composable
 fun TabScreen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val underBar = LocalFloatingBarInset.current
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-        content = {
-            content()
-            // Room to scroll the last card above the floating nav bar (and the phone's own bar under it).
-            Spacer(Modifier.height(16.dp + underBar))
-        },
-    )
+    val scroll = rememberScrollState()
+    val viewport = remember(scroll) { ScrollViewport(scroll) }
+    val barPx = with(LocalDensity.current) { underBar.toPx() }
+    CompositionLocalProvider(LocalScrollViewport provides viewport) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .onGloballyPositioned {
+                    val top = it.positionInRoot().y
+                    viewport.topInRoot = top
+                    viewport.bottomInRoot = top + it.size.height - barPx
+                }
+                .verticalScroll(scroll)
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            content = {
+                content()
+                // Room to scroll the last card above the floating nav bar (and the phone's own bar under it).
+                Spacer(Modifier.height(16.dp + underBar))
+            },
+        )
+    }
 }
+
+/**
+ * The tab page's scroll and its visible band in root coordinates (the floating nav bar excluded), so a drag inside the
+ * page ([ReorderableColumn]) can scroll it when the finger nears an edge.
+ */
+class ScrollViewport(val scroll: ScrollState) {
+    var topInRoot = 0f
+    var bottomInRoot = 0f
+}
+
+val LocalScrollViewport = compositionLocalOf<ScrollViewport?> { null }
 
 /**
  * How much of the bottom of a tab page the floating nav bar covers, with the phone's navigation bar under it. Tab pages

@@ -64,6 +64,14 @@ From the owner-approved Build tab critique (cards unchanged):
 - Water first pour: the stream starts wide at the top of the screen and narrows as it falls (gravity easing, 520 ms), with a soft glow and a light streak; a larger splash burst when it lands. Bubbles unchanged.
 - Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. On the emulator (English): drag reorder, order kept after an app restart (then put back), header, folding picks, hint, "How many days", water look and pour, strip on water and prayer pages, "Open" to the detail, discard prompt from system Back and the arrow, no prompt once the form is back to its start. **Not checked:** the owner's phone, Arabic/RTL on screen, light theme, TalkBack Move up/down, iOS (no Mac).
 
+## Drag-to-reorder: edge scrolling and motion (2026-12-12)
+
+- `ReorderableColumn` rewritten: the held card stays exactly under the finger, lifts with a spring (scale 1.035 + shadow), neighbours glide out of its way (spring) instead of jumping, a light tick on each slot change, and on release it springs into its slot. "Remove animations" turns the slides off.
+- Edge scrolling: `TabScreen` now shares its scroll state and visible band (`LocalScrollViewport`, nav bar excluded). Within 96dp of the top or bottom the page scrolls with the card, up to ~18dp per frame, faster nearer the edge; swaps keep up while it scrolls.
+- Glitch fix (same day, owner report "cards glitch to their place then move"): slides used to start from `onGloballyPositioned`, one frame after layout, so a passed card showed for a frame in its new slot. Slot tops are now worked out from the measured heights in composition, and each glide is a time-based critically damped spring (`Glide`) started in the same frame; the drop no longer flashes its slot either (the draw reads the held key live).
+- Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. Emulator (Build tab): a temporary per-frame position log while dragging one card past two showed no jumps or back-and-forth on any card; edge scrolling both ways. Not checked: the phone (it was unplugged), Quit tab by hand (same component), TalkBack, iOS.
+- PR: the first version (#71) was closed unmerged at the owner's request; this fix goes in a new PR after the owner tries it.
+
 ## Reorder base and quit detail touches (2026-12-12)
 
 - **Room v13** (owner-approved): `MIGRATION_12_13` adds `sort_order INTEGER NOT NULL DEFAULT 0` to `habits` and `good_habits` and numbers existing rows in the old order (created_at, id), so nothing moves. Lists order by `sort_order, created_at, id`; new habits go last (`nextSortOrder`). Synced as an optional `sortOrder` in both payloads (older records keep the phone's place). Nothing deleted. `tools/room_migration_check.py`: ALL OK. Upgrade checked on the emulator (v12 data kept, order unchanged).
