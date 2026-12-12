@@ -68,7 +68,9 @@ From the owner-approved Build tab critique (cards unchanged):
 
 - `ReorderableColumn` rewritten: the held card stays exactly under the finger, lifts with a spring (scale 1.035 + shadow), neighbours glide out of its way (spring) instead of jumping, a light tick on each slot change, and on release it springs into its slot. "Remove animations" turns the slides off.
 - Edge scrolling: `TabScreen` now shares its scroll state and visible band (`LocalScrollViewport`, nav bar excluded). Within 96dp of the top or bottom the page scrolls with the card, up to ~18dp per frame, faster nearer the edge; swaps keep up while it scrolls.
-- Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. Emulator (Build tab): drag down to the bottom edge scrolls and drops in place; drag up to the top edge scrolls back; order restored after. Installed on the phone; not tried by hand there. Not checked: Quit tab by hand (same component), TalkBack, iOS.
+- Glitch fix (same day, owner report "cards glitch to their place then move"): slides used to start from `onGloballyPositioned`, one frame after layout, so a passed card showed for a frame in its new slot. Slot tops are now worked out from the measured heights in composition, and each glide is a time-based critically damped spring (`Glide`) started in the same frame; the drop no longer flashes its slot either (the draw reads the held key live).
+- Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. Emulator (Build tab): a temporary per-frame position log while dragging one card past two showed no jumps or back-and-forth on any card; edge scrolling both ways. Not checked: the phone (it was unplugged), Quit tab by hand (same component), TalkBack, iOS.
+- PR: the first version (#71) was closed unmerged at the owner's request; this fix goes in a new PR after the owner tries it.
 
 ## Reorder base and quit detail touches (2026-12-12)
 
