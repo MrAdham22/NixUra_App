@@ -1,6 +1,7 @@
 package com.adhamelgendy.nixura.presentation.screen
 
 import androidx.compose.foundation.layout.Box
+import com.adhamelgendy.nixura.presentation.components.FitText
 import com.adhamelgendy.nixura.presentation.components.GlowIconButton
 import com.adhamelgendy.nixura.presentation.util.forDisplay
 import com.adhamelgendy.nixura.domain.usecase.DeletableItem
@@ -23,6 +24,7 @@ import com.adhamelgendy.nixura.presentation.guide.guideTarget
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adhamelgendy.nixura.presentation.components.BadHabitCard
 import com.adhamelgendy.nixura.presentation.components.EmptyState
@@ -92,42 +94,45 @@ fun BadHabitsScreen(navigator: Navigator) {
         } else if (state.habits.isNotEmpty()) {
             val summary = QuitListSummary.of(state.habits)
             // What only the list knows (all clear time, the record) and the money in the cards' exact format.
+            // Two rows so nothing is cut on a 360dp phone: the all-habits total on top, then money and the record as
+            // two equal small stats. Values shrink to fit (FitText) rather than being clipped.
             NixCard(onClick = { summaryInfo = true }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(2f)) {
-                        Text(s.summaryClearTotal.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
+                    Column(Modifier.weight(1f)) {
+                        Text(s.summaryClearTotal.uppercase(), style = NixType.Eyebrow, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
-                        Text(summary.totalClear.compactText(s), style = NixType.counter(28), color = c.textPrimary, maxLines = 1)
-                        summary.longest?.let { longest ->
+                        FitText(summary.totalClear.compactText(s), NixType.counter(28), c.textPrimary, minSize = 18.sp)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    NixIconView(NixIcon.Chevron, c.textMuted, size = 20.dp)
+                }
+                Spacer(Modifier.height(12.dp))
+                Row {
+                    Column(Modifier.weight(1f)) {
+                        if (summary.savedMinor != null && summary.currency != null) {
+                            Text(s.statSaved.uppercase(), style = NixType.Eyebrow, color = c.textMuted, maxLines = 1)
+                            Spacer(Modifier.height(2.dp))
+                            FitText(Currencies.format(summary.savedMinor, summary.currency), NixType.counter(17), c.textPrimary)
+                        } else {
+                            Text(s.statHabitsQuitting.uppercase(), style = NixType.Eyebrow, color = c.textMuted, maxLines = 1)
+                            Spacer(Modifier.height(2.dp))
+                            FitText(state.habits.size.toString(), NixType.counter(17), c.textPrimary)
+                        }
+                    }
+                    summary.longest?.let { longest ->
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(s.summaryLongestLabel.uppercase(), style = NixType.Eyebrow, color = c.textMuted, maxLines = 1)
+                            Spacer(Modifier.height(2.dp))
                             Text(
-                                s.summaryLongest(longest.name.forDisplay(), s.durationWords(longest.activeElapsed)),
-                                style = NixType.Small,
-                                color = c.textSecondary,
-                                maxLines = 1,
+                                "${longest.name.forDisplay()} · ${s.durationWords(longest.activeElapsed)}",
+                                style = NixType.BodyStrong,
+                                color = c.textPrimary,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1.3f)) {
-                        if (summary.savedMinor != null && summary.currency != null) {
-                            Text(s.statSaved.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                Currencies.format(summary.savedMinor, summary.currency),
-                                style = NixType.counter(18),
-                                color = c.textPrimary,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        } else {
-                            Text(s.statHabitsQuitting.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
-                            Spacer(Modifier.height(4.dp))
-                            Text(state.habits.size.toString(), style = NixType.counter(28), color = c.textPrimary)
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    NixIconView(NixIcon.Chevron, c.textMuted, size = 20.dp)
                 }
             }
             // Long-press a card and drag it to change the order (saved in habits.sort_order); ⋯ still opens the options.

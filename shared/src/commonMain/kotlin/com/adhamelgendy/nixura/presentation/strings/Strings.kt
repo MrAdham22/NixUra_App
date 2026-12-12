@@ -139,6 +139,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val infoNextWin: String = "Clear time adds up the current streaks of all your quit habits. Longest is the habit that has been clear the longest right now. Saved adds up your money trackers, in the same amounts as the cards."
     open val summaryClearTotal: String = "Clear time, all habits"
     open fun summaryLongest(habit: String, duration: String): String = "Longest: $habit · $duration"
+    open val summaryLongestLabel: String = "Longest now"
     open fun nextWinLine(habit: String, left: String): String = "$habit · in $left"
     open fun nextMilestone(milestone: String, left: String): String = "Next: $milestone · $left"
     open fun stageOf(stage: Int, count: Int): String = "Stage $stage of $count"
@@ -403,7 +404,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val reminderDialogSave: String = "Save reminder"
     open val reminderNotificationsOff: String = "Notifications are off, so reminders cannot reach you."
     open val reminderOpenSettings: String = "Open settings"
-    open val reminderExactOff: String = "Exact alarms are off. Reminders still work but can arrive a few minutes late."
+    open val reminderExactOff: String = "Exact alarms are off, so reminders can arrive up to an hour late on some phones."
     open val reminderAllowExact: String = "Allow exact alarms"
     open val reminderSaveFailed: String = "Could not update the reminder. Please try again."
     open val reminderError: (com.adhamelgendy.nixura.domain.notification.ReminderError) -> String = {

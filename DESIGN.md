@@ -421,3 +421,4 @@ Each category has its own colour (`eventCategoryColor`): Personal rose, Travel w
 
 Layouts use start/end, so they mirror on their own. Arrows that mean a direction (back, chevron, month arrows) are mirrored; checkmarks, play, plus/minus, logos and the habit glyphs are not. The pager, bottom bar and droplet follow the direction; calendars start on Saturday and run right to left. A plus sign before a number keeps its place with a left-to-right mark ("+300 مل"). Numbers can be drawn as Arabic-Indic digits (Settings → Digits), with ٫ as the decimal mark and ٪ for percent.
 
+**Narrow phones (2026-12-12):** design for 360dp width (common Android phones, the owner's test phone), not only 412dp. Values that must stay whole (money, totals) use `FitText`, which shrinks to fit on one line; labels may wrap or ellipsize. Rows of equal cards share one height (`IntrinsicSize.Min`).

@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -388,9 +390,10 @@ private fun CoachWelcome(
         }
         Text(s.coachPickStart, style = NixType.Heading, color = c.textPrimary)
         suggestions.take(4).chunked(2).forEachIndexed { row, pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Both cards in a row share the taller one's height, so a label that wraps on a narrow phone keeps the grid even.
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEachIndexed { column, suggestion ->
-                    QuickAction(QuickActionIcons[row * 2 + column], suggestion, Modifier.weight(1f)) { onSuggestion(suggestion) }
+                    QuickAction(QuickActionIcons[row * 2 + column], suggestion, Modifier.weight(1f).fillMaxHeight()) { onSuggestion(suggestion) }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }

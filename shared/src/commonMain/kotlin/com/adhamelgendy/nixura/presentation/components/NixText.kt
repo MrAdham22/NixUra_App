@@ -1,6 +1,8 @@
 package com.adhamelgendy.nixura.presentation.components
 
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -16,6 +18,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import com.adhamelgendy.nixura.presentation.locale.LocalAppLocale
 import com.adhamelgendy.nixura.presentation.locale.letterSpacing
 import com.adhamelgendy.nixura.presentation.locale.style
@@ -110,5 +113,30 @@ fun Text(
         inlineContent = inlineContent,
         onTextLayout = onTextLayout,
         style = locale.style(if (fontSize.isSpecified) style.copy(fontSize = fontSize) else style, text),
+    )
+}
+
+/**
+ * One line that shrinks (down to [minSize]) instead of being cut, for values that must stay whole on narrow phones
+ * (money, totals; a 360dp phone has ~16% less room than a 412dp one). Same digit and Arabic rules as [Text].
+ */
+@Composable
+fun FitText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    minSize: TextUnit = 12.sp,
+) {
+    val locale = LocalAppLocale.current
+    val shown = locale.digits(text)
+    val shaped = locale.style(style, shown).copy(color = color)
+    BasicText(
+        shown,
+        modifier,
+        style = shaped,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = shaped.fontSize, stepSize = 1.sp),
     )
 }

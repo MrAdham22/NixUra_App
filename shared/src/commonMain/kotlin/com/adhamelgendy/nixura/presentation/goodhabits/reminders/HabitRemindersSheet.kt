@@ -134,6 +134,7 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ }
     val notificationsAllowed = remember(resumeTick, enabled) { capabilities.notificationsAllowed() }
     val channelOn = remember(resumeTick, enabled) { capabilities.channelEnabled(NotificationKind.GOOD_HABIT) }
+    val exactOn = remember(resumeTick, enabled) { capabilities.exactAlarmsAllowed() }
 
     NixSheet(onDismiss) {
         Text(habit.name, style = NixType.Heading, color = c.textPrimary)
@@ -170,6 +171,8 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
                     !notificationsAllowed -> NoticeCard(s.habitReminderNotificationsOff, s.reminderOpenSettings, capabilities::openNotificationSettings)
                     !channelOn ->
                         NoticeCard(s.reminderChannelOff, s.turnOnInSettings) { capabilities.openChannelSettings(NotificationKind.GOOD_HABIT) }
+                    // Off after a reinstall on Android 14+; one tap opens the switch (the app re-arms on return).
+                    !exactOn -> NoticeCard(s.reminderExactOff, s.reminderAllowExact, capabilities::openExactAlarmSettings)
                 }
 
                 when (strategy) {

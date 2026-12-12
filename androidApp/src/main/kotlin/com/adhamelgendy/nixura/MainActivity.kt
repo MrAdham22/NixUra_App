@@ -169,6 +169,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Re-arm reminders if exact alarms were switched on or off while the app was away (see the scheduler).
+        com.adhamelgendy.nixura.notifications.AndroidNotificationScheduler(this).rearmIfExactAccessChanged()
+    }
+
     override fun onStop() {
         com.adhamelgendy.nixura.data.platform.AndroidAppForeground.onActivityStopped()
         super.onStop()

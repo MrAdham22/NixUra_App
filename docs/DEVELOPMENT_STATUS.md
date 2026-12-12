@@ -1,6 +1,17 @@
 # NixUra — Development Status
 
 
+
+## Narrow phones, Home spacing, alarm self-repair, version 1.3 (2026-12-12)
+
+- **Why layouts differed:** the owner's phone (Oppo Reno 10) is 360dp wide; the emulator is 427dp (same 480 dpi and font scale 1.0). Screens checked on the emulator had ~16% more room. Check at 360dp with `adb -s emulator-5554 shell wm density 569` and undo with `wm density reset`.
+- **Quit summary card:** two rows (total on top; Saved and "Longest now" as two equal small stats). New `FitText` (`components/NixText.kt`, Compose `TextAutoSize`) shrinks money and totals instead of cutting them. New string `summaryLongestLabel` (EN + AR).
+- **Home:** sections 16dp apart (was 18), and each label sits 4dp above its own cards; the See-all link's 48dp touch height is trimmed from the layout (`HomeSection`), so it no longer adds a gap.
+- **Coach:** the 2x2 quick actions share one height per row (a wrapped label no longer makes uneven cards).
+- **Exact alarms:** `AndroidNotificationScheduler.rearmIfExactAccessChanged()` runs on every `MainActivity.onResume`: if exact alarms were switched on or off since the plan was armed, it re-arms (ColorOS held the system broadcast while the app slept). The good-habit reminder sheet now shows "Exact alarms are off… Allow exact alarms" when they are off (the event form already did); the text now says reminders can arrive up to an hour late (EN + AR).
+- **Version:** 1.3 (build 4) on Android and iOS, so the release APK installs over 1.2.
+- **Verification:** `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass; the Quit, Home, Build, Events and Coach tabs were checked on the emulator at 360dp. Not checked on the phone (it disconnected before install).
+
 ## Water reminders lost during the day (fixed 2026-12-12)
 
 - **Symptom (owner, phone):** good-habit reminders came in the morning, then none during the day.
