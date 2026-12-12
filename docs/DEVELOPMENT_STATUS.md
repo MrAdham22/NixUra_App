@@ -10,6 +10,7 @@
 - **Coach:** the 2x2 quick actions share one height per row (a wrapped label no longer makes uneven cards).
 - **Exact alarms:** `AndroidNotificationScheduler.rearmIfExactAccessChanged()` runs on every `MainActivity.onResume`: if exact alarms were switched on or off since the plan was armed, it re-arms (ColorOS held the system broadcast while the app slept). The good-habit reminder sheet now shows "Exact alarms are off… Allow exact alarms" when they are off (the event form already did); the text now says reminders can arrive up to an hour late (EN + AR).
 - **Version:** 1.3 (build 4) on Android and iOS, so the release APK installs over 1.2.
+- **Merged 2026-12-12:** the voice-note set-times branch (`claude/beautiful-pasteur-cb251d`, Room v14) is in this build and in the 1.3 release APK. Its Worker prompt change is **not deployed** yet (needs the owner's OK), so spoken times work in the app only after that deploy. Emulator upgraded v13 → v14 with data kept.
 - **Verification:** `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass; the Quit, Home, Build, Events and Coach tabs were checked on the emulator at 360dp. Not checked on the phone (it disconnected before install).
 
 ## Water reminders lost during the day (fixed 2026-12-12)
