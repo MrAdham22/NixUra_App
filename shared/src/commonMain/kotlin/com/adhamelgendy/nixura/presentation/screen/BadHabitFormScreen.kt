@@ -15,7 +15,6 @@ import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
@@ -148,14 +147,15 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
 
     // "Discard this habit?" when Back would drop a typed name (new habits only; Edit keeps the saved one anyway).
     var askDiscard by remember { mutableStateOf(false) }
-    val wouldLoseInput by rememberUpdatedState(!editing && name.isNotBlank())
-    DisposableEffect(navigator) {
-        val guard = { if (wouldLoseInput) { askDiscard = true; true } else false }
-        navigator.backGuard = guard
-        onDispose { if (navigator.backGuard === guard) navigator.backGuard = null }
+    val wouldLoseInput = !editing && name.isNotBlank()
+    // Guarded only while there is something to lose, so an empty form still goes straight back.
+    DisposableEffect(navigator, wouldLoseInput) {
+        val guard = { askDiscard = true }
+        if (wouldLoseInput) navigator.setBackGuard(guard)
+        onDispose { navigator.clearBackGuard(guard) }
     }
 
-    SubScreen(title = if (editing) s.editHabit else s.newBadHabit, onBack = { navigator.requestBack() }) {
+    SubScreen(title = if (editing) s.editHabit else s.newBadHabit, onBack = { navigator.userBack() }) {
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
         com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.QUIT, s.formTipQuit, show = !editing)
 
@@ -237,7 +237,7 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
             val since = state.habits.firstOrNull { it.habitId == editId }
                 ?.let { it.activePeriodStartEpochMillis ?: it.trackingStartEpochMillis }
             if (since != null) {
-                NixCard {
+                NixCard(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         NixIconView(NixIcon.Clock, c.textMuted, size = 22.dp)
                         Spacer(Modifier.width(12.dp))
@@ -334,7 +334,7 @@ private fun CoachRecognitionCard(category: HabitCategory) {
     val s = LocalStrings.current
     val c = Nix.colors
     var expanded by rememberSaveable(category.id) { mutableStateOf(false) }
-    NixCard(padding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)) {
+    NixCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NixIconView(NixIcon.Sparkle, c.textMuted, size = 14.dp)
             Spacer(Modifier.width(6.dp))

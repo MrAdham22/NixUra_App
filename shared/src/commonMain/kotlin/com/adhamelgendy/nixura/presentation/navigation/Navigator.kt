@@ -101,15 +101,19 @@ class Navigator {
         stack = if (at >= 0) stack.take(at + 1) else stack + route
     }
 
-    /**
-     * Set by a screen with unsaved input (the quit form): returns true when it took the back press itself, e.g. to ask
-     * "Discard this habit?". Only the user's Back (system back, the header arrow) goes through it, via [requestBack];
-     * [back] after a save never does.
-     */
-    var backGuard: (() -> Boolean)? = null
+    /** Set by a screen with unsaved work (the good-habit form): the user's Back asks it first instead of leaving. */
+    private var backGuard: (() -> Unit)? = null
 
-    /** The user's Back: asks [backGuard] first, then goes back. Returns true if the press was consumed. */
-    fun requestBack(): Boolean = backGuard?.invoke() == true || back()
+    /** Registers [guard]; pass the same guard to [clearBackGuard] when the screen goes away. */
+    fun setBackGuard(guard: () -> Unit) { backGuard = guard }
+
+    fun clearBackGuard(guard: () -> Unit) { if (backGuard === guard) backGuard = null }
+
+    /** The user's Back (system button or a screen's back arrow): a guarded screen decides, otherwise [back]. */
+    fun userBack(): Boolean {
+        backGuard?.let { it(); return true }
+        return back()
+    }
 
     /** Returns true if the back press was consumed. */
     fun back(): Boolean = when {
