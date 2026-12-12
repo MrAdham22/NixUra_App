@@ -86,3 +86,6 @@ object Nix {
 fun ProvideNixColors(colors: NixColors, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalNixColors provides colors, content = content)
 }
+
+/** The water form's selections (chips, switches, steppers, cursor) in deep water blue, as the prayer form's turn gold. */
+fun NixColors.withWaterSelections(): NixColors = copy(accent = waterDeep)

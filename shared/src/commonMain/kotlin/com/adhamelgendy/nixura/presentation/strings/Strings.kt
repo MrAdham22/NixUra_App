@@ -282,13 +282,18 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val didYouMean: (String) -> String = { "Did you mean \u201C$it\u201D?" }
 
     // Good habits
-    open val goodEyebrow: String = "Level up"
+    open val goodEyebrow: String = "Replace the old"
     open val goodTitle: String = "Habits to build"
-    open val goodSubtitle: String = "Small actions, repeated daily."
+    open val goodSubtitle: String = "Small wins that take the old habit's place."
     open val goodEmptyTitle: String = "No good habits yet"
     open val goodEmptyBody: String = "Add something small — a glass of water, a short walk — and check in every day."
     open val goodAdd: String = "Add a good habit"
     open val newGoodHabit: String = "New good habit"
+    /** Back on the good-habit form with changes not saved. */
+    open val formDiscardTitle: String = "Discard your changes?"
+    open val formDiscardBody: String = "What you set here won't be saved."
+    open val formDiscardConfirm: String = "Discard"
+    open val formKeepEditing: String = "Keep editing"
     open val goodNamePlaceholder: String = "e.g. Drink water, Morning walk"
     open val quickPicks: String = "Quick picks"
     open val goodSuggestions: List<Pair<String, Int>> = listOf(
@@ -304,6 +309,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val dailyTarget: String = "Daily target"
     open val dailyTargetHint: String = "How many times counts as done for the day"
     open val addHabit: String = "Add habit"
+    /** Under the disabled Add button while the name is empty. */
+    open val giveNameFirst: String = "Give it a name first"
     open val todayLabel: String = "Today"
     open val habitsDoneToday: (Int, Int) -> String = { done, total -> "$done of $total done" }
     /** Screen-reader labels for a good-habit card's + and - buttons. */
@@ -330,7 +337,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val habitFrequency: String = "How often"
     open val frequencyDaily: String = "Every day"
     open val frequencyWeekly: String = "Days a week"
-    open val weeklyTarget: String = "Days a week"
+    open val weeklyTarget: String = "How many days"
     open val notDoneYet: String = "Not done yet"
     open val weeklyTargetHint: String = "Any days from Saturday to Friday. Each day counts once."
     open val weekProgress: (Int, Int) -> String = { done, goal -> "$done / $goal days this week" }
@@ -341,7 +348,10 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val weeksCount: (Int) -> String = { if (it == 1) "1 week" else "$it weeks" }
     open val streakWeeks: (Int) -> String = { if (it == 1) "1 week streak" else "$it week streak" }
     open val streakStartToday: String = "Start a streak today"
-    open fun alreadyTracking(name: String): String = "You already track “$name”. Adding it again makes a second card."
+    open fun alreadyTracking(name: String): String = "You already track “$name”."
+    /** The duplicate strip on the good-habit form: go to the habit they have, or keep going (never blocks). */
+    open fun openExistingHabit(name: String): String = "Open “$name”"
+    open val addSecondCard: String = "Add a second card"
     open val streakStartWeek: String = "Start a streak this week"
     open val daysDoneTotal: (Int) -> String = { if (it == 1) "1 day in total" else "$it days in total" }
     open val statDaysDone: String = "Days done"
@@ -721,7 +731,6 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val momentumCaption: String = "Breaking free and Discipline together"
 
     // Custom habits
-    open val customHabitPill: String = "+ Write my own"
 
     // Coach
     open val coachWelcomeSubtitle: String = "Your private coach. It works offline."
