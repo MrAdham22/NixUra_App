@@ -22,8 +22,9 @@
   (20 tests); `tools/room_migration_check.py` ALL OK. On a separate emulator (`NixUra_Perf_Clean`, not the shared one,
   so other sessions' v13 builds keep working there): v13 → v14 upgrade with data kept, the sheet in Arabic (chips, seeded
   9 ص / 1 م / 5 م / 9 م, remove, add 10 م via the picker), detail line "مفعّلة · 4 أوقات".
-- **Not verified:** a real voice note (needs the Worker deployed, owner's OK first: `cd workers/notion; npx wrangler
-  deploy`); alarms firing (notifications were blocked on that emulator); English and light theme on screen; the phone;
+- **Worker deployed** 2026-12-12 with the owner's OK (version `0ceb30d3`, from this branch; it also carries #59's
+  reminder fields): `/health` 200, `/v1/coach/voice` without sign-in = 401.
+- **Not verified:** a real voice note on the phone (the app side needs this branch installed); alarms firing (notifications were blocked on that emulator); English and light theme on screen; the phone;
   iOS (no Mac). Note: `NixUra_Perf_Clean` now holds a v14 database; the shared `emulator-5554` was not touched.
 
 ## Quit tab fixes from the critique (2026-12-12, branch `claude/quit-tab-fixes-96feda`)
