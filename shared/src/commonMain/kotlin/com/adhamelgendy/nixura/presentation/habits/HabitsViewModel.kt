@@ -1,6 +1,7 @@
 package com.adhamelgendy.nixura.presentation.habits
 
 import com.adhamelgendy.nixura.domain.analytics.UsageStats
+import com.adhamelgendy.nixura.domain.repository.HabitOrderRepository
 import com.adhamelgendy.nixura.domain.analytics.UsageAction
 import com.adhamelgendy.nixura.domain.analytics.NoUsageStats
 import com.adhamelgendy.nixura.domain.recognition.HabitTopic
@@ -47,7 +48,15 @@ class HabitsViewModel(
     private val topics: HabitTopicDetector? = null,
     /** Anonymous usage stats (fixed action names only). */
     private val usageStats: UsageStats = NoUsageStats,
+    /** Saves the order cards are dragged into; null in tests that do not reorder. */
+    private val habitOrder: HabitOrderRepository? = null,
 ) : ViewModel() {
+
+    /** Long-press drag on the Quit tab finished: [idsInOrder] is the new top-to-bottom order. */
+    fun onReorder(idsInOrder: List<Long>) {
+        val order = habitOrder ?: return
+        viewModelScope.launch { order.reorderQuitHabits(idsInOrder) }
+    }
 
     private val topicCache = HashMap<String, HabitTopic>()
 

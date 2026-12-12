@@ -8,8 +8,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface HabitDao {
-    @Query("SELECT * FROM habits WHERE archived_at IS NULL AND deleted_at IS NULL ORDER BY created_at ASC, id ASC")
+    @Query("SELECT * FROM habits WHERE archived_at IS NULL AND deleted_at IS NULL ORDER BY sort_order ASC, created_at ASC, id ASC")
     fun observeActiveHabits(): Flow<List<HabitEntity>>
+
+    /** Where a new habit goes: after every existing one. */
+    @Query("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM habits WHERE deleted_at IS NULL")
+    suspend fun nextSortOrder(): Int
+
+    /** A user edit like any other, so it syncs. */
+    @Query("UPDATE habits SET sort_order = :sortOrder, updated_at = :updatedAt, dirty = 1 WHERE id = :habitId AND sort_order != :sortOrder")
+    suspend fun setSortOrder(habitId: Long, sortOrder: Int, updatedAt: Long)
 
     @Insert
     suspend fun insert(habit: HabitEntity): Long

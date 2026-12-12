@@ -94,6 +94,7 @@ class GoodHabitRepositoryImpl(
             waterServingMl = water?.servingMl,
             waterUnit = water?.unit?.storageKey,
             weeklyDays = weeklyDays,
+            sortOrder = goodHabitDao.nextSortOrder(),
         ),
     )
 

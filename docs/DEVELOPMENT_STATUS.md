@@ -1,6 +1,21 @@
 # NixUra — Development Status
 
+## Reorder base and quit detail touches (2026-12-12)
+
+- **Room v13** (owner-approved): `MIGRATION_12_13` adds `sort_order INTEGER NOT NULL DEFAULT 0` to `habits` and `good_habits` and numbers existing rows in the old order (created_at, id), so nothing moves. Lists order by `sort_order, created_at, id`; new habits go last (`nextSortOrder`). Synced as an optional `sortOrder` in both payloads (older records keep the phone's place). Nothing deleted. `tools/room_migration_check.py`: ALL OK. Upgrade checked on the emulator (v12 data kept, order unchanged).
+- `HabitOrderRepository` (domain) + `HabitOrderRepositoryImpl`; `HabitsViewModel.onReorder` / `GoodHabitsViewModel.onReorder`. `presentation/components/ReorderableColumn`: long-press (from the card's own long-press) then drag, swaps past half a neighbour, saves once on release, TalkBack "Move up / Move down". The Quit and Build tabs are wired to it by their own sessions (not yet). Not checked on the phone.
+- Quit detail: the record line (Best · Slips · Since) sits in a quiet card; "a slip is not a failure" shows only under the relapse calendar once a slip exists.
+
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
+
+## Home fixes from the critique (2026-12-12)
+
+- **Night order:** when the greeting is "Up late" (`DayPart.NIGHT`, 0:00-4:59) the Quitting list moves to the top of Home; the rest of the day keeps Scores, thought, Building, Quitting, Next event.
+- **Score card:** label "This week" (`homeThisWeek`, replaces `homeToday`); caption under the rings "Breaking free and Discipline together" (`momentumCaption`), Arabic for both.
+- **See all:** new shared `SeeAllLink` next to `SectionLabel` (`components/Primitives.kt`): textSecondary (rose on navy was ~3:1), small chevron, 48dp touch height, 12dp side padding, nudged 12dp toward the end so the chevron lines up with the cards. Used on Home; other tabs can switch to it.
+- **Greeting:** no longer cut to one line; a long first name wraps under the greeting beside the mic.
+- **Mic:** unchanged (owner choice). Quit card on Home untouched (the Quit session owns it).
+- **Verification:** `:shared:testAndroidHostTest` (1030 tests, 0 failures) and `:androidApp:assembleDebug` pass; installed on the emulator and checked in the evening: "This week" label, caption under the rings, See all with chevron, greeting row. Not checked on screen: the night order (needs 0:00-4:59; the emulator clock was not changed), a long name wrapping and Arabic (the shared emulator's profile and language were left alone), the phone. The See all row is now 48dp tall, so the gap above the first card is a little larger.
 
 ## Good-habit detail redesign from the critique (2026-12-12)
 

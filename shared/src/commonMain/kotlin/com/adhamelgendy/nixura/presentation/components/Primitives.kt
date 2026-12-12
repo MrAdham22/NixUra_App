@@ -151,6 +151,27 @@ fun SectionLabel(
     }
 }
 
+/**
+ * The "See all" link at the end of a [SectionLabel]: quiet text (textSecondary passes contrast on navy, rose did not),
+ * a small chevron, and a 48dp touch target. Shifted 12dp toward the end so the chevron lines up with the cards below.
+ */
+@Composable
+fun SeeAllLink(onClick: () -> Unit, modifier: Modifier = Modifier, text: String = LocalStrings.current.seeAll) {
+    val c = Nix.colors
+    Row(
+        modifier
+            .offset(x = 12.dp)
+            .pressable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text, style = NixType.SmallStrong, color = c.textSecondary)
+        Spacer(Modifier.width(2.dp))
+        NixIconView(NixIcon.Chevron, c.textSecondary, size = 14.dp)
+    }
+}
+
 enum class NixButtonStyle { Primary, Secondary, Ghost, Danger }
 
 @Composable

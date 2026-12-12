@@ -63,6 +63,7 @@ import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.ScoreKind
 import com.adhamelgendy.nixura.presentation.components.ScoreSheet
 import com.adhamelgendy.nixura.presentation.components.SectionLabel
+import com.adhamelgendy.nixura.presentation.components.SeeAllLink
 import com.adhamelgendy.nixura.presentation.components.TabScreen
 import com.adhamelgendy.nixura.presentation.components.pressable
 import com.adhamelgendy.nixura.presentation.components.rememberCompletionPulse
@@ -126,7 +127,10 @@ fun HomeScreen(navigator: Navigator) {
     val quitActions = rememberQuitCardActions(navigator, deleteFlow)
 
     val hour = (days.millisOfDay(now) / 3_600_000L).toInt()
-    val greeting = when (com.adhamelgendy.nixura.domain.time.DayPart.ofHour(hour)) {
+    val dayPart = com.adhamelgendy.nixura.domain.time.DayPart.ofHour(hour)
+    // Up late is when cravings hit hardest, so at night the Quitting list comes first; daytime keeps the usual order.
+    val quittingFirst = dayPart == com.adhamelgendy.nixura.domain.time.DayPart.NIGHT
+    val greeting = when (dayPart) {
         com.adhamelgendy.nixura.domain.time.DayPart.NIGHT -> s.greetingNight
         com.adhamelgendy.nixura.domain.time.DayPart.MORNING -> s.greetingMorning
         com.adhamelgendy.nixura.domain.time.DayPart.AFTERNOON -> s.greetingAfternoon
@@ -139,12 +143,10 @@ fun HomeScreen(navigator: Navigator) {
     TabScreen {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                // First name only: a full name wraps the title onto two lines
+                // First name only. The mic takes room at the end, so a long name wraps to a second line instead of being cut.
                 if (profile.name.isBlank()) greeting else "$greeting, ${profile.name.trim().substringBefore(' ').forDisplay()}",
                 style = NixType.Title,
                 color = c.textPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             // Voice sits by the greeting, not on a card of its own: Home is where the app opens, and it adds anything.
@@ -169,9 +171,26 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Loading -> HomeSkeleton()
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
+                        val quittingBlock: @Composable () -> Unit = {
+                            if (habits.habits.isNotEmpty()) {
+                                SectionLabel(s.quittingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.BadHabits) }) }
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    habits.habits.take(MAX_QUIT_ROWS).forEach {
+                                        QuitHabitRow(
+                                            it,
+                                            onClick = { navigator.push(Route.BadHabitDetail(it.habitId)) },
+                                            onLongClick = { quitActions.openOptions(it) },
+                                            onCraving = { quitActions.craving(it) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        if (quittingFirst) quittingBlock()
+
                         // New rewards play as their own moment (a notification, or on opening the app), not on this card.
-                        // "Today" heads the day's read (scores and thought); the habit list below is "Building".
-                        SectionLabel(s.homeToday)
+                        // Discipline is a 7-day score, so the card is labelled "This week" (owner choice); the habit list below is "Building".
+                        SectionLabel(s.homeThisWeek)
                         ProgressCard(stats, onOpen = { scoreSheet = it })
 
                         // The coach's one-line read of the scores sits right under them.
@@ -204,9 +223,7 @@ fun HomeScreen(navigator: Navigator) {
                         )
 
                         if (good.habits.isNotEmpty()) {
-                            SectionLabel(s.buildingSection) {
-                                Text(s.seeAll, style = NixType.SmallStrong, color = c.accent, modifier = Modifier.pressable { navigator.selectTab(Route.GoodHabits) })
-                            }
+                            SectionLabel(s.buildingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.GoodHabits) }) }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 good.habits.take(MAX_TODAY_ROWS).forEach { habit ->
                                     TodayRow(
@@ -219,26 +236,10 @@ fun HomeScreen(navigator: Navigator) {
                             }
                         }
 
-                        if (habits.habits.isNotEmpty()) {
-                            SectionLabel(s.quittingSection) {
-                                Text(s.seeAll, style = NixType.SmallStrong, color = c.accent, modifier = Modifier.pressable { navigator.selectTab(Route.BadHabits) })
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                habits.habits.take(MAX_QUIT_ROWS).forEach {
-                                    QuitHabitRow(
-                                        it,
-                                        onClick = { navigator.push(Route.BadHabitDetail(it.habitId)) },
-                                        onLongClick = { quitActions.openOptions(it) },
-                                        onCraving = { quitActions.craving(it) },
-                                    )
-                                }
-                            }
-                        }
+                        if (!quittingFirst) quittingBlock()
 
                         if (nextEvent != null) {
-                            SectionLabel(s.nextEventSection) {
-                                Text(s.seeAll, style = NixType.SmallStrong, color = c.accent, modifier = Modifier.pressable { navigator.selectTab(Route.Events) })
-                            }
+                            SectionLabel(s.nextEventSection) { SeeAllLink(onClick = { navigator.selectTab(Route.Events) }) }
                             EventCard(
                                 nextEvent, now, formatDateTime(nextEvent.targetAtEpochMillis, days, s),
                                 onClick = { navigator.push(Route.EventForm(nextEvent.id)) },
@@ -312,15 +313,25 @@ private fun ProgressCard(stats: ProfileStats, onOpen: (ScoreKind) -> Unit) {
     val c = Nix.colors
     NixCard(Modifier.fillMaxWidth().guideTarget(GuideTarget.Progress)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(128.dp).pressable(pressedScale = 0.95f, haptic = true) { onOpen(ScoreKind.Momentum) },
-                contentAlignment = Alignment.Center,
+            Column(
+                Modifier.width(128.dp).pressable(pressedScale = 0.95f, haptic = true) { onOpen(ScoreKind.Momentum) },
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ScoreRings(stats.quitScore, stats.disciplineScore, Modifier.size(128.dp))
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stats.momentum?.let { "$it%" } ?: "—", style = NixType.counter(24), color = c.textPrimary)
-                    Text(s.momentum, style = NixType.Smaller, color = c.textMuted)
+                Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+                    ScoreRings(stats.quitScore, stats.disciplineScore, Modifier.size(128.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(stats.momentum?.let { "$it%" } ?: "—", style = NixType.counter(24), color = c.textPrimary)
+                        Text(s.momentum, style = NixType.Smaller, color = c.textMuted)
+                    }
                 }
+                // Says what Momentum is made of, so the middle number is not a mystery.
+                Text(
+                    s.momentumCaption,
+                    style = NixType.Smaller,
+                    color = c.textMuted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
             }
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -194,17 +194,19 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
             }
         }
 
-        // The record in one line: the hero already shows the current streak, so it is not repeated here.
-        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            RecordStat(s.recordBest, s.durationWords(model.longestStreak), s.statBest, s.infoBestQuit, Modifier.weight(1f))
-            RecordStat(s.recordSlips, model.relapseCount.toString(), s.statRelapses, s.infoRelapses, Modifier.weight(1f))
-            RecordStat(
-                s.recordSince,
-                model.trackingStartEpochMillis?.let { formatDate(days.dayIndexOf(it), s) } ?: "—",
-                s.statTrackingSince,
-                s.infoTrackingSince,
-                Modifier.weight(1f),
-            )
+        // The record in one quiet card: the hero already shows the current streak, so it is not repeated here.
+        NixCard(padding = PaddingValues(vertical = 6.dp, horizontal = 4.dp)) {
+            Row(Modifier.fillMaxWidth()) {
+                RecordStat(s.recordBest, s.durationWords(model.longestStreak), s.statBest, s.infoBestQuit, Modifier.weight(1f))
+                RecordStat(s.recordSlips, model.relapseCount.toString(), s.statRelapses, s.infoRelapses, Modifier.weight(1f))
+                RecordStat(
+                    s.recordSince,
+                    model.trackingStartEpochMillis?.let { formatDate(days.dayIndexOf(it), s) } ?: "—",
+                    s.statTrackingSince,
+                    s.infoTrackingSince,
+                    Modifier.weight(1f),
+                )
+            }
         }
 
         // Money saved (countable habits only)
@@ -226,9 +228,9 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
         // Relapse history: a month calendar of slips
         if (model.relapseTimestamps.isNotEmpty()) {
             RelapseCalendarSection(model.relapseTimestamps, model.trackingStartEpochMillis, now)
+            // Only once there is a slip to read it next to, so it never stacks on the medical note.
+            Text(s.relapseHint, style = NixType.Smaller, color = c.textMuted)
         }
-
-        Text(s.relapseHint, style = NixType.Smaller, color = c.textMuted)
     }
 
     if (clearInfo && model != null) {

@@ -94,6 +94,7 @@ fun appModule() = module {
         HabitTrackingRepositoryImpl(habitDao = get(), habitEventDao = get(), habitWriteDao = get(), clock = get())
     }
     single<GoodHabitRepository> { GoodHabitRepositoryImpl(get(), get(), get(), get()) }
+    single<com.adhamelgendy.nixura.domain.repository.HabitOrderRepository> { com.adhamelgendy.nixura.data.repository.HabitOrderRepositoryImpl(get(), get(), get()) }
     single<EventRepository> { EventRepositoryImpl(get(), get()) }
     single<CoachRepository> { CoachRepositoryImpl(get(), get()) }
     single<PreferencesRepository> { PreferencesRepositoryImpl(get(), get()) }
@@ -228,11 +229,12 @@ fun appModule() = module {
             pendingDeletions = get(),
             topics = get(),
             usageStats = get(),
+            habitOrder = get(),
         )
     }
     viewModel { com.adhamelgendy.nixura.presentation.goodhabits.reminders.HabitRemindersViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.today.TodayViewModel(get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get(), noteGoalReached = get(), appReview = get()) }
+    viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get(), noteGoalReached = get(), appReview = get(), habitOrder = get()) }
     viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }

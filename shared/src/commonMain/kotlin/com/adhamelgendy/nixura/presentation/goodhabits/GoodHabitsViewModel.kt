@@ -1,6 +1,7 @@
 package com.adhamelgendy.nixura.presentation.goodhabits
 
 import com.adhamelgendy.nixura.domain.analytics.UsageStats
+import com.adhamelgendy.nixura.domain.repository.HabitOrderRepository
 import com.adhamelgendy.nixura.domain.review.AppReviewGateway
 import com.adhamelgendy.nixura.domain.review.NoAppReview
 import com.adhamelgendy.nixura.domain.review.NoteGoalReachedUseCase
@@ -119,7 +120,15 @@ class GoodHabitsViewModel(
     /** Counts a reached goal toward the store's rating card; null in tests that do not need it. */
     private val noteGoalReached: NoteGoalReachedUseCase? = null,
     private val appReview: AppReviewGateway = NoAppReview,
+    /** Saves the order cards are dragged into; null in tests that do not reorder. */
+    private val habitOrder: HabitOrderRepository? = null,
 ) : ViewModel() {
+
+    /** Long-press drag on the Build tab finished: [idsInOrder] is the new top-to-bottom order. */
+    fun onReorder(idsInOrder: List<Long>) {
+        val order = habitOrder ?: return
+        viewModelScope.launch { order.reorderGoodHabits(idsInOrder) }
+    }
 
     /** Goals already counted for the rating card ("habitId:day"), so undo + redo does not count twice. */
     private val countedGoals = HashSet<String>()

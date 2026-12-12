@@ -234,6 +234,8 @@ object ArabicStrings : Strings() {
     override fun statOutOf(done: Int, total: Int): String = "$done من $total"
     override val sinceYouStarted: String = "منذ أن بدأت"
     override fun shareShowsIn(days: Int): String = "تظهر بعد ${nDays(days.toLong())}"
+    override val moveUp: String = "نقل لأعلى"
+    override val moveDown: String = "نقل لأسفل"
     override val calendarLessWater: String = "ماء أقل"
     override val calendarMoreWater: String = "ماء أكثر"
     override val recordSlips: String = "التعثّر"
@@ -716,7 +718,8 @@ object ArabicStrings : Strings() {
     override val homeStartBuild: String = "عادة تبنيها"
     override val homeStartEvent: String = "مناسبة تعدّ لها الأيام"
     override val homeThought: String = "فكرة اليوم"
-    override val homeToday: String = "اليوم"
+    override val homeThisWeek: String = "هذا الأسبوع"
+    override val momentumCaption: String = "التحرّر والانضباط معًا"
 
     // Custom habits
     override val customHabitPill: String = "+ اكتب عادتي"

@@ -124,7 +124,7 @@ The owner approved expanding the app. Current scope:
 
 Still **out of scope:** ads. Accounts and cloud sync now exist (see "Accounts and cloud sync" below); online AI and analytics are planned.
 
-Persistence: Room **v12** (v7 coach visuals, v8 habit theme and water goal, v9 good-habit reminder columns, v10 hide name, v11 weekly days, v12 reminder interval) — tables `habits` (+`color_argb`, + `hide_name_outside`, + the money tracker's `cost_*` columns), `habit_events`, `good_habits` (+`weekly_target`), `good_habit_logs` (unique `good_habit_id`+`day_index`), `events` (+`source`, `external_id`, `external_updated_at`, `all_day`; unique `source`+`external_id`), `coach_conversations`, `coach_messages` (+`conversation_id`), `preferences`. The first five also have `sync_id`, `updated_at`, `deleted_at` and `dirty`. `MIGRATION_1_2` … `MIGRATION_5_6` are hand-written. No destructive fallback.
+Persistence: Room **v13** (v7 coach visuals, v8 habit theme and water goal, v9 good-habit reminder columns, v10 hide name, v11 weekly days, v12 reminder interval, v13 `sort_order` on `habits` and `good_habits` for drag-to-reorder, saved through `HabitOrderRepository`) — tables `habits` (+`color_argb`, + `hide_name_outside`, + the money tracker's `cost_*` columns), `habit_events`, `good_habits` (+`weekly_target`), `good_habit_logs` (unique `good_habit_id`+`day_index`), `events` (+`source`, `external_id`, `external_updated_at`, `all_day`; unique `source`+`external_id`), `coach_conversations`, `coach_messages` (+`conversation_id`), `preferences`. The first five also have `sync_id`, `updated_at`, `deleted_at` and `dirty`. `MIGRATION_1_2` … `MIGRATION_5_6` are hand-written. No destructive fallback.
 
 ## Accounts and cloud sync
 

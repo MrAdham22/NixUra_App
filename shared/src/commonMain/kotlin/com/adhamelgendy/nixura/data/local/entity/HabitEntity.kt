@@ -32,4 +32,6 @@ data class HabitEntity(
     @ColumnInfo(name = "cost_per_day_in_packs") val costPerDayInPacks: Boolean? = null,
     // "Hide name outside the app" (v10).
     @ColumnInfo(name = "hide_name_outside", defaultValue = "0") val hideNameOutside: Boolean = false,
+    /** Place on the Quit tab, set by long-press dragging (v13). Lower first; ties fall back to creation order. */
+    @ColumnInfo(name = "sort_order", defaultValue = "0") val sortOrder: Int = 0,
 )
