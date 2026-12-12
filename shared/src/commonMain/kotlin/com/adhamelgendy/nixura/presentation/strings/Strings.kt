@@ -699,7 +699,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val homeStartBuild: String = "A habit to build"
     open val homeStartEvent: String = "An event to count down to"
     open val homeThought: String = "Today's thought"
-    open val homeToday: String = "Today"
+    open val homeThisWeek: String = "This week"
+    open val momentumCaption: String = "Breaking free and Discipline together"
 
     // Custom habits
     open val customHabitPill: String = "+ Write my own"

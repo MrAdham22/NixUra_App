@@ -716,7 +716,8 @@ object ArabicStrings : Strings() {
     override val homeStartBuild: String = "عادة تبنيها"
     override val homeStartEvent: String = "مناسبة تعدّ لها الأيام"
     override val homeThought: String = "فكرة اليوم"
-    override val homeToday: String = "اليوم"
+    override val homeThisWeek: String = "هذا الأسبوع"
+    override val momentumCaption: String = "التحرّر والانضباط معًا"
 
     // Custom habits
     override val customHabitPill: String = "+ اكتب عادتي"
