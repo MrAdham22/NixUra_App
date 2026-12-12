@@ -66,8 +66,6 @@ import com.adhamelgendy.nixura.presentation.components.CounterBlocks
 import com.adhamelgendy.nixura.presentation.components.ConfirmDialog
 import com.adhamelgendy.nixura.presentation.components.ErrorBanner
 import com.adhamelgendy.nixura.presentation.components.GlyphBadge
-import com.adhamelgendy.nixura.presentation.components.AddToHomeScreenButton
-import com.adhamelgendy.nixura.domain.widget.WidgetKind
 import com.adhamelgendy.nixura.presentation.components.NixButton
 import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
 import com.adhamelgendy.nixura.presentation.components.NixCard
@@ -212,9 +210,6 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
 
         NixButton(s.recordRelapse, { confirmRelapse = true }, style = NixButtonStyle.Danger, icon = NixIcon.Reset, modifier = Modifier.fillMaxWidth())
         Text(s.relapseHint, style = NixType.Smaller, color = c.textMuted)
-
-        // An extra, so it comes after the habit itself.
-        AddToHomeScreenButton(WidgetKind.QUIT_COUNTER, model.habitId)
     }
 
     if (clearInfo && model != null) {

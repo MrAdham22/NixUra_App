@@ -273,3 +273,6 @@ with `MonthGrid` (new shared month header + grid in `presentation/components`) a
 `NixColors.slip` (plum dark / rose light), days before tracking began inactive, today marked; month arrows from the
 tracking-start month to now; a tapped marked day opens a sheet with every slip's time (`formatClockMinutes`) under the
 date (`formatDate`). Strings `slipsThisMonth`, `slipsOnDay`, `slipLegend`, `slipDayHint` (English + Arabic).
+
+The "Add to Home screen" button at the bottom of the quit and good habit detail screens was removed the same day (owner
+request): the card's long-press / ⋯ sheet already offers it. The event edit screen keeps its button.

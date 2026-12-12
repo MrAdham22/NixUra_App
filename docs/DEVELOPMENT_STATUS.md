@@ -16,6 +16,8 @@
   `:androidApp:assembleDebug` pass on Windows; installed on the Pixel_10_Pro emulator, calendar and day sheet seen in
   English, dark theme.
 - **Not verified:** Arabic/RTL and light theme not looked at on screen; not on the owner's phone; iOS not built.
+- **Also (owner request):** the "Add to Home screen" button at the bottom of the quit and good habit detail screens is
+  gone; the card's long-press / ⋯ sheet already has it. The event edit screen keeps its button.
 - **Follow-up:** `MonthCalendar` (good habits, `HabitComponents.kt`) still draws its own header and grid; it can switch
   to `MonthGrid` once the parallel Home/Profile session is done with that file.
 
