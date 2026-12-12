@@ -33,6 +33,7 @@ Owner-approved fixes 1-4, 5a and quit link option A (critique score before: 27/4
 - **Empty state:** ghost "Import from a calendar" → Settings > Calendars (`EmptyState` gained an optional secondary action).
 - **Quit link (option A):** the next event's card shows "By then: N days clear of <habit>" from `domain/calculator/StreakAtTimeCalculator` (app only; widgets, notifications and shares untouched). No Room change.
 - **Verification:** `:shared:testAndroidHostTest` (1050 tests, new: `BackGuardTest`, `EventFormDraftTest`, `StreakAtTimeCalculatorTest`, `EventTimelineBuilderTest`) and `:androidApp:assembleDebug` pass. **Not checked on the emulator or a phone yet:** the shared emulator's database is at Room v13 from another branch, so this v12 branch cannot be installed there without clearing data; it goes into the lead session's combined build for the dark/light screen check. iOS not compiled (needs macOS): unverified.
+- **Owner change after the merge:** later events keep their category theme (gradient, edge, glow from `eventCardLook`) at the compact row size, instead of a plain row with a colour bar. Checked on the emulator.
 - **Merged 2026-12-12** into the combined build: its route-scoped Back guard was replaced by the shared `Navigator.setBackGuard` / `clearBackGuard` / `userBack` (the Quit and Build forms use it); `BackGuard` composable kept as a thin wrapper, `BackGuardTest` rewritten for it. Checked on the emulator after the merge (see below).
 
 ## Home fixes from the critique (2026-12-12)

@@ -917,8 +917,9 @@ fun EventCard(
 }
 
 /**
- * An event after the next one, or a past one: one compact row (~72dp) instead of a full card. Category reads from a
- * start-edge bar, the badge and its glyph (never colour alone). Upcoming rows end with "18 days / to go".
+ * An event after the next one, or a past one: one compact row (~72dp) instead of a full card, in the same themed look
+ * as [EventCard] (category gradient, edge and glow from [eventCardLook]), only smaller. Category also reads from the
+ * badge glyph (never colour alone). Upcoming rows end with "18 days / to go".
  */
 @Composable
 fun EventCompactRow(
@@ -929,23 +930,37 @@ fun EventCompactRow(
     /** "to go" under [endValue]; null for past rows. */
     endCaption: String?,
     onClick: () -> Unit,
+    nowMillis: Long,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
     val s = LocalStrings.current
     val c = Nix.colors
     val passed = endCaption == null
-    val tint = eventCategoryColor(event.category).let { if (passed) it.copy(alpha = 0.55f) else it }
+    val daysLeft = (event.targetAtEpochMillis - nowMillis).milliseconds.inWholeMinutes / (24f * 60f)
+    val look = eventCardLook(event.category, daysLeft, passed, c.surface, c.isDark)
+    val tint = if (passed) look.accent.copy(alpha = 0.55f) else look.accent
+    val shape = RoundedCornerShape(18.dp)
     NixCard(
         modifier.fillMaxWidth(),
         onClick = onClick,
         onLongClick = onLongClick,
         padding = PaddingValues(0.dp),
         shapeRadius = 18.dp,
+        borderColor = look.edge,
+        lift = if (passed) Color.Black else look.glow,
+        frosted = true,
+        paint = Modifier.clip(shape).drawWithCache {
+            val fill = Brush.linearGradient(listOf(look.start, look.end), Offset.Zero, Offset(size.width, size.height))
+            val glow = Brush.radialGradient(listOf(look.glow, Color.Transparent), center = Offset(size.width * 0.95f, 0f), radius = size.maxDimension * 0.5f)
+            onDrawBehind {
+                drawRect(fill)
+                drawRect(glow)
+            }
+        },
     ) {
         Row(Modifier.height(IntrinsicSize.Min).heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(3.dp).fillMaxHeight().background(tint))
-            Spacer(Modifier.width(13.dp))
+            Spacer(Modifier.width(16.dp))
             GlyphBadge(eventCategoryIcon(event.category), tint, tint.copy(alpha = 0.16f), size = 34.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).padding(vertical = 12.dp)) {

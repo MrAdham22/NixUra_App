@@ -97,6 +97,7 @@ fun EventsScreen(navigator: Navigator) {
             },
             endCaption = if (passed) null else if (daysLeft == 0L) "" else s.eventToGo,
             onClick = { navigator.push(Route.EventForm(event.id)) },
+            nowMillis = now,
             onLongClick = { openOptions(event) },
         )
     }
