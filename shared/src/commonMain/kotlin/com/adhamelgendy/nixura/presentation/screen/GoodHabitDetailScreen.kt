@@ -10,8 +10,6 @@ import com.adhamelgendy.nixura.domain.recognition.PrayerHabitDetector
 import com.adhamelgendy.nixura.presentation.components.GoodHabitButton
 import com.adhamelgendy.nixura.presentation.components.PrayerBeads
 import com.adhamelgendy.nixura.presentation.components.MAX_PRAYER_BEADS
-import com.adhamelgendy.nixura.domain.widget.WidgetKind
-import com.adhamelgendy.nixura.presentation.components.AddToHomeScreenButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -225,8 +223,5 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
                 Text(s.editPastHint, style = NixType.Small, color = c.textMuted)
             }
         }
-
-        // An extra, so it comes after the habit itself.
-        AddToHomeScreenButton(WidgetKind.GOOD_QUICK_LOG, habit.id)
     }
 }

@@ -23,6 +23,11 @@ data class NixColors(
     val positive: Color,
     val positiveSoft: Color,
     val danger: Color,
+    /**
+     * A recorded slip on the relapse calendar: a warm plum/rose from the ramp, never alarm red. It is the ramp colour
+     * next to the action colour, so it never equals `accent` (plum in dark, rose in light).
+     */
+    val slip: Color,
     /** Liquid fill of water habits: lighter surface → deeper body. Cool blue that sits well on navy and on white. */
     val water: Color,
     val waterDeep: Color,
@@ -44,6 +49,7 @@ val DarkNixColors = NixColors(
     positive = Color(0xFF4CC38A),
     positiveSoft = Color(0xFF4CC38A).copy(alpha = 0.18f),
     danger = Color(0xFFFF6B6B),
+    slip = NixUraPalette.Plum,
     water = Color(0xFF5BB6EC),
     waterDeep = Color(0xFF2B64B0),
 )
@@ -64,6 +70,7 @@ val LightNixColors = NixColors(
     positive = Color(0xFF2F9E6B),
     positiveSoft = Color(0xFF2F9E6B).copy(alpha = 0.16f),
     danger = Color(0xFFB3261E),
+    slip = NixUraPalette.Rose,
     water = Color(0xFF7CC8F2),
     waterDeep = Color(0xFF2E78C4),
 )

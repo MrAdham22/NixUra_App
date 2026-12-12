@@ -19,6 +19,7 @@ colors:
   on-accent: "#FFF7F5"
   positive: "#4CC38A"
   danger: "#FF6B6B"
+  slip: "#862549"
   water: "#5BB6EC"
   water-deep: "#2B64B0"
   light-background: "#FBF8F6"
@@ -29,6 +30,7 @@ colors:
   light-accent-warm: "#D9772B"
   light-positive: "#2F9E6B"
   light-danger: "#B3261E"
+  light-slip: "#AE445A"
   prayer-gold-light: "#FBE9B0"
   prayer-gold: "#E3B24C"
   prayer-gold-deep: "#B07D1E"
@@ -233,6 +235,7 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 - **Done Green** (`positive`, `light-positive`): good-habit progress and done days. Its soft form is the same green at 16 to 18%.
 - **Emerald** (`EmeraldDeep` `#0F5A42`, `EmeraldMid` `#1B7F5B`, `EmeraldLight` `#248A61`, in `GoodFillColors.kt`): the plain good-habit card. It is a diagonal gradient with a corner glow, like the quit cards (lit from within), deepening from the surface as today's count grows and ending on deep emerald with warm-white text. Text takes the ink that reads best on the whole gradient (`GoodFillContrastTest`). Done Green stays for small marks (progress bars, the "Today" bar, unfinished day squares). Water and prayer cards keep their own looks.
 - **Alert Red** (`danger`, `light-danger`): errors and destructive buttons only.
+- **Slip Plum** (`slip` = plum in dark, `light-slip` = rose in light; `NixColors.slip`): days with a recorded relapse on the quit-habit calendar and the clock badges in its day sheet. A warm tone from the ramp, never alarm red, so a slip reads as part of the path, not a failure. It is always the ramp colour next to the action colour, so it never looks like a button.
 - **Water Blue** (`water` to `water-deep`): the liquid inside water habits.
 - **Prayer Gold** (`prayer-*`): only the prayer habit's card, buttons and gold wash: a night sky, golden dawn and cream text.
 
@@ -378,6 +381,7 @@ Each category has its own colour (`eventCategoryColor`): Personal rose, Travel w
 ## Calendars and time
 
 - Every week starts on **Saturday** and ends on Friday, in every language: the card week strips (always this week, days still to come dimmed), the month calendar, the date picker, weekly goals, widgets and reminders (owner decision 2026-11-18, replacing Sunday-first from 2026-11-14; one rule: `CivilCalendar.WEEK_START_ISO_DAY`, `weekColumn`, `weekStartOf`, `inWeekOrder`). In right-to-left layouts the grid runs right to left.
+- **Relapse calendar (quit-habit detail, 2026-12-12):** the same month layout (`MonthGrid`, the header and grid `MonthCalendar` uses) and `DaySquare`s. Days with a slip are solid `slip`; clear days stay the quiet raised square; days before tracking began and days to come are inactive (outlined, no fill); today has the usual today border. The header shows "N slips this month"; the previous arrow stops at the month tracking began. Tapping a marked day opens a `NixSheet` with the date and the time of every slip that day, earliest first.
 - **Theme colours on good-habit calendars (2026-11-17):** done days, the week strip and the 7/30-day bars use `HabitThemes.visualFor(theme).accent`: water `#5BB6EC` (dark) / `#2E78C4` (light), prayer warm gold `#F1B451` (dark) / `#B5761A` (light), every other theme Done Green. Partial days are discrete steps toward that colour, with a less → more legend.
 - Progress rings draw at least a short arc (14°) for any value above zero, so a small value never looks like a lone dot; the track alone shows zero.
 - Event countdowns more than a day away show days, hours and minutes (no seconds); past events show one quiet line ("2 days ago").

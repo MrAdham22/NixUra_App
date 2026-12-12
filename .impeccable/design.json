@@ -217,6 +217,13 @@
           "#F8ECEC"
         ]
       },
+      "slip": {
+        "role": "meaning",
+        "displayName": "Slip Plum",
+        "canonical": "#862549",
+        "light": "#AE445A",
+        "note": "Days with a recorded relapse on the quit-habit calendar. Plum in dark, rose in light, so it never equals the action colour."
+      },
       "water": {
         "role": "meaning",
         "displayName": "Water Blue",
