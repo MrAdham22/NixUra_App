@@ -14,6 +14,20 @@ import androidx.compose.foundation.layout.width
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.semantics.Role
+import com.adhamelgendy.nixura.domain.coach.HabitCategory
+import com.adhamelgendy.nixura.domain.time.DayCalculator
+import com.adhamelgendy.nixura.presentation.components.ConfirmDialog
+import com.adhamelgendy.nixura.presentation.habits.duplicateQuitHabit
+import com.adhamelgendy.nixura.presentation.util.forDisplay
+import com.adhamelgendy.nixura.presentation.util.formatDateTime
+import kotlin.time.Duration.Companion.hours
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,6 +94,7 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
     val recognizer = koinInject<HabitRecognizer>()
     val handoff = koinInject<HabitNameHandoff>()
     val clock = koinInject<Clock>()
+    val days = koinInject<DayCalculator>()
     val s = LocalStrings.current
     val c = Nix.colors
     val editing = editId != null
@@ -128,7 +143,19 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
     )
     val hoursAgo = if (startChoice < presets.size) presets[startChoice].second else customDays * 24L + customHours
 
-    SubScreen(title = if (editing) s.editHabit else s.newBadHabit, onBack = { navigator.back() }) {
+    val presetLabel = if (startChoice < presets.size) presets[startChoice].first else s.passedAgo(s.durationWords(hoursAgo.hours))
+
+    // "Discard this habit?" when Back would drop a typed name (new habits only; Edit keeps the saved one anyway).
+    var askDiscard by remember { mutableStateOf(false) }
+    val wouldLoseInput = !editing && name.isNotBlank()
+    // Guarded only while there is something to lose, so an empty form still goes straight back.
+    DisposableEffect(navigator, wouldLoseInput) {
+        val guard = { askDiscard = true }
+        if (wouldLoseInput) navigator.setBackGuard(guard)
+        onDispose { navigator.clearBackGuard(guard) }
+    }
+
+    SubScreen(title = if (editing) s.editHabit else s.newBadHabit, onBack = { navigator.userBack() }) {
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
         com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.QUIT, s.formTipQuit, show = !editing)
 
@@ -155,21 +182,70 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
                     },
                     onApplyCorrection = { name = it },
                 )
-            }
-            val category = recognition.category ?: engine.categoryFor(name)
-            NixCard(color = c.accent.copy(alpha = 0.10f), borderColor = c.accent.copy(alpha = 0.35f)) {
-                Text(s.coachUnderstood.uppercase(), style = NixType.Eyebrow, color = c.accent)
-                Spacer(Modifier.height(6.dp))
-                Text(category.label, style = NixType.Heading, color = c.textPrimary)
-                Spacer(Modifier.height(4.dp))
-                Text(category.whyItMatters, style = NixType.Body, color = c.textSecondary)
-                category.milestones.firstOrNull()?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text("${s.firstMilestone}: ${it.title}", style = NixType.SmallStrong, color = c.textSecondary)
+                // Already tracked: say so with a way to it. Never blocks saving (a second card can be on purpose).
+                val duplicate = remember(name, state.habits) {
+                    duplicateQuitHabit(name, state.habits, recognition.confidentCategoryId()) { recognizer.recognize(it).confidentCategoryId() }
                 }
-                category.safetyNote?.let {
-                    Spacer(Modifier.height(10.dp))
-                    Text(it, style = NixType.Small, color = c.accentWarm)
+                if (duplicate != null) {
+                    NixCard(color = c.accentWarm.copy(alpha = 0.10f), borderColor = c.accentWarm.copy(alpha = 0.35f)) {
+                        Text(s.alreadyTrackingQuit(duplicate.name.forDisplay()), style = NixType.Body, color = c.textPrimary)
+                        Spacer(Modifier.height(10.dp))
+                        NixButton(
+                            text = s.openHabitNamed(duplicate.name.forDisplay()),
+                            onClick = {
+                                navigator.back()
+                                navigator.push(Route.BadHabitDetail(duplicate.habitId))
+                            },
+                            style = NixButtonStyle.Secondary,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+            CoachRecognitionCard(recognition.category ?: engine.categoryFor(name))
+        }
+
+        if (!editing) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel(s.lastTimeLabel)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    presets.forEachIndexed { index, (label, _) ->
+                        NixChip(label, selected = startChoice == index, onClick = { startChoice = index })
+                    }
+                    NixChip(s.startCustom, selected = startChoice == presets.size, onClick = { startChoice = presets.size })
+                }
+                if (startChoice == presets.size) {
+                    NixCard {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(s.unitDays, style = NixType.BodyStrong, color = c.textSecondary)
+                                Spacer(Modifier.height(10.dp))
+                                NumberWheel(customDays, 0..MAX_CUSTOM_DAYS, { customDays = it }, s.unitDays)
+                            }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(s.unitHours, style = NixType.BodyStrong, color = c.textSecondary)
+                                Spacer(Modifier.height(10.dp))
+                                NumberWheel(customHours, 0..23, { customHours = it }, s.unitHours, loop = true)
+                            }
+                        }
+                    }
+                }
+                Text(s.lastTimeHint, style = NixType.Small, color = c.textMuted)
+            }
+        } else {
+            // Read only: the start time is not editable here (slips are recorded from the card).
+            val since = state.habits.firstOrNull { it.habitId == editId }
+                ?.let { it.activePeriodStartEpochMillis ?: it.trackingStartEpochMillis }
+            if (since != null) {
+                NixCard(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        NixIconView(NixIcon.Clock, c.textMuted, size = 22.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column {
+                            Text(s.countingSince, style = NixType.Small, color = c.textMuted)
+                            Text(formatDateTime(since, days, s), style = NixType.BodyStrong, color = c.textPrimary)
+                        }
+                    }
                 }
             }
         }
@@ -191,52 +267,29 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
         }
 
         NixCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                NixIconView(if (hideName) NixIcon.EyeOff else NixIcon.Eye, c.accent, size = 22.dp)
-                Spacer(Modifier.width(12.dp))
-                Text(s.hideNameTitle, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                NixSwitch(hideName, { hideName = it })
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(s.hideNameHint, style = NixType.Small, color = c.textMuted)
-            if (hideName) {
-                Spacer(Modifier.height(6.dp))
-                Text(s.hideNameLimits, style = NixType.Small, color = c.textMuted)
-            }
-        }
-
-        if (!editing) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel(s.lastTimeLabel)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    presets.forEachIndexed { index, (label, _) ->
-                        NixChip(label, selected = startChoice == index, onClick = { startChoice = index })
-                    }
-                    NixChip(s.startCustom, selected = startChoice == presets.size, onClick = { startChoice = presets.size })
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Muted: rose is kept for actions (DESIGN.md).
+                    NixIconView(if (hideName) NixIcon.EyeOff else NixIcon.Eye, c.textMuted, size = 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Text(s.hideNameTitle, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    NixSwitch(hideName, { hideName = it })
                 }
-                if (startChoice == presets.size) {
-                    NixCard {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                            androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(s.unitDays, style = NixType.BodyStrong, color = c.textSecondary)
-                                Spacer(Modifier.height(10.dp))
-                                NumberWheel(customDays, 0..MAX_CUSTOM_DAYS, { customDays = it }, s.unitDays)
-                            }
-                            androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(s.unitHours, style = NixType.BodyStrong, color = c.textSecondary)
-                                Spacer(Modifier.height(10.dp))
-                                NumberWheel(customHours, 0..23, { customHours = it }, s.unitHours, loop = true)
-                            }
-                        }
-                    }
+                // Lined up under the title, the same 8 dp apart.
+                Text(s.hideNameHint, style = NixType.Small, color = c.textMuted, modifier = Modifier.padding(start = 34.dp))
+                if (hideName) {
+                    Text(s.hideNameLimits, style = NixType.Small, color = c.textMuted, modifier = Modifier.padding(start = 34.dp))
                 }
-                Text(s.lastTimeHint, style = NixType.Small, color = c.textMuted)
             }
         }
 
         NixButton(
-            text = if (editing) s.saveChanges else s.startTracking,
+            text = when {
+                editing -> s.saveChanges
+                hoursAgo == 0L -> s.startTracking
+                else -> s.startTrackingFrom(presetLabel)
+            },
             onClick = {
                 if (cost.enabled && !cost.isComplete) {
                     showCostErrors = true
@@ -250,6 +303,65 @@ fun BadHabitFormScreen(editId: Long?, navigator: Navigator) {
             enabled = name.isNotBlank(),
             loading = state.isSaving,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+
+    if (askDiscard) {
+        ConfirmDialog(
+            title = s.quitDiscardTitle,
+            message = s.quitDiscardBody,
+            confirmText = s.quitDiscardConfirm,
+            cancelText = s.quitDiscardKeep,
+            onConfirm = {
+                askDiscard = false
+                navigator.back()
+            },
+            onDismiss = { askDiscard = false },
+            danger = true,
+        )
+    }
+}
+
+/** The recognised category only when the recogniser is sure of it (used to spot a habit that is already tracked). */
+private fun HabitRecognition.confidentCategoryId(): String? = category?.id?.takeIf { categoryConfidence >= SWITCH_CONFIDENCE }
+
+/**
+ * "Your coach understood": a quiet, neutral card (rose is for actions). The category, its first milestone and the
+ * safety note (orange) show at once; the longer "why it matters" opens with "More about this".
+ */
+@Composable
+private fun CoachRecognitionCard(category: HabitCategory) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    var expanded by rememberSaveable(category.id) { mutableStateOf(false) }
+    NixCard(Modifier.fillMaxWidth(), padding = PaddingValues(horizontal = 18.dp, vertical = 14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NixIconView(NixIcon.Sparkle, c.textMuted, size = 14.dp)
+            Spacer(Modifier.width(6.dp))
+            Text(s.coachUnderstood.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(category.label, style = NixType.Heading, color = c.textPrimary)
+        category.milestones.firstOrNull()?.let {
+            Spacer(Modifier.height(4.dp))
+            Text("${s.firstMilestone}: ${it.title}", style = NixType.Small, color = c.textSecondary)
+        }
+        category.safetyNote?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(it, style = NixType.Small, color = c.accentWarm)
+        }
+        if (expanded) {
+            Spacer(Modifier.height(8.dp))
+            Text(category.whyItMatters, style = NixType.Body, color = c.textSecondary)
+        }
+        Text(
+            if (expanded) s.coachShowLess else s.coachMoreAbout,
+            style = NixType.SmallStrong,
+            color = c.textSecondary,
+            modifier = Modifier
+                .heightIn(min = 44.dp)
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .wrapContentHeight(Alignment.CenterVertically),
         )
     }
 }
