@@ -61,7 +61,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import com.adhamelgendy.nixura.domain.widget.WidgetKind
 import com.adhamelgendy.nixura.presentation.components.NixIconView
-import com.adhamelgendy.nixura.presentation.components.WeekStrip
 import com.adhamelgendy.nixura.presentation.components.pressable
 import com.adhamelgendy.nixura.presentation.components.rememberAddToHomeAction
 import com.adhamelgendy.nixura.presentation.deletion.SheetAction
@@ -180,31 +179,54 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
             }
         }
 
-        // This week: the days, then the record in one line. The 30-day share waits until the habit is that old.
+        // Stats. Days completed reads "x of y" (y = days so far, today only once it is done) so it explains itself.
+        val ageDays = (state.todayIndex - habit.createdDayIndex + 1).toInt()
+        if (weekly) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatTile(s.statCurrentStreak, s.weeksCount(habit.currentStreak), Modifier.weight(1f), info = s.infoCurrentStreakWeekly)
+                StatTile(s.statBestStreak, s.weeksCount(habit.bestStreak), Modifier.weight(1f), info = s.infoBestStreakWeekly)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatTile(s.statDaysDone, habit.totalTimesDone.toString(), Modifier.weight(1f), info = s.infoDaysDoneWeekly)
+                StatTile(s.statWeeksCompleted, habit.daysCompleted.toString(), Modifier.weight(1f), info = s.infoWeeksCompleted)
+            }
+        } else {
+            val daysSoFar = ageDays - 1 + if (habit.doneToday) 1 else 0
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatTile(s.statCurrentStreak, s.daysCount(habit.currentStreak), Modifier.weight(1f), info = s.infoCurrentStreak)
+                StatTile(s.statBestStreak, s.daysCount(habit.bestStreak), Modifier.weight(1f), info = s.infoBestStreak)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatTile(s.statTotalTimes, habit.totalTimesDone.toString(), Modifier.weight(1f), info = s.infoTotalTimes)
+                StatTile(
+                    s.statDaysCompleted,
+                    if (daysSoFar > 0) s.statOutOf(habit.daysCompleted, daysSoFar) else habit.daysCompleted.toString(),
+                    Modifier.weight(1f), info = s.infoDaysCompleted,
+                )
+            }
+        }
+        // Each share only counts the days the habit has existed, so a short window is named for what it is,
+        // and the 30-day (4-week) share waits until the habit is that old instead of showing a misleading number.
+        val longWindow = if (weekly) 28 else 30
         NixCard {
-            Text(s.thisWeekLabel, style = NixType.BodyStrong, color = c.textSecondary)
-            Spacer(Modifier.height(12.dp))
-            WeekStrip(habit.countsByDay, habit::dayProgress, state.todayIndex, habit.createdDayIndex, doneColor = accent)
-            Spacer(Modifier.height(10.dp))
             Row {
-                if (weekly) {
-                    RecordStat(s.recordStreak, s.weeksCount(habit.currentStreak), s.statCurrentStreak, s.infoCurrentStreakWeekly, Modifier.weight(1f))
-                    RecordStat(s.recordBest, s.weeksCount(habit.bestStreak), s.statBestStreak, s.infoBestStreakWeekly, Modifier.weight(1f))
-                    RecordStat(s.recordWeeksDone, habit.daysCompleted.toString(), s.statWeeksCompleted, s.infoWeeksCompleted, Modifier.weight(1f))
+                Text(if (weekly) s.thisWeekLabel else if (ageDays < 7) s.sinceYouStarted else s.last7Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
+                Text("${(habit.completion7 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
+            }
+            Spacer(Modifier.height(8.dp))
+            // Same colour as a reached day on this habit's calendar.
+            NixProgressBar(habit.completion7, color = accent)
+            Spacer(Modifier.height(14.dp))
+            Row {
+                Text(if (weekly) s.last4Weeks else s.last30Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
+                if (ageDays >= longWindow) {
+                    Text("${(habit.completion30 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
                 } else {
-                    RecordStat(s.recordStreak, s.daysCount(habit.currentStreak), s.statCurrentStreak, s.infoCurrentStreak, Modifier.weight(1f))
-                    RecordStat(s.recordBest, s.daysCount(habit.bestStreak), s.statBestStreak, s.infoBestStreak, Modifier.weight(1f))
-                    RecordStat(s.recordFullDays, habit.daysCompleted.toString(), s.statDaysCompleted, s.infoDaysCompleted, Modifier.weight(1f))
+                    Text(s.shareShowsIn(longWindow - ageDays), style = NixType.Small, color = c.textMuted)
                 }
             }
-            if (state.todayIndex - habit.createdDayIndex + 1 >= if (weekly) 28 else 30) {
-                Spacer(Modifier.height(12.dp))
-                Row {
-                    Text(if (weekly) s.last4Weeks else s.last30Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
-                    Text("${(habit.completion30 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
-                }
+            if (ageDays >= longWindow) {
                 Spacer(Modifier.height(8.dp))
-                // Same colour as a reached day on this habit's calendar.
                 NixProgressBar(habit.completion30, color = accent)
             }
         }
