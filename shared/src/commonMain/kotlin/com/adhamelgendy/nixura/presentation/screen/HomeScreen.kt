@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -165,15 +166,16 @@ fun HomeScreen(navigator: Navigator) {
         if (phase != HomePhase.Loading) androidx.compose.runtime.LaunchedEffect(Unit) { firstContent.contentShown() }
         val shown: HomePhase? = if (phase != HomePhase.Loading) phase else HomePhase.Loading.takeIf { showSkeleton }
         Crossfade(shown, animationSpec = tween(if (reducedMotion) 0 else 260), label = "homeContent") { current ->
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            // Sections sit 16dp apart; a label stays close to its own cards (4dp: the See-all link already brings
+            // ~14dp of touch padding), so each label reads as belonging to what is under it (owner, 2026-12-12).
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 when (current) {
                     null -> Unit
                     HomePhase.Loading -> HomeSkeleton()
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
                         val quittingBlock: @Composable () -> Unit = {
-                            if (habits.habits.isNotEmpty()) {
-                                SectionLabel(s.quittingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.BadHabits) }) }
+                            if (habits.habits.isNotEmpty()) HomeSection({ SectionLabel(s.quittingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.BadHabits) }) } }) {
                                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                     habits.habits.take(MAX_QUIT_ROWS).forEach {
                                         QuitHabitRow(
@@ -190,8 +192,7 @@ fun HomeScreen(navigator: Navigator) {
 
                         // New rewards play as their own moment (a notification, or on opening the app), not on this card.
                         // Discipline is a 7-day score, so the card is labelled "This week" (owner choice); the habit list below is "Building".
-                        SectionLabel(s.homeThisWeek)
-                        ProgressCard(stats, onOpen = { scoreSheet = it })
+                        HomeSection({ SectionLabel(s.homeThisWeek) }, gap = 10.dp) { ProgressCard(stats, onOpen = { scoreSheet = it }) }
 
                         // The coach's one-line read of the scores sits right under them.
                         coach.insight?.let { insight ->
@@ -222,8 +223,7 @@ fun HomeScreen(navigator: Navigator) {
                             onSayIt = voiceVm::open,
                         )
 
-                        if (good.habits.isNotEmpty()) {
-                            SectionLabel(s.buildingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.GoodHabits) }) }
+                        if (good.habits.isNotEmpty()) HomeSection({ SectionLabel(s.buildingSection) { SeeAllLink(onClick = { navigator.selectTab(Route.GoodHabits) }) } }) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 good.habits.take(MAX_TODAY_ROWS).forEach { habit ->
                                     TodayRow(
@@ -238,8 +238,7 @@ fun HomeScreen(navigator: Navigator) {
 
                         if (!quittingFirst) quittingBlock()
 
-                        if (nextEvent != null) {
-                            SectionLabel(s.nextEventSection) { SeeAllLink(onClick = { navigator.selectTab(Route.Events) }) }
+                        if (nextEvent != null) HomeSection({ SectionLabel(s.nextEventSection) { SeeAllLink(onClick = { navigator.selectTab(Route.Events) }) } }) {
                             EventCard(
                                 nextEvent, now, formatDateTime(nextEvent.targetAtEpochMillis, days, s),
                                 onClick = { navigator.push(Route.EventForm(nextEvent.id)) },
@@ -424,3 +423,23 @@ private fun TodayRow(habit: GoodHabitUi, onOpen: () -> Unit, onPlus: () -> Unit,
 
 /** Quit habits shown on Home as short rows; the Quit tab has them all as full cards. */
 private const val MAX_QUIT_ROWS = 3
+
+/**
+ * A Home section: its label close to its own content ([gap]), apart from the next section. A label with a See-all
+ * link is 48dp tall for the touch target; up to 12dp of that is trimmed from the top and bottom of the layout (the
+ * link is still drawn and tapped at full size, it only overlaps the free space), so the label sits as close to its
+ * cards as one without a link.
+ */
+@Composable
+private fun HomeSection(label: @Composable () -> Unit, gap: androidx.compose.ui.unit.Dp = 4.dp, content: @Composable () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Box(
+            Modifier.layout { measurable, constraints ->
+                val placeable = measurable.measure(constraints)
+                val trim = ((placeable.height - 24.dp.roundToPx()) / 2).coerceIn(0, 12.dp.roundToPx())
+                layout(placeable.width, placeable.height - 2 * trim) { placeable.place(0, -trim) }
+            },
+        ) { label() }
+        content()
+    }
+}

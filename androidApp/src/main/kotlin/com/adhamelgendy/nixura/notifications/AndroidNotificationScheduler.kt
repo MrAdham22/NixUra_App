@@ -90,6 +90,7 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
     /** Arms every item and the one hand-off wake-up (see [NotificationArming.ALARM_CLOCK_LEAD_MILLIS]). */
     private fun arm(items: List<PlannedNotification>, now: Long) {
         val exact = AndroidNotificationPermission.canScheduleExactAlarms(appContext)
+        prefs.edit().putBoolean(KEY_ARMED_EXACT, exact).apply()
         items.forEach { schedule(it, now, exact) }
         val wake = handOffIntent()
         // Only on-time items need the hand-off; flexible ones are never alarm clocks.
@@ -103,6 +104,16 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, handOffAt, wake)
             }
         }
+    }
+
+    /**
+     * Self-repair, called when the app comes to the front: if exact alarms were allowed or taken away since the plan
+     * was armed, arm it again. The system's "permission changed" broadcast is enough on most phones, but ColorOS can
+     * hold it while the app sleeps (seen 2026-12-12: switched on in Settings, reminders stayed inexact until a restart).
+     */
+    fun rearmIfExactAccessChanged() = synchronized(LOCK) {
+        val exact = AndroidNotificationPermission.canScheduleExactAlarms(appContext)
+        if (prefs.contains(KEY_ARMED_EXACT) && prefs.getBoolean(KEY_ARMED_EXACT, exact) != exact) restoreFromStorage()
     }
 
     /** The plan as last armed (the receiver checks a late nudge against the ones after it). */
@@ -183,6 +194,7 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
         const val PREFS = "nixura_notifications"
         const val KEY_PLAN = "plan"
         const val KEY_DELIVERED = "delivered"
+        const val KEY_ARMED_EXACT = "armed_exact"
         const val HAND_OFF_REQUEST = 0x4E58 // fixed: one hand-off wake-up for the whole plan
 
         /** One lock for every instance: the receivers create their own scheduler next to the app's Koin one. */

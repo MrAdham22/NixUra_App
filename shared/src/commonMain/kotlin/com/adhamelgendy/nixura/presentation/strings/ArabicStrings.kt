@@ -168,6 +168,7 @@ object ArabicStrings : Strings() {
     override val infoNextWin: String = "مدة الامتناع تجمع السلاسل الحالية لكل العادات التي تقلع عنها. الأطول هي العادة الممتنع عنها منذ أطول وقت الآن. وفّرت تجمع متتبعات المال، بنفس المبالغ التي على البطاقات."
     override val summaryClearTotal: String = "مدة الامتناع، كل العادات"
     override fun summaryLongest(habit: String, duration: String): String = "الأطول: $habit · $duration"
+    override val summaryLongestLabel: String = "الأطول الآن"
     override fun nextWinLine(habit: String, left: String): String = "$habit · بعد $left"
     override fun nextMilestone(milestone: String, left: String): String = "التالي: $milestone · $left"
     override fun stageOf(stage: Int, count: Int): String = "المرحلة $stage من $count"
@@ -420,7 +421,7 @@ object ArabicStrings : Strings() {
     override val reminderDialogSave: String = "احفظ التذكير"
     override val reminderNotificationsOff: String = "الإشعارات متوقفة، لذا لن تصلك التذكيرات."
     override val reminderOpenSettings: String = "افتح الإعدادات"
-    override val reminderExactOff: String = "المنبّهات الدقيقة متوقفة. ستصلك التذكيرات، لكن قد تتأخر بضع دقائق."
+    override val reminderExactOff: String = "المنبّهات الدقيقة متوقفة، لذلك قد تتأخر التذكيرات حتى ساعة على بعض الهواتف."
     override val reminderAllowExact: String = "اسمح بالمنبّهات الدقيقة"
     override val reminderSaveFailed: String = "تعذّر تحديث التذكير. حاول مرة أخرى."
     override val reminderError: (ReminderError) -> String = {
