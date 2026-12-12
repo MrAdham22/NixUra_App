@@ -261,9 +261,9 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, info: 
     if (open && info != null) InfoSheet(label, value, info, onDismiss = { open = false })
 }
 
-/** One figure of the record line: value over a short label; a tap explains it. */
+/** One figure of a record line (value over a small label); tap for what it means. Shared by both detail screens. */
 @Composable
-private fun RecordStat(label: String, value: String, sheetTitle: String, info: String, modifier: Modifier = Modifier) {
+internal fun RecordStat(label: String, value: String, sheetTitle: String, info: String, modifier: Modifier = Modifier) {
     val c = Nix.colors
     var open by remember { mutableStateOf(false) }
     Column(

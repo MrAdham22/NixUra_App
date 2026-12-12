@@ -560,6 +560,9 @@ fun MonthCalendar(
     onNextMonth: () -> Unit,
     canGoNext: Boolean,
     modifier: Modifier = Modifier,
+    /** The legend's ends; null = "Less" and "More". */
+    legendLess: String? = null,
+    legendMore: String? = null,
 ) {
     val s = LocalStrings.current
     val c = Nix.colors
@@ -606,13 +609,13 @@ fun MonthCalendar(
                 }
             }
         }
-        IntensityLegend(accent)
+        IntensityLegend(accent, less = legendLess, more = legendMore)
     }
 }
 
 /** "Less ▢▢▢▢▢▢ More": the calendar's steps, from nothing to a full day. */
 @Composable
-fun IntensityLegend(accent: Color, modifier: Modifier = Modifier) {
+fun IntensityLegend(accent: Color, modifier: Modifier = Modifier, less: String? = null, more: String? = null) {
     val s = LocalStrings.current
     val c = Nix.colors
     Row(
@@ -620,7 +623,7 @@ fun IntensityLegend(accent: Color, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(s.calendarLess, style = NixType.Small, color = c.textMuted)
+        Text(less ?: s.calendarLess, style = NixType.Small, color = c.textMuted)
         Spacer(Modifier.width(2.dp))
         DayIntensity.legendLevels.forEach { level ->
             val shape = RoundedCornerShape(3.dp)
@@ -631,7 +634,7 @@ fun IntensityLegend(accent: Color, modifier: Modifier = Modifier) {
             )
         }
         Spacer(Modifier.width(2.dp))
-        Text(s.calendarMore, style = NixType.Small, color = c.textMuted)
+        Text(more ?: s.calendarMore, style = NixType.Small, color = c.textMuted)
     }
 }
 

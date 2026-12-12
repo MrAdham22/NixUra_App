@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +55,17 @@ import com.adhamelgendy.nixura.presentation.appearance.HabitThemes
 import com.adhamelgendy.nixura.presentation.goodhabits.water.WaterAddButton
 import com.adhamelgendy.nixura.presentation.goodhabits.water.WaterProgress
 import com.adhamelgendy.nixura.presentation.goodhabits.water.dayProgress
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.adhamelgendy.nixura.domain.widget.WidgetKind
+import com.adhamelgendy.nixura.presentation.components.NixIconView
+import com.adhamelgendy.nixura.presentation.components.pressable
+import com.adhamelgendy.nixura.presentation.components.rememberAddToHomeAction
+import com.adhamelgendy.nixura.presentation.deletion.SheetAction
+import com.adhamelgendy.nixura.presentation.goodhabits.reminders.rememberHabitReminders
+import com.adhamelgendy.nixura.presentation.today.rememberTodaySheetAction
 
 @Composable
 fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
@@ -64,6 +76,9 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
     val c = Nix.colors
     val habit = state.habits.firstOrNull { it.id == habitId }
     val deleteFlow = rememberDeleteFlow(onDeleted = { navigator.back() })
+    val reminders = rememberHabitReminders()
+    val todayRows = rememberTodaySheetAction()
+    val addToHome = rememberAddToHomeAction()
 
     val todayCivil = CivilCalendar.civilFromDayIndex(state.todayIndex)
     // months since year 0, so it survives rotation as a single Int
@@ -80,7 +95,18 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
             if (habit != null) {
                 NixIconButton(NixIcon.Pencil, { navigator.push(Route.GoodHabitForm(habitId)) }, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
-                NixIconButton(NixIcon.Trash, { deleteFlow.confirm(DeletableItem.GoodHabit(habit.id), habit.name) }, size = 40.dp, tint = c.danger)
+                // The card's long-press sheet (Edit, Reminders, Today, Add to Home screen, Delete), so both detail screens share one header.
+                NixIconButton(NixIcon.More, {
+                    deleteFlow.open(
+                        DeletableItem.GoodHabit(habit.id),
+                        habit.name,
+                        listOf(SheetAction(s.editHabit, NixIcon.Pencil) { navigator.push(Route.GoodHabitForm(habit.id)) }) + listOfNotNull(
+                            reminders.sheetAction(habit.id),
+                            todayRows?.sheetAction(habit.id),
+                            addToHome?.let { pin -> SheetAction(s.widgetAddToHome, NixIcon.Home) { pin(WidgetKind.GOOD_QUICK_LOG, habit.id) } },
+                        ),
+                    )
+                }, size = 40.dp)
             }
         },
     ) {
@@ -139,7 +165,22 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
             }
         }
 
-        // Stats
+        // When it reminds you; tap to change it.
+        reminders.rowText(habit.id)?.let { text ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(14.dp))
+                    .pressable(pressedScale = 0.98f) { reminders.openFor(habit.id) }.padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                NixIconView(NixIcon.Bell, tint = c.textMuted, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(text, style = NixType.Small, color = c.textSecondary, modifier = Modifier.weight(1f))
+                NixIconView(NixIcon.Chevron, tint = c.textMuted, modifier = Modifier.size(16.dp))
+            }
+        }
+
+        // Stats. Days completed reads "x of y" (y = days so far, today only once it is done) so it explains itself.
+        val ageDays = (state.todayIndex - habit.createdDayIndex + 1).toInt()
         if (weekly) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(s.statCurrentStreak, s.weeksCount(habit.currentStreak), Modifier.weight(1f), info = s.infoCurrentStreakWeekly)
@@ -150,18 +191,26 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
                 StatTile(s.statWeeksCompleted, habit.daysCompleted.toString(), Modifier.weight(1f), info = s.infoWeeksCompleted)
             }
         } else {
+            val daysSoFar = ageDays - 1 + if (habit.doneToday) 1 else 0
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(s.statCurrentStreak, s.daysCount(habit.currentStreak), Modifier.weight(1f), info = s.infoCurrentStreak)
                 StatTile(s.statBestStreak, s.daysCount(habit.bestStreak), Modifier.weight(1f), info = s.infoBestStreak)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile(s.statTotalTimes, habit.totalTimesDone.toString(), Modifier.weight(1f), info = s.infoTotalTimes)
-                StatTile(s.statDaysCompleted, habit.daysCompleted.toString(), Modifier.weight(1f), info = s.infoDaysCompleted)
+                StatTile(
+                    s.statDaysCompleted,
+                    if (daysSoFar > 0) s.statOutOf(habit.daysCompleted, daysSoFar) else habit.daysCompleted.toString(),
+                    Modifier.weight(1f), info = s.infoDaysCompleted,
+                )
             }
         }
+        // Each share only counts the days the habit has existed, so a short window is named for what it is,
+        // and the 30-day (4-week) share waits until the habit is that old instead of showing a misleading number.
+        val longWindow = if (weekly) 28 else 30
         NixCard {
             Row {
-                Text(if (weekly) s.thisWeekLabel else s.last7Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
+                Text(if (weekly) s.thisWeekLabel else if (ageDays < 7) s.sinceYouStarted else s.last7Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
                 Text("${(habit.completion7 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
             }
             Spacer(Modifier.height(8.dp))
@@ -170,10 +219,16 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
             Spacer(Modifier.height(14.dp))
             Row {
                 Text(if (weekly) s.last4Weeks else s.last30Days, style = NixType.BodyStrong, color = c.textSecondary, modifier = Modifier.weight(1f))
-                Text("${(habit.completion30 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
+                if (ageDays >= longWindow) {
+                    Text("${(habit.completion30 * 100).toInt()}%", style = NixType.BodyStrong, color = c.textPrimary)
+                } else {
+                    Text(s.shareShowsIn(longWindow - ageDays), style = NixType.Small, color = c.textMuted)
+                }
             }
-            Spacer(Modifier.height(8.dp))
-            NixProgressBar(habit.completion30, color = accent)
+            if (ageDays >= longWindow) {
+                Spacer(Modifier.height(8.dp))
+                NixProgressBar(habit.completion30, color = accent)
+            }
         }
 
         // Calendar
@@ -193,6 +248,8 @@ fun GoodHabitDetailScreen(habitId: Long, navigator: Navigator) {
                     onPrevMonth = { monthIndex -= 1 },
                     onNextMonth = { monthIndex += 1 },
                     canGoNext = monthIndex < currentMonthIndex,
+                    legendLess = if (water != null) s.calendarLessWater else null,
+                    legendMore = if (water != null) s.calendarMoreWater else null,
                 )
             }
             val day = selectedDay
