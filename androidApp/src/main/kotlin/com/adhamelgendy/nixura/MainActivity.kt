@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val navigator = koinInject<Navigator>()
-            BackHandler(enabled = navigator.canGoBack) { navigator.back() }
+            BackHandler(enabled = navigator.canGoBack) { navigator.requestBack() }
             App()
         }
     }
