@@ -4,7 +4,12 @@ data class UserProfile(
     val name: String = "",
     val email: String = "",
     val age: Int? = null,
+    /** Optional (owner decision 2026-12-12: male or female only). Kept on the phone next to age. */
+    val gender: Gender? = null,
 )
+
+/** The user's gender, when they chose to give it. Stored by [name]. */
+enum class Gender { MALE, FEMALE }
 
 data class AppSettings(
     val darkTheme: Boolean = true,

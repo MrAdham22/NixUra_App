@@ -26,6 +26,7 @@ import com.adhamelgendy.nixura.domain.model.EventCategory
 import com.adhamelgendy.nixura.domain.model.GoodHabitLog
 import com.adhamelgendy.nixura.domain.model.GoodHabitWithLogs
 import com.adhamelgendy.nixura.domain.model.UserProfile
+import com.adhamelgendy.nixura.domain.model.Gender
 import com.adhamelgendy.nixura.domain.repository.CoachRepository
 import com.adhamelgendy.nixura.domain.repository.DataMaintenanceRepository
 import com.adhamelgendy.nixura.domain.repository.EventRepository
@@ -222,6 +223,7 @@ class PreferencesRepositoryImpl(
             name = map[KEY_NAME].orEmpty(),
             email = map[KEY_EMAIL].orEmpty(),
             age = map[KEY_AGE]?.toIntOrNull(),
+            gender = map[KEY_GENDER]?.let { v -> Gender.entries.firstOrNull { it.name == v } },
         )
     }
 
@@ -254,6 +256,8 @@ class PreferencesRepositoryImpl(
         )
         val age = profile.age
         if (age == null) dao.delete(KEY_AGE) else dao.upsertAll(listOf(PreferenceEntity(KEY_AGE, age.toString())))
+        val gender = profile.gender
+        if (gender == null) dao.delete(KEY_GENDER) else dao.upsertAll(listOf(PreferenceEntity(KEY_GENDER, gender.name)))
     }
 
     override suspend fun saveSettings(settings: AppSettings) {
@@ -293,6 +297,7 @@ class PreferencesRepositoryImpl(
         const val KEY_NAME = "profile.name"
         const val KEY_EMAIL = "profile.email"
         const val KEY_AGE = "profile.age"
+        const val KEY_GENDER = "profile.gender"
         const val KEY_DARK = "settings.dark"
         const val KEY_FOLLOW_SYSTEM_THEME = "settings.follow_system_theme"
         const val KEY_LANGUAGE = "settings.language"

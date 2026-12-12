@@ -2,6 +2,14 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Profile "Trends", gender, Home labels, sunrise mic (2026-12-12)
+
+- **Profile:** compact header (ring avatar, name + pencil opens the edit form, "Since <month year>" from the first habit, age, gender, email). "Last 30 days" tiles show each score with a sparkline and the change (▲/▼) over 30 days (`domain/calculator/ProfileTrends`, tested in `ProfileTrendsTest`: scores re-computed every 3 days from history, a habit counts only from its start). Rewards row shows the count earned and "Next reward in N days". "Habits tracked" became "Days with NixUra"; the nearest event section is gone (it lives on Home and Events).
+- **Gender:** optional Male / Female chips next to age in the edit form. Stored in `preferences` under `profile.gender` (no schema change), cleared with the account data, kept local on sign-in merge. Like age it is **not** backed up to the cloud yet. Not used anywhere else yet (planned: Arabic wording and the AI coach context).
+- **Home:** "Today" label above the score card; the good-habit list label is "Building".
+- **Mic:** sunrise gold (orange to light gold) with a soft halo and a navy icon, so it stands apart from the rose log "+" buttons (owner kept those as they are).
+- **Verification:** `:shared:testAndroidHostTest` passes; installed and checked on the emulator signed in (Home, Profile, edit form). Not checked on the phone (none attached), not checked in Arabic.
+
 ## Home: mic in the greeting row, coach thought under the scores (2026-12-12)
 
 - **Mic:** the full-width "Say it, I'll add it" card on Home is gone. A round gradient mic (`VoiceMicButton` in `presentation/voice/VoiceNoteSheet.kt`, 42dp inside a 48dp touch area, read out as "Say it, I'll add it") now sits at the end of the greeting row. It still shows only where voice notes work (`voiceVm.supported`), carries `GuideTarget.Voice` (first-visit tip and Help "Show me"), and is on screen while Home loads or is empty, like the card was. The greeting is now one line with an ellipsis so a long first name cannot push the mic off.

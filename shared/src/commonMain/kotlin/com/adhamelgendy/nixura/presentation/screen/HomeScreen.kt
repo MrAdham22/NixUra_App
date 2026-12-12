@@ -170,6 +170,8 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
                         // New rewards play as their own moment (a notification, or on opening the app), not on this card.
+                        // "Today" heads the day's read (scores and thought); the habit list below is "Building".
+                        SectionLabel(s.homeToday)
                         ProgressCard(stats, onOpen = { scoreSheet = it })
 
                         // The coach's one-line read of the scores sits right under them.
@@ -202,7 +204,7 @@ fun HomeScreen(navigator: Navigator) {
                         )
 
                         if (good.habits.isNotEmpty()) {
-                            SectionLabel(s.homeToday) {
+                            SectionLabel(s.buildingSection) {
                                 Text(s.seeAll, style = NixType.SmallStrong, color = c.accent, modifier = Modifier.pressable { navigator.selectTab(Route.GoodHabits) })
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

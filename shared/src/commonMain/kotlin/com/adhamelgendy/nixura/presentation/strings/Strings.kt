@@ -424,6 +424,13 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val emailLabel: String = "Email"
     open val ageLabel: String = "Age"
     open val ageYears: (Int) -> String = { "$it years old" }
+    open val genderLabel: String = "Gender"
+    open val genderMale: String = "Male"
+    open val genderFemale: String = "Female"
+    open val profileSince: (String) -> String = { "Since $it" }
+    open val profileLast30Days: String = "Last 30 days"
+    open val statDaysWithApp: String = "Days with NixUra"
+    open val infoDaysWithApp: String = "Counted from the day your first habit started, today included."
     open val yourProgress: String = "Your progress"
     open val profileTotals: String = "Totals"
     open val languageHint: String = "Applies right away. The layout turns right-to-left in Arabic."

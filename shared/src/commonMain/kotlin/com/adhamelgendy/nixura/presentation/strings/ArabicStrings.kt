@@ -452,6 +452,13 @@ object ArabicStrings : Strings() {
     override val emailLabel: String = "البريد الإلكتروني"
     override val ageLabel: String = "العمر"
     override val ageYears: (Int) -> String = { "${nYears(it.toLong())} من العمر" }
+    override val genderLabel: String = "النوع"
+    override val genderMale: String = "ذكر"
+    override val genderFemale: String = "أنثى"
+    override val profileSince: (String) -> String = { "منذ $it" }
+    override val profileLast30Days: String = "آخر 30 يومًا"
+    override val statDaysWithApp: String = "أيامك مع NixUra"
+    override val infoDaysWithApp: String = "تُحسب من يوم بدء أول عادة لك، واليوم منها."
     override val yourProgress: String = "تقدّمك"
     override val profileTotals: String = "المجموع"
     override val languageHint: String = "يُطبَّق فورًا، وتصبح الواجهة من اليمين إلى اليسار بالعربية."

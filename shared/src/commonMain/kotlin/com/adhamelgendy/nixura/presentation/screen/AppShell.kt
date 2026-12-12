@@ -300,7 +300,7 @@ fun AppRoot() {
                         signedIn = session is SessionState.SignedIn,
                         voiceAvailable = voiceVm.supported,
                         onFinish = { name, step ->
-                            if (name.isNotBlank()) profileVm.onSave(name, profile.email, profile.age?.toString().orEmpty()) {}
+                            if (name.isNotBlank()) profileVm.onSave(name, profile.email, profile.age?.toString().orEmpty(), profile.gender) {}
                             settingsVm.onGuideFinished()
                             navigator.selectTab(Route.Home)
                             when (step) {
