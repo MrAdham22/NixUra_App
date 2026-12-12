@@ -83,6 +83,8 @@ fun EventRemindersSection(
     onOpenExactAlarmSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenChannelSettings: () -> Unit = onOpenNotificationSettings,
+    /** Reminders added in the Edit form and not saved yet: tagged "Not saved yet" until Save. */
+    unsaved: Set<Long> = emptySet(),
 ) {
     val s = LocalStrings.current
     val c = Nix.colors
@@ -110,6 +112,7 @@ fun EventRemindersSection(
                         label = formatLead(lead, s),
                         detail = describeTrigger(lead)?.let(s.reminderFiresAt) ?: s.reminderPassed,
                         passed = describeTrigger(lead) == null,
+                        notSaved = lead in unsaved,
                         onEdit = { editing = lead },
                         onRemove = { onRemove(lead) },
                     )
@@ -169,13 +172,19 @@ internal fun NoticeCard(message: String, actionText: String, onAction: () -> Uni
 }
 
 @Composable
-private fun ReminderRow(label: String, detail: String, passed: Boolean, onEdit: () -> Unit, onRemove: () -> Unit) {
+private fun ReminderRow(label: String, detail: String, passed: Boolean, notSaved: Boolean, onEdit: () -> Unit, onRemove: () -> Unit) {
     val s = LocalStrings.current
     val c = Nix.colors
     NixCard(padding = PaddingValues(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp), shapeRadius = 18.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(label, style = NixType.BodyStrong, color = if (passed) c.textMuted else c.textPrimary)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(label, style = NixType.BodyStrong, color = if (passed) c.textMuted else c.textPrimary)
+                    if (notSaved) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(s.reminderNotSavedYet.uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
+                    }
+                }
                 Text(detail, style = NixType.Small, color = if (passed) c.accentWarm else c.textMuted)
             }
             // 48dp touch targets (the icon button draws a smaller visible circle inside).
