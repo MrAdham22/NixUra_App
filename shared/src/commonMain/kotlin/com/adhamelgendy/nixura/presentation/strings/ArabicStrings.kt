@@ -234,6 +234,8 @@ object ArabicStrings : Strings() {
     override fun statOutOf(done: Int, total: Int): String = "$done من $total"
     override val sinceYouStarted: String = "منذ أن بدأت"
     override fun shareShowsIn(days: Int): String = "تظهر بعد ${nDays(days.toLong())}"
+    override val moveUp: String = "نقل لأعلى"
+    override val moveDown: String = "نقل لأسفل"
     override val calendarLessWater: String = "ماء أقل"
     override val calendarMoreWater: String = "ماء أكثر"
     override val recordSlips: String = "التعثّر"

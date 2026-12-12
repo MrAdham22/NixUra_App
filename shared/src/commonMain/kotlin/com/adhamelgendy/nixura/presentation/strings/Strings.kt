@@ -210,6 +210,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val calendarLessWater: String = "Less water"
     open val calendarMoreWater: String = "More water"
     open val recordSlips: String = "Slips"
+    open val moveUp: String = "Move up"
+    open val moveDown: String = "Move down"
     open val recordSince: String = "Since"
     open fun timelineEarlierCount(count: Int): String = "+$count"
     open val medicalDisclaimer: String = "General wellbeing information, not medical advice. Talk to a doctor about any health concerns."

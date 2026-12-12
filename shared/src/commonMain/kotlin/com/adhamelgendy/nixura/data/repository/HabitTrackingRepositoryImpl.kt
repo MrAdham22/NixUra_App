@@ -51,6 +51,7 @@ class HabitTrackingRepositoryImpl(
                 createdAtEpochMillis = createdAt,
                 colorArgb = colorArgb,
                 hideNameOutside = hideNameOutside,
+                sortOrder = habitDao.nextSortOrder(),
             ).withCost(cost),
             startEvent = HabitEventEntity(
                 habitId = 0,

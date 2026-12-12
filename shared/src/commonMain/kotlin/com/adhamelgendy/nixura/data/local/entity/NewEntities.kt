@@ -35,6 +35,8 @@ data class GoodHabitEntity(
     @ColumnInfo(name = "weekly_days") val weeklyDays: Int? = null,
     /** Minutes between a habit's repeating reminders (v12). Null = the default for its type. */
     @ColumnInfo(name = "reminder_interval") val reminderInterval: Int? = null,
+    /** Place on the Build tab and Home, set by long-press dragging (v13). Lower first; ties fall back to creation order. */
+    @ColumnInfo(name = "sort_order", defaultValue = "0") val sortOrder: Int = 0,
 )
 
 /** [syncId] is `<good habit sync id>:<day>`, so two devices logging the same day update one row instead of adding two. */

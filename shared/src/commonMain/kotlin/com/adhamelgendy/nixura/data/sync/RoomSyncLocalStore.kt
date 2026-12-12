@@ -33,6 +33,8 @@ internal data class HabitPayload(
     val cost: HabitCostPayload? = null,
     /** "Hide name outside the app" (v10), so a second phone does not show the name. Absent in older records = false. */
     val hideNameOutside: Boolean = false,
+    /** Place on the Quit tab (v13). Absent in older records: keep this phone's place. */
+    val sortOrder: Int? = null,
 )
 
 /** A guest's habit joining the same habit in the account: hidden on either stays hidden. */
@@ -85,6 +87,8 @@ internal data class GoodHabitPayload(
     val weeklyDays: Int? = null,
     /** Minutes between repeating reminders (v12). Absent in records from older builds: the default. */
     val reminderInterval: Int? = null,
+    /** Place on the Build tab (v13). Absent in older records: keep this phone's place. */
+    val sortOrder: Int? = null,
 )
 
 @Serializable
@@ -130,10 +134,10 @@ internal class RoomSyncLocalStore(
         val out = ArrayList<SyncRecord>()
         val room = { limit - out.size }
         dao.dirtyHabits(limit).forEach {
-            out += record(SyncType.Habit, it.syncId, it.updatedAtEpochMillis, it.deletedAtEpochMillis, HabitPayload.serializer(), HabitPayload(it.name, it.createdAtEpochMillis, it.archivedAtEpochMillis, it.colorArgb, it.costPayload(), it.hideNameOutside))
+            out += record(SyncType.Habit, it.syncId, it.updatedAtEpochMillis, it.deletedAtEpochMillis, HabitPayload.serializer(), HabitPayload(it.name, it.createdAtEpochMillis, it.archivedAtEpochMillis, it.colorArgb, it.costPayload(), it.hideNameOutside, it.sortOrder))
         }
         if (room() > 0) dao.dirtyGoodHabits(room()).forEach {
-            out += record(SyncType.GoodHabit, it.syncId, it.updatedAtEpochMillis, it.deletedAtEpochMillis, GoodHabitPayload.serializer(), GoodHabitPayload(it.name, it.dailyTarget, it.colorArgb, it.createdAtEpochMillis, it.archivedAtEpochMillis, it.weeklyTarget, it.theme, it.waterGoalMl, it.waterServingMl, it.waterUnit, it.reminderEnabled, it.reminderTime, it.reminderWindowStart, it.reminderWindowEnd, it.reminderPausedUntil, it.weeklyDays, it.reminderInterval))
+            out += record(SyncType.GoodHabit, it.syncId, it.updatedAtEpochMillis, it.deletedAtEpochMillis, GoodHabitPayload.serializer(), GoodHabitPayload(it.name, it.dailyTarget, it.colorArgb, it.createdAtEpochMillis, it.archivedAtEpochMillis, it.weeklyTarget, it.theme, it.waterGoalMl, it.waterServingMl, it.waterUnit, it.reminderEnabled, it.reminderTime, it.reminderWindowStart, it.reminderWindowEnd, it.reminderPausedUntil, it.weeklyDays, it.reminderInterval, it.sortOrder))
         }
         if (room() > 0) dao.dirtyHabitEvents(room()).forEach {
             val parent = dao.habitById(it.habitId)
@@ -252,7 +256,7 @@ internal class RoomSyncLocalStore(
             }?.copy(syncId = r.id)
         }
         if (existing == null) {
-            if (!r.deleted) dao.insertHabit(HabitEntity(name = p.name, createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, colorArgb = p.colorArgb, hideNameOutside = p.hideNameOutside, syncId = r.id, updatedAtEpochMillis = r.updatedAt, dirty = false).withCostPayload(p.cost))
+            if (!r.deleted) dao.insertHabit(HabitEntity(name = p.name, createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, colorArgb = p.colorArgb, hideNameOutside = p.hideNameOutside, sortOrder = p.sortOrder ?: 0, syncId = r.id, updatedAtEpochMillis = r.updatedAt, dirty = false).withCostPayload(p.cost))
             return
         }
         if (!SyncRules.remoteWins(existing.dirty, existing.updatedAtEpochMillis, r.updatedAt)) {
@@ -262,7 +266,7 @@ internal class RoomSyncLocalStore(
         val hidden = mergedHidden ?: p.hideNameOutside
         val upload = hidden != p.hideNameOutside // hidden only on this phone: the account has to learn it
         val updatedAt = if (upload) maxOf(clock.nowEpochMillis(), r.updatedAt + 1) else r.updatedAt
-        val updated = existing.copy(name = p.name, createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, colorArgb = p.colorArgb, hideNameOutside = hidden, updatedAtEpochMillis = updatedAt, deletedAtEpochMillis = deletedAt(r), dirty = upload).withCostPayload(p.cost)
+        val updated = existing.copy(name = p.name, createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, colorArgb = p.colorArgb, hideNameOutside = hidden, sortOrder = p.sortOrder ?: existing.sortOrder, updatedAtEpochMillis = updatedAt, deletedAtEpochMillis = deletedAt(r), dirty = upload).withCostPayload(p.cost)
         if (updated != existing) dao.updateHabit(updated)
     }
 
@@ -280,11 +284,11 @@ internal class RoomSyncLocalStore(
             }?.copy(syncId = r.id)
         }
         if (existing == null) {
-            if (!r.deleted) dao.insertGoodHabit(GoodHabitEntity(name = p.name, dailyTarget = p.dailyTarget, weeklyTarget = p.weeklyTarget?.coerceIn(1, 7), colorArgb = p.colorArgb, theme = p.theme, waterGoalMl = p.waterGoalMl, waterServingMl = p.waterServingMl, waterUnit = p.waterUnit, reminderEnabled = p.reminderEnabled, reminderTime = p.reminderTime, reminderWindowStart = p.reminderWindowStart, reminderWindowEnd = p.reminderWindowEnd, reminderPausedUntil = p.reminderPausedUntil, reminderInterval = p.reminderInterval, weeklyDays = WeekDays.sanitize(p.weeklyDays), createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, syncId = r.id, updatedAtEpochMillis = r.updatedAt, dirty = false))
+            if (!r.deleted) dao.insertGoodHabit(GoodHabitEntity(name = p.name, dailyTarget = p.dailyTarget, weeklyTarget = p.weeklyTarget?.coerceIn(1, 7), colorArgb = p.colorArgb, theme = p.theme, waterGoalMl = p.waterGoalMl, waterServingMl = p.waterServingMl, waterUnit = p.waterUnit, reminderEnabled = p.reminderEnabled, reminderTime = p.reminderTime, reminderWindowStart = p.reminderWindowStart, reminderWindowEnd = p.reminderWindowEnd, reminderPausedUntil = p.reminderPausedUntil, reminderInterval = p.reminderInterval, weeklyDays = WeekDays.sanitize(p.weeklyDays), createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, sortOrder = p.sortOrder ?: 0, syncId = r.id, updatedAtEpochMillis = r.updatedAt, dirty = false))
             return
         }
         if (!SyncRules.remoteWins(existing.dirty, existing.updatedAtEpochMillis, r.updatedAt)) return
-        val updated = existing.copy(name = p.name, dailyTarget = p.dailyTarget, weeklyTarget = p.weeklyTarget?.coerceIn(1, 7), colorArgb = p.colorArgb, theme = p.theme, waterGoalMl = p.waterGoalMl, waterServingMl = p.waterServingMl, waterUnit = p.waterUnit, reminderEnabled = p.reminderEnabled, reminderTime = p.reminderTime, reminderWindowStart = p.reminderWindowStart, reminderWindowEnd = p.reminderWindowEnd, reminderPausedUntil = p.reminderPausedUntil, reminderInterval = p.reminderInterval, weeklyDays = WeekDays.sanitize(p.weeklyDays), createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, updatedAtEpochMillis = r.updatedAt, deletedAtEpochMillis = deletedAt(r), dirty = false)
+        val updated = existing.copy(name = p.name, dailyTarget = p.dailyTarget, weeklyTarget = p.weeklyTarget?.coerceIn(1, 7), colorArgb = p.colorArgb, theme = p.theme, waterGoalMl = p.waterGoalMl, waterServingMl = p.waterServingMl, waterUnit = p.waterUnit, reminderEnabled = p.reminderEnabled, reminderTime = p.reminderTime, reminderWindowStart = p.reminderWindowStart, reminderWindowEnd = p.reminderWindowEnd, reminderPausedUntil = p.reminderPausedUntil, reminderInterval = p.reminderInterval, weeklyDays = WeekDays.sanitize(p.weeklyDays), createdAtEpochMillis = p.createdAt, archivedAtEpochMillis = p.archivedAt, sortOrder = p.sortOrder ?: existing.sortOrder, updatedAtEpochMillis = r.updatedAt, deletedAtEpochMillis = deletedAt(r), dirty = false)
         if (updated != existing) dao.updateGoodHabit(updated)
     }
 

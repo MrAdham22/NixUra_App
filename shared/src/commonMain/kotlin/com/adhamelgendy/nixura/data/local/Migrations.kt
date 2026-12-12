@@ -195,3 +195,16 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
         connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `reminder_interval` INTEGER")
     }
 }
+
+/**
+ * v13, additive only: the order the user drags cards into on the Quit and Build tabs. Existing rows are numbered in
+ * today's order (created_at, then id), so nothing moves on screen after the update.
+ */
+val MIGRATION_12_13 = object : Migration(12, 13) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `habits` ADD COLUMN `sort_order` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("UPDATE `habits` SET `sort_order` = (SELECT COUNT(*) FROM `habits` AS o WHERE o.`created_at` < `habits`.`created_at` OR (o.`created_at` = `habits`.`created_at` AND o.`id` < `habits`.`id`))")
+        connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `sort_order` INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("UPDATE `good_habits` SET `sort_order` = (SELECT COUNT(*) FROM `good_habits` AS o WHERE o.`created_at` < `good_habits`.`created_at` OR (o.`created_at` = `good_habits`.`created_at` AND o.`id` < `good_habits`.`id`))")
+    }
+}

@@ -1,5 +1,11 @@
 # NixUra — Development Status
 
+## Reorder base and quit detail touches (2026-12-12)
+
+- **Room v13** (owner-approved): `MIGRATION_12_13` adds `sort_order INTEGER NOT NULL DEFAULT 0` to `habits` and `good_habits` and numbers existing rows in the old order (created_at, id), so nothing moves. Lists order by `sort_order, created_at, id`; new habits go last (`nextSortOrder`). Synced as an optional `sortOrder` in both payloads (older records keep the phone's place). Nothing deleted. `tools/room_migration_check.py`: ALL OK. Upgrade checked on the emulator (v12 data kept, order unchanged).
+- `HabitOrderRepository` (domain) + `HabitOrderRepositoryImpl`; `HabitsViewModel.onReorder` / `GoodHabitsViewModel.onReorder`. `presentation/components/ReorderableColumn`: long-press (from the card's own long-press) then drag, swaps past half a neighbour, saves once on release, TalkBack "Move up / Move down". The Quit and Build tabs are wired to it by their own sessions (not yet). Not checked on the phone.
+- Quit detail: the record line (Best · Slips · Since) sits in a quiet card; "a slip is not a failure" shows only under the relapse calendar once a slip exists.
+
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
 ## Good-habit detail redesign from the critique (2026-12-12)
