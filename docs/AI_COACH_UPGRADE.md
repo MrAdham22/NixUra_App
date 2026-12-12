@@ -11,7 +11,7 @@
 > `ApplyCoachActionsUseCase` saves, and an item that breaks a rule (for example an event in the past) is never added
 > until the user fixes it. No change on the Worker: the AI still sends the same action list.
 >
-> **Spoken reminders (2026-12-12, Worker change not deployed yet).** "Kidney medicine 5 times a day, remind me every 3
+> **Spoken reminders (2026-12-12, Worker deployed 2026-12-12).** "Kidney medicine 5 times a day, remind me every 3
 > hours during the day" used to keep the default reminders. The action list now has optional reminder parts, filled only
 > when the user asks to be reminded (English or Arabic): a good habit's `remind` = `{everyHours, from, until, at,
 > timesADay}` and an event's `remindBefore` = minutes before it. The prompt maps "during the day" to 09:00-21:00 (the
@@ -21,6 +21,15 @@
 > at least 2 h; "at 8am and 8pm" = 08:00 to 20:00 every 12 h; "4 times a day" = the window split so 4 fit). The review
 > card shows the result with a bell line ("Reminders every 3 h, 9:00 AM to 9:00 PM", "Reminder: 1 hour before"). Nothing
 > said = no change. Older apps ignore the new fields.
+>
+> **Set reminder times (2026-12-12, Worker deployed 2026-12-12, version `0ceb30d3`).** Owner rules: a bare hour 1-11 with no
+> AM/PM is **PM** ("at 3, 6 and 8" = 15:00, 18:00, 20:00) unless morning / AM / "الصبح" is said; meals follow an
+> Egyptian day (breakfast 09:00, lunch 15:00, dinner 21:00; after = +30 min, before = -30 min; morning 09:00, noon
+> 12:00, before bed 23:00; "morning and night" = 09:00 and 21:00); a plain "remind me" for a habit done N > 1 times a day
+> = N reminders; quit habits get no reminders (the reply says milestone notes come by themselves); event "the morning
+> of" = from 08:00 that day. The app now stores times as **set times** (Room v14) instead of a window + interval, and
+> "N times a day" as N set times spread over the window ("4 times a day" = 9 AM, 1 PM, 5 PM, 9 PM). The review card
+> says "4 reminders · 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM".
 
 Status today: the coach is **offline and rule-based** (`domain/coach/CoachEngine.kt` +
 `HabitKnowledgeBase.kt`). It is free, private and works without internet. It is bound in

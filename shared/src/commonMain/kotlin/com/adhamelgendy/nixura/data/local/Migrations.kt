@@ -200,6 +200,13 @@ val MIGRATION_11_12 = object : Migration(11, 12) {
  * v13, additive only: the order the user drags cards into on the Quit and Build tabs. Existing rows are numbered in
  * today's order (created_at, then id), so nothing moves on screen after the update.
  */
+/** v14: a good habit can be reminded at set times ("at 3, 6 and 8"). Null for every existing habit = every interval, as before. */
+val MIGRATION_13_14 = object : Migration(13, 14) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `good_habits` ADD COLUMN `reminder_times` TEXT")
+    }
+}
+
 val MIGRATION_12_13 = object : Migration(12, 13) {
     override fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE `habits` ADD COLUMN `sort_order` INTEGER NOT NULL DEFAULT 0")

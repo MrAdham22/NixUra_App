@@ -34,7 +34,7 @@ import com.adhamelgendy.nixura.data.local.entity.PreferenceEntity
         CoachMessageEntity::class,
         PreferenceEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
 )
 @ConstructedBy(NixUraDatabaseConstructor::class)

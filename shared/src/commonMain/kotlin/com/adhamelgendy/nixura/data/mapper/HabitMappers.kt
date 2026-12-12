@@ -13,6 +13,7 @@ import com.adhamelgendy.nixura.domain.model.EventCategory
 import com.adhamelgendy.nixura.domain.model.EventSource
 import com.adhamelgendy.nixura.domain.model.GoodHabit
 import com.adhamelgendy.nixura.domain.model.GoodHabitLog
+import com.adhamelgendy.nixura.domain.reminder.HabitReminderRules
 import com.adhamelgendy.nixura.domain.theme.HabitTheme
 import com.adhamelgendy.nixura.domain.theme.WaterGoal
 import com.adhamelgendy.nixura.domain.theme.WaterUnit
@@ -86,6 +87,7 @@ fun GoodHabitEntity.toDomain(theme: HabitTheme): GoodHabit = GoodHabit(
         windowEndMinutes = reminderWindowEnd,
         pausedUntilEpochMillis = reminderPausedUntil,
         intervalMinutes = reminderInterval,
+        timesMinutes = ReminderTimesCodec.decode(reminderTimes),
     ),
     weeklyDays = if (weeklyTarget != null) com.adhamelgendy.nixura.domain.calculator.WeekDays.sanitize(weeklyDays) else null,
 )
@@ -125,3 +127,11 @@ fun encodeReminders(leads: List<Long>): String = leads.distinct().sortedDescendi
 
 fun decodeReminders(raw: String): List<Long> =
     raw.split(',').mapNotNull { it.trim().toLongOrNull() }.filter { it >= 0 }
+
+/** Set reminder times as stored in Room and synced: "540,780". Empty or unreadable = no set times. */
+internal object ReminderTimesCodec {
+    fun encode(times: List<Int>): String? = HabitReminderRules.cleanTimes(times).takeIf { it.isNotEmpty() }?.joinToString(",")
+
+    fun decode(stored: String?): List<Int> =
+        HabitReminderRules.cleanTimes(stored.orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() })
+}

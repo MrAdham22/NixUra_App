@@ -171,7 +171,11 @@ internal class AiCoachClient(private val api: AuthorizedApi) : AiCoachGateway {
             "quit" -> a.name.trim().takeIf { it.isNotEmpty() }?.let { CoachAction.Quit(it.take(60)) }
             "build" -> a.name.trim().takeIf { it.isNotEmpty() }?.let {
                 val week = a.daysPerWeek?.takeIf { d -> d in 1..6 }
-                CoachAction.Build(it.take(80), if (week != null) 1 else a.perDay.coerceIn(1, 99), week, a.remind?.toSettings())
+                val reminder = a.remind?.toSettings()
+                // "Medicine, remind me 4 times a day" heard as once a day: the reminders would stop after the first
+                // dose, so a once-a-day goal grows to the number of set times.
+                val perDay = a.perDay.coerceIn(1, 99).let { n -> if (n == 1 && week == null) maxOf(1, reminder?.timesMinutes?.size ?: 1) else n }
+                CoachAction.Build(it.take(80), if (week != null) 1 else perDay, week, reminder)
             }
             "event" -> {
                 val d = a.date.split('-').mapNotNull { it.toIntOrNull() }

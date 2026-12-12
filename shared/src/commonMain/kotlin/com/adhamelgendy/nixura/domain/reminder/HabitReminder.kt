@@ -13,6 +13,8 @@ import com.adhamelgendy.nixura.domain.time.DayCalculator
  *   before the start is on the next day (14:00 to 02:00). `null` = 09:00 to 21:00.
  * @param intervalMinutes the time between reminders. `null` = the default for the habit's type.
  * @param pausedUntilEpochMillis no reminders for this habit before this moment ("Pause for today", "Pause for 1 week").
+ * @param timesMinutes set times of day (v14, minutes after midnight). Not empty = "At set times": the habit is
+ *   reminded at exactly these times (until today's goal is met) instead of every [intervalMinutes] inside the window.
  */
 data class HabitReminderSettings(
     val enabled: Boolean? = null,
@@ -21,6 +23,7 @@ data class HabitReminderSettings(
     val windowEndMinutes: Int? = null,
     val pausedUntilEpochMillis: Long? = null,
     val intervalMinutes: Int? = null,
+    val timesMinutes: List<Int> = emptyList(),
 )
 
 /** How a habit is reminded. Derived from the habit, never stored. */
@@ -28,10 +31,13 @@ enum class ReminderStrategy {
     /** Theme PRAYER with 5 a day: ~10 min after each prayer starts, for the next unmarked prayer. Needs a location. */
     PRAYER,
 
-    /** Theme WATER, daily: every interval (2 h) inside the window, only while behind pace. */
+    /** Theme WATER, daily, no set times: every interval (2 h) inside the window, only while behind pace. */
     WATER,
 
-    /** Any other daily habit: from the window's start, then every interval after the last log, until today's goal is met. */
+    /**
+     * Any other daily habit: from the window's start, then every interval after the last log, until today's goal is met.
+     * With set times ([HabitReminderRules.setTimesOf]): at those times instead.
+     */
     DAILY_TIME,
 
     /** A weekly habit: like daily, on the days the week's goal is still due, until done that day. */
@@ -69,7 +75,8 @@ object HabitReminderRules {
     fun strategyOf(habit: GoodHabit): ReminderStrategy = when {
         habit.isWeekly -> ReminderStrategy.WEEKLY_TIME
         habit.theme == HabitTheme.PRAYER && habit.dailyTarget == PRAYERS_PER_DAY -> ReminderStrategy.PRAYER
-        habit.theme == HabitTheme.WATER -> ReminderStrategy.WATER
+        // Set times win over water's pacing ("water at 10, 2 and 6"); turning them off brings the pacing back.
+        habit.theme == HabitTheme.WATER && cleanTimes(habit.reminder.timesMinutes).isEmpty() -> ReminderStrategy.WATER
         else -> ReminderStrategy.DAILY_TIME
     }
 
@@ -85,6 +92,28 @@ object HabitReminderRules {
 
     fun defaultIntervalOf(habit: GoodHabit): Int =
         if (strategyOf(habit) == ReminderStrategy.WATER) WATER_INTERVAL_MINUTES else DEFAULT_INTERVAL_MINUTES
+
+    /** True for the habits that can be reminded at set times instead of an interval: all but prayer (it follows the prayers). */
+    fun canUseSetTimes(habit: GoodHabit): Boolean = strategyOf(habit) != ReminderStrategy.PRAYER
+
+    /** The habit's set times of day, earliest first; empty = reminded every interval inside the window. */
+    fun setTimesOf(habit: GoodHabit): List<Int> = if (canUseSetTimes(habit)) cleanTimes(habit.reminder.timesMinutes) else emptyList()
+
+    /** Real times of day only, each once, earliest first, at most [MAX_PER_DAY]. */
+    fun cleanTimes(times: List<Int>): List<Int> = times.filter { it in 0 until MINUTES_PER_DAY }.distinct().sorted().take(MAX_PER_DAY)
+
+    /**
+     * [count] set times spread evenly over [window], its start and end included, to the nearest 5 minutes:
+     * 4 in 09:00 to 21:00 = 09:00, 13:00, 17:00, 21:00. One = the window's start. At most [MAX_PER_DAY].
+     */
+    fun spreadTimes(count: Int, window: IntRange = WINDOW_START_MINUTES..WINDOW_END_MINUTES): List<Int> {
+        val n = count.coerceIn(1, MAX_PER_DAY)
+        if (n == 1) return listOf(window.first % MINUTES_PER_DAY)
+        val length = window.last - window.first
+        return cleanTimes((0 until n).map { i -> roundTo5(window.first + length * i / (n - 1)) % MINUTES_PER_DAY })
+    }
+
+    private fun roundTo5(minutes: Int): Int = (minutes + 2) / 5 * 5
 
     /** The picked interval, or the default for this kind of habit. */
     fun intervalOf(habit: GoodHabit): Int =
@@ -151,14 +180,14 @@ object HabitReminderRules {
      * The sheet shows it, so a slip like 12:00 PM to 2:00 PM for drops every 4 h is seen at once.
      */
     fun tooFewFit(habit: GoodHabit): Int? {
-        if (strategyOf(habit) != ReminderStrategy.DAILY_TIME) return null
+        if (strategyOf(habit) != ReminderStrategy.DAILY_TIME || setTimesOf(habit).isNotEmpty()) return null
         return repeatingSlots(windowOf(habit), intervalOf(habit)).size.takeIf { it < habit.dailyTarget }
     }
 
     /** How far past midnight [habit]'s reminders of one day reach, in minutes; negative when they all end before it. */
     private fun minutesPastMidnight(habit: GoodHabit): Int = when (strategyOf(habit)) {
         ReminderStrategy.PRAYER -> -1
-        else -> windowOf(habit).last - MINUTES_PER_DAY
+        else -> if (setTimesOf(habit).isNotEmpty()) -1 else windowOf(habit).last - MINUTES_PER_DAY
     }
 
     /**

@@ -19,19 +19,30 @@ data class SpokenReminder(
 )
 
 /**
- * Maps a [SpokenReminder] onto the closest [HabitReminderSettings] the app has: an interval of 1 to 12 hours inside a
- * time window of at least 2 hours. Pure, unit-tested.
+ * Maps a [SpokenReminder] onto the closest [HabitReminderSettings] the app has (owner decisions 2026-12-12):
+ * - times said ("at 3, 6 and 8", already 24-hour from the AI) = those set times;
+ * - "N times a day" = N set times spread evenly over the window said (default 09:00 to 21:00), ends included;
+ * - otherwise an interval of 1 to 12 hours inside a time window of at least 2 hours.
+ * Pure, unit-tested.
  */
 object SpokenReminderMapper {
     private const val DAY = 24 * 60
 
     /** `null` when nothing usable was said: the habit keeps today's defaults. */
     fun settingsFor(spoken: SpokenReminder): HabitReminderSettings? {
-        val at = spoken.atMinutes.filter { it in 0 until DAY }.distinct().sorted()
+        val at = HabitReminderRules.cleanTimes(spoken.atMinutes)
         val from = spoken.fromMinutes?.takeIf { it in 0 until DAY }
         val until = spoken.untilMinutes?.takeIf { it in 0 until DAY }
+        if (at.isNotEmpty()) return HabitReminderSettings(enabled = true, timesMinutes = at)
+        val times = spoken.timesADay?.takeIf { it >= 1 }
+        if (times != null && spoken.everyHours == null) {
+            val window = windowOf(from, until, emptyList())
+                ?.let { (start, end) -> start..(if (end <= start) end + DAY else end) }
+                ?: (WINDOW_START_MINUTES..WINDOW_END_MINUTES)
+            return HabitReminderSettings(enabled = true, timesMinutes = HabitReminderRules.spreadTimes(times, window))
+        }
         val window = windowOf(from, until, at)
-        val interval = intervalOf(spoken, at, window)
+        val interval = intervalOf(spoken, window)
         if (window == null && interval == null) return null
         return HabitReminderSettings(
             enabled = true,
@@ -59,15 +70,9 @@ object SpokenReminderMapper {
         }
     }
 
-    private fun intervalOf(spoken: SpokenReminder, at: List<Int>, window: Pair<Int, Int>?): Int? {
+    private fun intervalOf(spoken: SpokenReminder, window: Pair<Int, Int>?): Int? {
         val hours = spoken.everyHours?.let { it * 60 }
-            // "At 8 and 8": the average gap between the times said, to the nearest hour. One time: once a day.
-            ?: when (at.size) {
-                0 -> null
-                1 -> MAX_INTERVAL_MINUTES
-                else -> roundToHour((at.last() - at.first()) / (at.size - 1))
-            }
-            // "Remind me 4 times a day": the window split so that many fit, rounded down to whole hours.
+            // "Every 3 hours, 4 times a day": an interval was said, so the count only shapes the window's length.
             ?: spoken.timesADay?.takeIf { it >= 1 }?.let { n ->
                 if (n == 1) MAX_INTERVAL_MINUTES else floorToHour(lengthOf(window) / (n - 1))
             }
@@ -79,6 +84,5 @@ object SpokenReminderMapper {
         return (end - start + DAY) % DAY
     }
 
-    private fun roundToHour(minutes: Int): Int = (minutes + 30) / 60 * 60
     private fun floorToHour(minutes: Int): Int = minutes / 60 * 60
 }

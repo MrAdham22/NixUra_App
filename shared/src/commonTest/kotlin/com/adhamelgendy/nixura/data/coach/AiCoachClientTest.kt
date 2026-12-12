@@ -122,6 +122,30 @@ class AiCoachClientTest {
         )
     }
 
+    @Test fun spokenTimesAndCountsBecomeSetTimes() = runTest {
+        val t = Recorder {
+            TransportResponse(
+                200,
+                """{"transcript":"medicine 4 times a day; vitamins, remind me at 3, 6 and 8","actions":[
+                    {"type":"build","name":"Medicine","perDay":4,"daysPerWeek":null,"remind":{"timesADay":4}},
+                    {"type":"build","name":"Vitamins","perDay":3,"daysPerWeek":null,"remind":{"at":["20:00","15:00","18:00"]}}],"remaining":{}}""",
+            )
+        }
+        val reply = (assertIs<AiResult.Ok<*>>(client(t).voice(VoiceClip("QUJD", "audio/mp4"), context)).value as com.adhamelgendy.nixura.domain.coach.ai.AiVoiceReply)
+        val times = reply.actions.map { (it as CoachAction.Build).reminder?.timesMinutes }
+        assertEquals(listOf(listOf(540, 780, 1020, 1260), listOf(900, 1080, 1200)), times)
+    }
+
+    @Test fun aOnceADayGoalGrowsToTheSetTimes() = runTest {
+        val t = Recorder {
+            TransportResponse(200, """{"transcript":"medicine, remind me 4 times a day","actions":[
+                {"type":"build","name":"Medicine","perDay":1,"daysPerWeek":null,"remind":{"timesADay":4}},
+                {"type":"build","name":"Read","perDay":1,"daysPerWeek":3,"remind":{"timesADay":2}}],"remaining":{}}""")
+        }
+        val reply = (assertIs<AiResult.Ok<*>>(client(t).voice(VoiceClip("QUJD", "audio/mp4"), context)).value as com.adhamelgendy.nixura.domain.coach.ai.AiVoiceReply)
+        assertEquals(listOf(4, 1), reply.actions.map { (it as CoachAction.Build).perDay }, "a weekly habit keeps 1 a day")
+    }
+
     @Test fun badActionsFromTheServerAreDropped() {
         fun action(type: String, name: String = "", title: String = "", perDay: Int = 1, week: Int? = null, date: String = "", time: String? = null) =
             AiCoachClient.toAction(AiActionDto(type, name, title, perDay, week, date, time))
