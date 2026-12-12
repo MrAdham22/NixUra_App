@@ -64,6 +64,12 @@ From the owner-approved Build tab critique (cards unchanged):
 - Water first pour: the stream starts wide at the top of the screen and narrows as it falls (gravity easing, 520 ms), with a soft glow and a light streak; a larger splash burst when it lands. Bubbles unchanged.
 - Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. On the emulator (English): drag reorder, order kept after an app restart (then put back), header, folding picks, hint, "How many days", water look and pour, strip on water and prayer pages, "Open" to the detail, discard prompt from system Back and the arrow, no prompt once the form is back to its start. **Not checked:** the owner's phone, Arabic/RTL on screen, light theme, TalkBack Move up/down, iOS (no Mac).
 
+## README screenshots refreshed (2026-12-13)
+
+- `docs/screenshots`: 24 screens retaken on the Pixel 10 Pro emulator (version 1.3, clock set to 2:00 PM, status bar in demo mode), plus 7 new ones: `water-detail`, `rewards`, `reward-coins`, `reward-moment` (a real backdated habit's reward moment), `profile`, `guide`, `voice-note`. README gallery updated (new Rewards row; "Coach, voice and widgets"). `welcome`, `sign-in` and `widgets` are still the November pictures (taking them needs signing out or a home-screen widget setup).
+- Not redone: the Play store slides in `docs/store/screenshots` (`tools/make_store_graphics.py` can rebuild them from these).
+- Seen while taking them (not fixed): after cancelling a voice note with Back, taps on the bottom of Home stop working until the app restarts; the Arabic coach welcome shows "days 8" in English; "Today's thought" stays Arabic after switching back to English until the app restarts.
+
 ## Drag-to-reorder: edge scrolling and motion (2026-12-12)
 
 - `ReorderableColumn` rewritten: the held card stays exactly under the finger, lifts with a spring (scale 1.035 + shadow), neighbours glide out of its way (spring) instead of jumping, a light tick on each slot change, and on release it springs into its slot. "Remove animations" turns the slides off.

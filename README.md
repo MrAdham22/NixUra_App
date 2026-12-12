@@ -35,7 +35,7 @@ NixUra helps people **break bad habits**, **build good ones** and **look forward
 
 ## Screenshots
 
-Taken on the Android app (Pixel 9 emulator) on 2026-11-20 with demo data. The widgets picture is from 2026-11-14.
+Taken on the Android app (Pixel 10 Pro emulator) on 2026-12-13 with demo data, version 1.3. The welcome, sign-in and widgets pictures are from November.
 
 ### Your day at a glance
 
@@ -60,15 +60,33 @@ Taken on the Android app (Pixel 9 emulator) on 2026-11-20 with demo data. The wi
     <td align="center" width="33%"><img src="docs/screenshots/event-detail.png" width="240" alt="Event details and reminders" /><br /><sub><b>Event details and reminders</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/slip-support.png" width="240" alt="Support right after a slip" /><br /><sub><b>Support right after a slip</b></sub></td>
   </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/water-detail.png" width="240" alt="Water habit analysis" /><br /><sub><b>Water habit analysis</b></sub></td>
+  </tr>
 </table>
 
-### Coach and widgets
+### Rewards
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/coach.png" width="240" alt="Offline coach" /><br /><sub><b>Offline coach</b></sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/coach-chat.png" width="240" alt="Coach reply with a progress card" /><br /><sub><b>Coach reply with a progress card</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/reward-moment.png" width="240" alt="A reward earned" /><br /><sub><b>A reward earned</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/rewards.png" width="240" alt="Your rewards" /><br /><sub><b>Your rewards</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/reward-coins.png" width="240" alt="Night Journey coins" /><br /><sub><b>Night Journey coins</b></sub></td>
+  </tr>
+</table>
+
+### Coach, voice and widgets
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/coach.png" width="240" alt="AI coach" /><br /><sub><b>AI coach</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/coach-chat.png" width="240" alt="A real AI reply with progress cards" /><br /><sub><b>A real AI reply with progress cards</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/widgets.png" width="240" alt="Android home-screen widgets: event countdown, quit counter with money saved, prayer with its five prayers, water" /><br /><sub><b>Android home-screen widgets</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/voice-note.png" width="240" alt="Say it, and it's added" /><br /><sub><b>Say it, and it's added</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/profile.png" width="240" alt="Profile and 30-day scores" /><br /><sub><b>Profile and 30-day scores</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/guide.png" width="240" alt="How NixUra works (in-app guide)" /><br /><sub><b>How NixUra works (in-app guide)</b></sub></td>
   </tr>
 </table>
 
@@ -77,7 +95,7 @@ Taken on the Android app (Pixel 9 emulator) on 2026-11-20 with demo data. The wi
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/add-quit.png" width="240" alt="New quit habit (name recognised)" /><br /><sub><b>New quit habit (name recognised)</b></sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/add-good.png" width="240" alt="New good habit (N days a week)" /><br /><sub><b>New good habit (N days a week)</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/add-good.png" width="240" alt="New good habit (days a week)" /><br /><sub><b>New good habit (days a week)</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/add-event.png" width="240" alt="New event with reminders" /><br /><sub><b>New event with reminders</b></sub></td>
   </tr>
 </table>
