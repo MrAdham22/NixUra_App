@@ -1,8 +1,8 @@
 package com.adhamelgendy.nixura.presentation.components.themeanim
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,10 +23,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.adhamelgendy.nixura.presentation.platform.rememberDeviceTilt
 import com.adhamelgendy.nixura.presentation.platform.rememberThemeHaptics
+import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * Water: a thin stream pours from the top centre and splashes, the water rises with a moving two-wave surface until
+ * Water: a stream pours from the very top of the screen (wide at the lip, narrowing as it falls faster), lands with a
+ * splash burst, the water rises with a moving two-wave surface until
  * the page is full, then the stream stops and the water comes alive (bubbles, one small fish). A tap on
  * the water sends a ripple; the phone's tilt slopes the surface a little. Leaving the theme drains it.
  * With "remove animations": the water simply stands at its level, still.
@@ -35,6 +37,7 @@ internal object WaterScene : ThemeScene {
 
     private const val BUBBLES = 14
     private const val DROPLETS = 6
+    private const val STREAM_FALL_MS = 520
 
     @Composable
     override fun Content(params: ThemeSceneParams) {
@@ -44,6 +47,8 @@ internal object WaterScene : ThemeScene {
         val streamHead = remember { Animatable(0f) }
         val streamTail = remember { Animatable(0f) }
         val aliveSince = remember { mutableFloatStateOf(-1f) }
+        // Scene time the stream first hit the water, for the landing burst (-1 = not landed this pour).
+        val landedAt = remember { mutableFloatStateOf(-1f) }
         val target = params.fillLevel.coerceIn(0f, 1f)
 
         LaunchedEffect(params.active, params.reducedMotion, target) {
@@ -60,8 +65,11 @@ internal object WaterScene : ThemeScene {
                         aliveSince.floatValue = -1f
                         streamTail.snapTo(0f)
                         streamHead.snapTo(0f)
+                        landedAt.floatValue = -1f
                         haptics.pourStart()
-                        streamHead.animateTo(1f, tween(450, easing = LinearOutSlowInEasing))
+                        // Falling water speeds up: ease in, like gravity.
+                        streamHead.animateTo(1f, tween(STREAM_FALL_MS, easing = FastOutLinearInEasing))
+                        landedAt.floatValue = time.value
                         fill.animateTo(target, tween(2400, easing = FastOutSlowInEasing))
                         haptics.filled()
                         streamTail.animateTo(1f, tween(400))
@@ -94,6 +102,7 @@ internal object WaterScene : ThemeScene {
                 val back = Path()
                 val front = Path()
                 val fish = Path()
+                val stream = Path()
                 val top = Color.White
                 val surfaceTint = if (colors.isDark) 0.40f else 0.26f
                 val depthTint = if (colors.isDark) 0.62f else 0.40f
@@ -129,13 +138,13 @@ internal object WaterScene : ThemeScene {
                         val span = surf - pageTop
                         val headY = pageTop + span * streamHead.value
                         val tailY = pageTop + span * streamTail.value
-                        val width = 4.dp.toPx() + sin(t * 18f) * 0.6.dp.toPx()
-                        drawRect(
-                            Brush.verticalGradient(listOf(colors.water.copy(alpha = 0.55f), colors.water.copy(alpha = 0.9f)), startY = tailY, endY = headY),
-                            topLeft = Offset(cx - width / 2f, tailY),
-                            size = Size(width, (headY - tailY).coerceAtLeast(0f)),
-                        )
-                        if (streamHead.value >= 0.999f) drawSplash(cx, surf, t)
+                        drawStream(stream, cx, tailY, headY, pageTop, span, t, colors.water)
+                        if (streamHead.value >= 0.999f) {
+                            val since = landedAt.floatValue
+                            // A bigger burst the moment it lands, settling to the steady splash.
+                            val burst = if (since < 0f || reduced) 0f else exp(-(t - since) * 3.5f)
+                            drawSplash(cx, surf, t, 1f + 1.4f * burst)
+                        }
                     }
 
                     val since = aliveSince.floatValue
@@ -184,15 +193,52 @@ internal object WaterScene : ThemeScene {
         path.close()
     }
 
-    private fun DrawScope.drawSplash(cx: Float, surf: Float, t: Float) {
-        val unitX = 16.dp.toPx()
-        val unitY = 18.dp.toPx()
+    /**
+     * The falling stream from [tailY] to [headY]: wide at the top of the screen, narrower lower down (it speeds up),
+     * with a soft glow around it and a light streak down one side so it reads as water, not a line.
+     */
+    private fun DrawScope.drawStream(path: Path, cx: Float, tailY: Float, headY: Float, pageTop: Float, span: Float, t: Float, water: Color) {
+        if (headY - tailY <= 0f) return
+        val wobble = sin(t * 18f) * 0.6.dp.toPx()
+        val topW = 11.dp.toPx()
+        val bottomW = 5.dp.toPx()
+        fun widthAt(y: Float) = topW + (bottomW - topW) * ((y - pageTop) / span.coerceAtLeast(1f)).coerceIn(0f, 1f) + wobble
+        val wTail = widthAt(tailY)
+        val wHead = widthAt(headY)
+        path.reset()
+        path.moveTo(cx - wTail / 2f, tailY)
+        path.lineTo(cx + wTail / 2f, tailY)
+        path.lineTo(cx + wHead / 2f, headY)
+        path.lineTo(cx - wHead / 2f, headY)
+        path.close()
+        // Glow, body, then the light streak.
+        drawRect(
+            Brush.horizontalGradient(
+                listOf(Color.Transparent, water.copy(alpha = 0.2f), Color.Transparent),
+                startX = cx - wTail * 1.4f,
+                endX = cx + wTail * 1.4f,
+            ),
+            topLeft = Offset(cx - wTail * 1.4f, tailY),
+            size = Size(wTail * 2.8f, headY - tailY),
+        )
+        drawPath(path, Brush.verticalGradient(listOf(water.copy(alpha = 0.7f), water.copy(alpha = 0.95f)), startY = tailY, endY = headY))
+        drawLine(
+            Color.White.copy(alpha = 0.45f),
+            start = Offset(cx - wTail * 0.18f, tailY),
+            end = Offset(cx - wHead * 0.18f, headY),
+            strokeWidth = 1.4.dp.toPx(),
+        )
+    }
+
+    private fun DrawScope.drawSplash(cx: Float, surf: Float, t: Float, scale: Float = 1f) {
+        val unitX = 16.dp.toPx() * scale
+        val unitY = 18.dp.toPx() * scale
         for (i in 0 until DROPLETS) {
             val d = ThemeAnimMath.droplet(i, t)
             if (d.dy < -0.1f) continue
             drawCircle(Color.White.copy(alpha = 0.7f * d.alpha), radius = 2.2.dp.toPx(), center = Offset(cx + d.dx * unitX, surf - d.dy * unitY))
         }
-        val pulse = 1f + 0.25f * sin(t * 10f)
+        val pulse = (1f + 0.25f * sin(t * 10f)) * scale
         drawOval(
             Color.White.copy(alpha = 0.35f),
             topLeft = Offset(cx - 14.dp.toPx() * pulse, surf - 3.dp.toPx()),

@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,7 +46,7 @@ import com.adhamelgendy.nixura.domain.theme.WaterUnit
 import com.adhamelgendy.nixura.presentation.appearance.HabitThemes
 import com.adhamelgendy.nixura.presentation.components.themeanim.HabitThemeBackdrop
 import com.adhamelgendy.nixura.presentation.goodhabits.form.WaterGoalForm
-import com.adhamelgendy.nixura.presentation.goodhabits.form.WaterGoalSection
+import com.adhamelgendy.nixura.presentation.goodhabits.form.WaterGoalFields
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
 import kotlinx.coroutines.delay
 import com.adhamelgendy.nixura.domain.recognition.HabitNameHandoff
@@ -54,7 +56,17 @@ import com.adhamelgendy.nixura.domain.recognition.PrayerHabitDetector
 import com.adhamelgendy.nixura.presentation.components.PrayerGoldWash
 import com.adhamelgendy.nixura.presentation.components.PrayerWordTransformation
 import com.adhamelgendy.nixura.presentation.theme.PrayerPalette
+import com.adhamelgendy.nixura.presentation.components.ConfirmDialog
 import com.adhamelgendy.nixura.presentation.components.ErrorBanner
+import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
+import com.adhamelgendy.nixura.presentation.components.sky.frostRim
+import com.adhamelgendy.nixura.presentation.theme.withWaterSelections
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import com.adhamelgendy.nixura.presentation.components.NixButton
 import com.adhamelgendy.nixura.presentation.components.PrayerGoldButton
 import com.adhamelgendy.nixura.presentation.components.NixCard
@@ -160,6 +172,33 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
         }
     }
 
+    // Unsaved changes: Back (system or arrow) asks before throwing them away; Save and "Open" leave without asking.
+    val snapshot = listOf(name, target, weekly, daysPerWeek, pickDays, pickedDays, waterGoalMl, waterServingMl, waterUnitKey, remindersOn).joinToString("|")
+    var initialSnapshot by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(loadedEdit) { if (initialSnapshot == null && (!editing || loadedEdit)) initialSnapshot = snapshot }
+    val dirty = initialSnapshot != null && snapshot != initialSnapshot
+    var askDiscard by remember { mutableStateOf(false) }
+    val leave: () -> Unit = { if (dirty) askDiscard = true else navigator.back() }
+    val latestLeave by rememberUpdatedState(leave)
+    DisposableEffect(navigator) {
+        val guard: () -> Unit = { latestLeave() }
+        navigator.setBackGuard(guard)
+        onDispose { navigator.clearBackGuard(guard) }
+    }
+    if (askDiscard) {
+        ConfirmDialog(
+            title = s.formDiscardTitle,
+            message = s.formDiscardBody,
+            confirmText = s.formDiscardConfirm,
+            cancelText = s.formKeepEditing,
+            onConfirm = { askDiscard = false; navigator.back() },
+            onDismiss = { askDiscard = false },
+            danger = true,
+        )
+    }
+    // "Add a second card" on the duplicate strip hides it for that name; the form never blocks a duplicate.
+    var duplicateOkFor by rememberSaveable { mutableStateOf("") }
+
     val reducedMotion = rememberReducedMotion()
     val base = Nix.colors
     val visual = HabitThemes.visualFor(previewed, base)
@@ -174,9 +213,14 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
         fillLevel = if (editing) editFillLevel else 1f,
     ) {
     // In the prayer look, selections (chips, "Every day", the stepper, the cursor) are gold like the gold button,
-    // instead of the app's rose: one world on the page.
-    ProvideNixColors(if (prayer) base.copy(accent = PrayerPalette.Gold, onAccent = PrayerPalette.Night) else base) {
-    SubScreen(title = if (editing) s.editHabit else s.newGoodHabit, onBack = { navigator.back() }) {
+    // instead of the app's rose: one world on the page. The water look does the same in deep water blue.
+    val pageColors = when {
+        prayer -> base.copy(accent = PrayerPalette.Gold, onAccent = PrayerPalette.Night)
+        previewed == HabitTheme.WATER -> base.withWaterSelections()
+        else -> base
+    }
+    ProvideNixColors(pageColors) {
+    SubScreen(title = if (editing) s.editHabit else s.newGoodHabit, onBack = { navigator.userBack() }) {
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
         com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.GOOD, s.formTipGood, show = !editing)
 
@@ -192,8 +236,16 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
         if (prayer) Text(s.prayerHint, style = NixType.Small, color = PrayerPalette.GoldLight)
         // Same name (or a second prayer habit): say so, the user may have meant the one they already have.
         val existing = if (editing) null else state.habits.firstOrNull { it.isSameHabitAs(name) }
-        if (existing != null) {
-            Text(s.alreadyTracking(existing.name.forDisplay()), style = NixType.SmallStrong, color = if (prayer) PrayerPalette.Cream else c.accentWarm)
+        val typedKey = name.trim().lowercase()
+        if (existing != null && duplicateOkFor != typedKey) {
+            DuplicateStrip(
+                name = existing.name.forDisplay(),
+                onOpen = {
+                    navigator.back()
+                    navigator.push(Route.GoodHabitDetail(existing.id))
+                },
+                onAddSecond = { duplicateOkFor = typedKey },
+            )
         }
 
         if (!editing && name.isNotBlank()) {
@@ -212,32 +264,19 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
             )
         }
 
+        // Quick picks fold away once a name is typed (a picked one fills the name, so they fold too).
         AnimatedVisibility(
-            visible = water,
+            visible = !editing && name.isBlank(),
             enter = if (reducedMotion) EnterTransition.None else expandVertically() + fadeIn(),
             exit = if (reducedMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
         ) {
-            WaterGoalSection(
-                form = waterForm,
-                onChange = setWaterForm,
-                cupSizeChanged = editing && savedServingMl != null && savedServingMl != waterServingMl,
-            )
-        }
-
-        if (!editing) {
-            SectionLabel(s.quickPicks, color = if (prayer) PrayerPalette.GoldLight else c.textMuted)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NixChip(
-                    s.customHabitPill,
-                    selected = name.isNotBlank() && s.goodSuggestions.none { it.first == name },
-                    onClick = {
-                        if (s.goodSuggestions.any { it.first == name }) name = ""
-                        nameFocus.requestFocus()
-                    },
-                )
-                // Picks the user already tracks are left out.
-                s.goodSuggestions.filter { (label, _) -> state.habits.none { it.isSameHabitAs(label) } }.forEach { (label, suggestedTarget) ->
-                    NixChip(label, selected = name == label, onClick = { name = label; target = suggestedTarget; weekly = false })
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel(s.quickPicks, color = if (prayer) PrayerPalette.GoldLight else c.textMuted)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Picks the user already tracks are left out.
+                    s.goodSuggestions.filter { (label, _) -> state.habits.none { it.isSameHabitAs(label) } }.forEach { (label, suggestedTarget) ->
+                        NixChip(label, selected = false, onClick = { name = label; target = suggestedTarget; weekly = false })
+                    }
                 }
             }
         }
@@ -248,6 +287,21 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NixChip(s.frequencyDaily, selected = !weekly, onClick = { weekly = false })
                 NixChip(s.frequencyWeekly, selected = weekly, onClick = { weekly = true })
+            }
+            // A daily water habit: the water goal takes the "Daily target" row's place.
+            AnimatedVisibility(
+                visible = water,
+                enter = if (reducedMotion) EnterTransition.None else expandVertically() + fadeIn(),
+                exit = if (reducedMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
+            ) {
+                Column {
+                    Spacer(Modifier.height(16.dp))
+                    WaterGoalFields(
+                        form = waterForm,
+                        onChange = setWaterForm,
+                        cupSizeChanged = editing && savedServingMl != null && savedServingMl != waterServingMl,
+                    )
+                }
             }
             if (!water) {
             Spacer(Modifier.height(16.dp))
@@ -329,9 +383,53 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (name.isBlank()) {
+            Text(
+                s.giveNameFirst,
+                style = NixType.Small,
+                color = c.textMuted,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
     }
     }
+    }
+}
+
+/**
+ * "You already track X" on a frosted strip, so it reads over the water and prayer backdrops. Open goes to that habit;
+ * "Add a second card" hides the strip. Saving is never blocked.
+ */
+@Composable
+private fun DuplicateStrip(name: String, onOpen: () -> Unit, onAddSecond: () -> Unit) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(c.surface.copy(alpha = DUPLICATE_STRIP_ALPHA))
+            .frostRim(shape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(s.alreadyTracking(name), style = NixType.BodyStrong, color = c.textPrimary)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                s.openExistingHabit(name),
+                // Underlined in the page's ink: the selection colour (deep water blue, say) is too dim on the strip.
+                style = NixType.SmallStrong.copy(textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline),
+                color = c.textPrimary,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(onClick = onOpen).padding(vertical = 10.dp),
+            )
+            Spacer(Modifier.width(10.dp))
+            NixButton(s.addSecondCard, onAddSecond, style = NixButtonStyle.Secondary)
+        }
     }
 }
 
@@ -375,6 +473,7 @@ private fun spreadDays(days: Int): Int {
 }
 
 private const val DEFAULT_DAYS_PER_WEEK = 3
+private const val DUPLICATE_STRIP_ALPHA = 0.78f
 private const val THEME_PREVIEW_DEBOUNCE_MS = 400L
 
 /** True when [typed] names this habit: the same words ignoring case and spaces, or both are prayer habits. */

@@ -51,9 +51,17 @@ fun WaterGoalSection(
     modifier: Modifier = Modifier,
     cupSizeChanged: Boolean = false,
 ) {
+    NixCard(modifier.fillMaxWidth()) {
+        WaterGoalFields(form, onChange, cupSizeChanged)
+    }
+}
+
+/** The water goal's rows without a card: inside the form's "How often" card, in place of the "Daily target" row. */
+@Composable
+fun ColumnScope.WaterGoalFields(form: WaterGoalForm, onChange: (WaterGoalForm) -> Unit, cupSizeChanged: Boolean = false) {
     val s = LocalStrings.current
     val c = Nix.colors
-    NixCard(modifier.fillMaxWidth()) {
+    run {
         Text(s.waterGoalTitle, style = NixType.BodyStrong, color = c.textPrimary)
         Spacer(Modifier.height(2.dp))
         Text(s.waterGoalHint, style = NixType.Small, color = c.textMuted)
@@ -123,7 +131,9 @@ private fun ValueStepper(
             NixIcon.Minus,
             { if (canDecrease) onDecrease() },
             modifier = Modifier.semantics { contentDescription = decreaseLabel },
-            tint = if (canDecrease) c.textPrimary else c.textMuted.copy(alpha = 0.5f),
+            // Live buttons take the page's selection colour (deep water blue on the water form).
+            tint = if (canDecrease) c.onAccent else c.textMuted.copy(alpha = 0.5f),
+            background = if (canDecrease) c.accent else c.surface,
             size = 40.dp,
         )
         Text(value, style = NixType.Heading, color = c.textPrimary, textAlign = TextAlign.Center, modifier = Modifier.width(104.dp), maxLines = 1)
@@ -131,7 +141,8 @@ private fun ValueStepper(
             NixIcon.Plus,
             { if (canIncrease) onIncrease() },
             modifier = Modifier.semantics { contentDescription = increaseLabel },
-            tint = if (canIncrease) c.textPrimary else c.textMuted.copy(alpha = 0.5f),
+            tint = if (canIncrease) c.onAccent else c.textMuted.copy(alpha = 0.5f),
+            background = if (canIncrease) c.accent else c.surface,
             size = 40.dp,
         )
     }
