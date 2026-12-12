@@ -6,7 +6,7 @@ import android.content.Intent
 import android.util.Log
 import com.adhamelgendy.nixura.domain.notification.NotificationKind
 import com.adhamelgendy.nixura.domain.notification.NotificationSyncService
-import com.adhamelgendy.nixura.domain.notification.NotificationTiming
+import com.adhamelgendy.nixura.domain.notification.LateNudgePolicy
 import com.adhamelgendy.nixura.domain.notification.PlannedNotification
 import com.adhamelgendy.nixura.domain.notification.copy.CopyRef
 import com.adhamelgendy.nixura.domain.notification.copy.NotificationCopyHistoryRepository
@@ -43,9 +43,10 @@ class ReminderReceiver : BroadcastReceiver() {
             return
         }
 
-        // A nudge that the OS held back for a long time (deep sleep) is no longer "the right moment": drop it. Never
-        // shown later as "you missed it" (PLAN.md).
-        val stale = item.timing == NotificationTiming.FLEXIBLE && now - item.triggerAtEpochMillis > FLEXIBLE_STALE_MILLIS
+        // A nudge the OS held back (deep sleep) still shows unless a newer one is already due or it is hours late
+        // (LateNudgePolicy). Never shown later as "you missed it" (PLAN.md).
+        val stale = !LateNudgePolicy.shouldShow(item, now, scheduler.storedPlan())
+        if (stale) Log.i(TAG, "skip late ${item.key}")
         if (!stale) {
             NixNotifications.post(
                 context,
@@ -152,8 +153,6 @@ class ReminderReceiver : BroadcastReceiver() {
         /** The planned time, so the delivery can be recorded (see [AndroidNotificationScheduler.markDelivered]). */
         const val EXTRA_AT = "at"
 
-        /** A flexible reminder delivered later than this is dropped. */
-        private const val FLEXIBLE_STALE_MILLIS = 45 * 60_000L
         private const val TAG = "NixUraReminder"
     }
 }

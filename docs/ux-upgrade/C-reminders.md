@@ -81,7 +81,7 @@ pending water reminder.
 | What | Mechanism | Why | Precision |
 |---|---|---|---|
 | Prayer, daily and weekly reminders (a moment, or a time the user picked) | AlarmManager through phase B's scheduler (`NotificationTiming.ON_TIME`) | tied to a moment, like an event | with "Alarms & reminders" allowed: phase B's hybrid timing (exact; an alarm clock within 75 min, measured on time on the Oppo). Without it: inexact, up to ~1 h late on ColorOS |
-| Water reminders | AlarmManager `setWindow`, 10-minute window (`NotificationTiming.FLEXIBLE`) | a nudge; a few minutes either way is fine | inside 10 min of the planned time while the phone is awake or in light sleep. In deep Doze (phone still and screen off for a long time) Android holds it until the next maintenance window or the screen turns on. Delivered more than 45 min late = dropped, never shown as "you missed it" |
+| Water reminders | AlarmManager `setExactAndAllowWhileIdle` when exact alarms are allowed, else `setAndAllowWhileIdle`; never an alarm clock (`NotificationTiming.FLEXIBLE`; was `setWindow` until 2026-12-12) | a nudge; a few minutes either way is fine | inside 10 min of the planned time while the phone is awake or in light sleep. In deep Doze (phone still and screen off for a long time) Android holds it until the next maintenance window or the screen turns on. Delivered more than 45 min late = dropped, never shown as "you missed it" |
 | Daily re-plan (safety net) | WorkManager periodic, 12 h (`ReminderRefreshWorker`) | the time does not matter; survives reboots, the OS batches it | anywhere in the day |
 | Re-plan after a log / a button / a delivery | `syncOnce()` in the receiver (`goAsync`) | must happen right away, the app may be closed | immediate |
 
@@ -260,7 +260,7 @@ adb shell cmd deviceidle unforce
   dismissal record and an agreed meaning of "fewer"; left for a follow-up.
 - Notification text uses Western digits (as phase B's notifications do); Settings → Digits is not applied to it yet.
 - The water window and the time are per habit and synced.
-- Water reminders held by deep sleep for over 45 min are dropped (by design: a nudge, not a time the user picked).
+- **Changed 2026-12-12:** water reminders held by deep sleep used to be dropped after 45 min, which on ColorOS lost most daytime nudges. Now a late one shows unless a newer nudge for the same habit is already due or it is over 3 h late (`LateNudgePolicy`). The 45-min notes above describe the old test.
 - An on-time reminder shows the status-bar alarm icon and the lock screen's "next alarm" up to 75 min before it.
 
 ### Deep-sleep test (Pixel 9 emulator, 2026-11-22, screen off, `deviceidle force-idle deep`)

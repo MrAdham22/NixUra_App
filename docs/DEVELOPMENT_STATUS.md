@@ -1,5 +1,14 @@
 # NixUra — Development Status
 
+
+## Water reminders lost during the day (fixed 2026-12-12)
+
+- **Symptom (owner, phone):** good-habit reminders came in the morning, then none during the day.
+- **Cause:** water nudges were armed with `setWindow`, which Doze holds while the phone sleeps; when the screen woke they arrived over 45 min late and `ReminderReceiver` dropped them silently. Mornings worked because the phone was in use.
+- **Fix:** water is armed with `setExactAndAllowWhileIdle` (exact alarms allowed) or `setAndAllowWhileIdle` (not allowed), still never an alarm clock. Late nudges go through `domain/notification/LateNudgePolicy`: shown unless a newer nudge for the same habit is already due, or over 3 h late. `LateNudgePolicyTest` (5 tests).
+- **Also found:** today's reinstall reset NixUra's "Alarms & reminders" (exact alarm) permission on the phone; until it is turned back on, on-time reminders may arrive up to 1 h late on ColorOS.
+- **Verification:** `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass; installed on the phone, and `dumpsys alarm` shows water now armed allow-while-idle (flag 0x20, was 0x0). Not yet seen: a real daytime water nudge arriving after the phone slept.
+
 ## Quit tab fixes from the critique (2026-12-12, branch `claude/quit-tab-fixes-96feda`)
 
 - **Form:** start time right under the name; button "Start tracking · Counter starts <choice>" (plain for "Just now"); hint "The counter starts from the moment you pick."; neutral coach card with "More about this"; muted hide-name eye and even spacing; "You're already tracking X · Open X" (name, or category when recognised with confidence; never blocks); "Discard this habit?" on Back with a typed name (`Navigator.setBackGuard`/`userBack`, the same code as the Build branch); colour circles read out by name. Edit shows a read-only "Counting since" row (no start-time editing, no DB writes).

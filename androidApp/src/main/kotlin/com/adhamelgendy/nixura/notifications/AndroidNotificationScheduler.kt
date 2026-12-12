@@ -25,8 +25,10 @@ import org.json.JSONObject
  *   plan so that reminder becomes an alarm clock in time (the icon shows only 15-75 min before a reminder).
  * Without the permission everything is inexact (Android may deliver it up to an hour late).
  *
- * Phase C: [NotificationTiming.FLEXIBLE] items (water only) skip all of that: `setWindow` with a
- * 10-minute window, no exact-alarm permission and no alarm icon (see docs/ux-upgrade/C-reminders.md).
+ * Phase C: [NotificationTiming.FLEXIBLE] items (water only) skip all of that: never an alarm clock (no alarm icon), and
+ * armed so they still fire while the phone sleeps (an exact alarm when allowed, otherwise an inexact one). They used
+ * `setWindow`, which Doze holds until the screen wakes; with the 45-min drop rule that lost most daytime water nudges
+ * (2026-12-12). Late ones are judged by `LateNudgePolicy` in [ReminderReceiver].
  *
  * Every notification has a stable key (`event:<id>:<lead>`, `milestone:...`, `daily:<day>`). The key is both the
  * alarm's identity (data URI + request code) and the stored plan entry, so [replaceAll] cancels exactly the alarms
@@ -103,6 +105,9 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
         }
     }
 
+    /** The plan as last armed (the receiver checks a late nudge against the ones after it). */
+    fun storedPlan(): List<PlannedNotification> = PlannedNotificationJson.decodeAll(prefs.getString(KEY_PLAN, null))
+
     /** Records that [key] (armed for [triggerAt]) was shown, so a later re-plan never arms it again. */
     fun markDelivered(key: String, triggerAt: Long) = synchronized(LOCK) {
         val now = System.currentTimeMillis()
@@ -132,10 +137,11 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
         val at = item.triggerAtEpochMillis
         try {
             when {
-                // A nudge (water): a short window, no exact-alarm permission, no alarm icon.
-                // Android may hold it while the phone sleeps deeply (Doze) and deliver it when the screen wakes.
+                // A nudge (water): no alarm icon, but it must still fire while the phone sleeps (Doze).
+                item.timing == NotificationTiming.FLEXIBLE && exact ->
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
                 item.timing == NotificationTiming.FLEXIBLE ->
-                    alarmManager.setWindow(AlarmManager.RTC_WAKEUP, at, FLEXIBLE_WINDOW_MILLIS, operation)
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
                 !exact -> alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
                 NotificationArming.armAsAlarmClock(at, now) -> {
                     val show = NotificationDeepLink.contentIntent(appContext, item.key, item.kind, item.targetId)
@@ -178,9 +184,6 @@ class AndroidNotificationScheduler(context: Context) : NotificationScheduler {
         const val KEY_PLAN = "plan"
         const val KEY_DELIVERED = "delivered"
         const val HAND_OFF_REQUEST = 0x4E58 // fixed: one hand-off wake-up for the whole plan
-
-        /** Delivery window of a flexible reminder (Android 12+ allows no less than 10 minutes). */
-        const val FLEXIBLE_WINDOW_MILLIS = 10 * 60_000L
 
         /** One lock for every instance: the receivers create their own scheduler next to the app's Koin one. */
         val LOCK = Any()
