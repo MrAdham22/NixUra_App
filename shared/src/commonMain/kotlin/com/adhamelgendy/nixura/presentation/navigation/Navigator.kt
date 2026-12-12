@@ -101,6 +101,20 @@ class Navigator {
         stack = if (at >= 0) stack.take(at + 1) else stack + route
     }
 
+    /** Set by a screen with unsaved work (the good-habit form): the user's Back asks it first instead of leaving. */
+    private var backGuard: (() -> Unit)? = null
+
+    /** Registers [guard]; pass the same guard to [clearBackGuard] when the screen goes away. */
+    fun setBackGuard(guard: () -> Unit) { backGuard = guard }
+
+    fun clearBackGuard(guard: () -> Unit) { if (backGuard === guard) backGuard = null }
+
+    /** The user's Back (system button or a screen's back arrow): a guarded screen decides, otherwise [back]. */
+    fun userBack(): Boolean {
+        backGuard?.let { it(); return true }
+        return back()
+    }
+
     /** Returns true if the back press was consumed. */
     fun back(): Boolean = when {
         stack.size > 1 -> {

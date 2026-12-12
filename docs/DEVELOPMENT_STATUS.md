@@ -1,5 +1,14 @@
 # NixUra — Development Status
 
+## Build tab fixes (2026-12-12, branch `claude/build-tab-fixes-55038c`, not merged)
+
+From the owner-approved Build tab critique (cards unchanged):
+- Build tab: long-press a card = drag to reorder (`ReorderableColumn` + `GoodHabitsViewModel.onReorder`, `good_habits.sort_order`, no schema change). The tab's long-press sheet code is gone (it lives on the detail's ⋯); Home unchanged. Header copy: "Replace the old" / "Habits to build" / "Small wins that take the old habit's place." (Arabic too).
+- Good-habit form: quick picks fold away once a name is typed; "+ Write my own" removed (string deleted); "Give it a name first" hint; weekly stepper label "How many days" (also in the voice-note editor, same string); the water goal sits inside "How often" in place of the Daily target row (`WaterGoalFields`); water page selections in `waterDeep` (`NixColors.withWaterSelections()`), the water steppers' live buttons filled with the page accent; duplicate name = frosted strip with "Open <habit>" and "Add a second card" (hides the strip, never blocks).
+- Discard prompt: `Navigator.setBackGuard/clearBackGuard/userBack`; Android's system Back and the form's arrow go through `userBack`, Save and "Open" leave directly. iOS has no system Back, the arrow works the same.
+- Water first pour: the stream starts wide at the top of the screen and narrows as it falls (gravity easing, 520 ms), with a soft glow and a light streak; a larger splash burst when it lands. Bubbles unchanged.
+- Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. On the emulator (English): drag reorder, order kept after an app restart (then put back), header, folding picks, hint, "How many days", water look and pour, strip on water and prayer pages, "Open" to the detail, discard prompt from system Back and the arrow, no prompt once the form is back to its start. **Not checked:** the owner's phone, Arabic/RTL on screen, light theme, TalkBack Move up/down, iOS (no Mac).
+
 ## Reorder base and quit detail touches (2026-12-12)
 
 - **Room v13** (owner-approved): `MIGRATION_12_13` adds `sort_order INTEGER NOT NULL DEFAULT 0` to `habits` and `good_habits` and numbers existing rows in the old order (created_at, id), so nothing moves. Lists order by `sort_order, created_at, id`; new habits go last (`nextSortOrder`). Synced as an optional `sortOrder` in both payloads (older records keep the phone's place). Nothing deleted. `tools/room_migration_check.py`: ALL OK. Upgrade checked on the emulator (v12 data kept, order unchanged).

@@ -290,13 +290,17 @@ object ArabicStrings : Strings() {
     override val didYouMean: (String) -> String = { "هل تقصد «$it»؟" }
 
     // Good habits
-    override val goodEyebrow: String = "ارتقِ"
+    override val goodEyebrow: String = "بدّل القديم"
     override val goodTitle: String = "عادات تبنيها"
-    override val goodSubtitle: String = "خطوات صغيرة تتكرّر كل يوم."
+    override val goodSubtitle: String = "انتصارات صغيرة تأخذ مكان العادة القديمة."
     override val goodEmptyTitle: String = "لا عادات جيدة بعد"
     override val goodEmptyBody: String = "أضف شيئًا صغيرًا، كوب ماء أو مشيًا قصيرًا، وسجّله كل يوم."
     override val goodAdd: String = "أضف عادة جيدة"
     override val newGoodHabit: String = "عادة جيدة جديدة"
+    override val formDiscardTitle: String = "تتجاهل تغييراتك؟"
+    override val formDiscardBody: String = "لن يُحفظ ما ضبطته هنا."
+    override val formDiscardConfirm: String = "تجاهل"
+    override val formKeepEditing: String = "تابع التعديل"
     override val goodNamePlaceholder: String = "مثل: اشرب الماء، المشي صباحًا"
     override val quickPicks: String = "اختيارات سريعة"
     override val goodSuggestions: List<Pair<String, Int>> = listOf(
@@ -309,6 +313,7 @@ object ArabicStrings : Strings() {
     override val prayerNames: List<String> = listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء")
     override val prayerHint: String = "مضبوطة على الصلوات الخمس. غيّر العدد متى شئت."
     override val dailyTarget: String = "الهدف اليومي"
+    override val giveNameFirst: String = "اكتب اسمًا أولًا"
     override val dailyTargetHint: String = "كم مرة تكفي ليُحسب اليوم منجزًا"
     override val addHabit: String = "أضف العادة"
     override val todayLabel: String = "اليوم"
@@ -336,7 +341,7 @@ object ArabicStrings : Strings() {
     override val habitFrequency: String = "كم مرة"
     override val frequencyDaily: String = "كل يوم"
     override val frequencyWeekly: String = "أيام في الأسبوع"
-    override val weeklyTarget: String = "أيام في الأسبوع"
+    override val weeklyTarget: String = "كم يومًا"
     override val notDoneYet: String = "لم تُنجز بعد"
     override val weeklyTargetHint: String = "أي أيام من السبت إلى الجمعة. كل يوم يُحسب مرة واحدة."
     override val weekProgress: (Int, Int) -> String = { done, goal -> "$done / $goal أيام هذا الأسبوع" }
@@ -347,7 +352,9 @@ object ArabicStrings : Strings() {
     override val weeksCount: (Int) -> String = { nWeeks(it.toLong()) }
     override val streakWeeks: (Int) -> String = { "${nWeeks(it.toLong())} على التوالي" }
     override val streakStartToday: String = "ابدأ سلسلة اليوم"
-    override fun alreadyTracking(name: String): String = "أنت تتابع «$name» بالفعل. إضافتها مجددًا تنشئ بطاقة ثانية."
+    override fun alreadyTracking(name: String): String = "أنت تتابع «$name» بالفعل."
+    override fun openExistingHabit(name: String): String = "افتح «$name»"
+    override val addSecondCard: String = "أضف بطاقة ثانية"
     override val streakStartWeek: String = "ابدأ سلسلة هذا الأسبوع"
     override val daysDoneTotal: (Int) -> String = { "${nDays(it.toLong())} إجمالًا" }
     override val statDaysDone: String = "أيام الإنجاز"
@@ -721,7 +728,6 @@ object ArabicStrings : Strings() {
     override val homeToday: String = "اليوم"
 
     // Custom habits
-    override val customHabitPill: String = "+ اكتب عادتي"
 
     // Coach
     override val coachWelcomeSubtitle: String = "مدرّبك الخاص، يعمل دون اتصال."
