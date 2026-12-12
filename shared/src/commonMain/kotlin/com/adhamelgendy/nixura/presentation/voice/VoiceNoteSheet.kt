@@ -306,6 +306,8 @@ private fun describe(action: CoachAction, s: Strings): ActionText = when (action
 
 /** The reminder a voice note asked for; a part that was not said shows the app's default (09:00 to 21:00). */
 private fun reminderText(r: HabitReminderSettings, s: Strings): String {
+    val times = HabitReminderRules.cleanTimes(r.timesMinutes)
+    if (times.isNotEmpty()) return s.actionReminderTimes(times.size, times.joinToString(", ") { formatClockMinutes(it, s) })
     val from = formatClockMinutes(r.windowStartMinutes ?: HabitReminderRules.WINDOW_START_MINUTES, s)
     val until = formatClockMinutes(r.windowEndMinutes ?: HabitReminderRules.WINDOW_END_MINUTES, s)
     return r.intervalMinutes?.let { s.actionReminderEvery(it / 60, from, until) } ?: s.actionReminderWindow(from, until)

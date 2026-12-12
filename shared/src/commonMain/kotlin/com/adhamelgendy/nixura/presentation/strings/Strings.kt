@@ -988,6 +988,8 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     /** A voice note's reminder request, on its review card: "Reminders every 3 h, 9:00 AM to 9:00 PM". */
     open fun actionReminderEvery(hours: Int, from: String, until: String): String = "Reminders every $hours h, $from to $until"
     open fun actionReminderWindow(from: String, until: String): String = "Reminders $from to $until"
+    /** Voice review card, set times: "4 reminders · 9:00 AM, 1:00 PM, 5:00 PM, 9:00 PM". */
+    open fun actionReminderTimes(count: Int, times: String): String = (if (count == 1) "1 reminder" else "$count reminders") + " · $times"
     open fun actionReminderBefore(leads: String): String = "Reminder: $leads"
     open val actionEvent: String = "Event"
     open val visualQuitEyebrow: String = "Quitting"
@@ -1372,6 +1374,13 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val reminderHoursSuffix: String = " h"
     open val reminderFrom: String = "From"
     open val reminderUntil: String = "Until"
+    open val reminderModeInterval: String = "Every few hours"
+    open val reminderModeTimes: String = "At set times"
+    open val reminderExplainTimes: String = "At these times, until today's goal is done."
+    open val reminderAddTime: String = "Add a time"
+    open val reminderTimeTitle: String = "Reminder time"
+    open fun reminderRemoveTime(time: String): String = "Remove $time"
+    open fun reminderStatusTimes(count: Int): String = if (count == 1) "On · 1 set time" else "On · $count set times"
     open val reminderPauseToday: String = "Pause for today"
     open val reminderPauseWeek: String = "Pause for 1 week"
     open val reminderResume: String = "Resume reminders"

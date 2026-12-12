@@ -1013,6 +1013,8 @@ object ArabicStrings : Strings() {
         else -> "كل $hours ساعة"
     } + "، من $from إلى $until"
     override fun actionReminderWindow(from: String, until: String): String = "تذكيرات من $from إلى $until"
+    override fun actionReminderTimes(count: Int, times: String): String =
+        ArabicPlurals.format(count.toLong(), "لا تذكيرات", "تذكير واحد", "تذكيران", "%d تذكيرات", "%d تذكيرًا", "%d تذكير") + " · $times"
     override fun actionReminderBefore(leads: String): String = "تذكير: $leads"
     override val actionEvent: String = "مناسبة"
     override val visualQuitEyebrow: String = "أقلع عنها"
@@ -1395,6 +1397,14 @@ object ArabicStrings : Strings() {
     override val reminderHoursSuffix: String = " س"
     override val reminderFrom: String = "من"
     override val reminderUntil: String = "إلى"
+    override val reminderModeInterval: String = "كل بضع ساعات"
+    override val reminderModeTimes: String = "في أوقات محددة"
+    override val reminderExplainTimes: String = "في هذه الأوقات، حتى تنجز هدف اليوم."
+    override val reminderAddTime: String = "إضافة وقت"
+    override val reminderTimeTitle: String = "وقت التذكير"
+    override fun reminderRemoveTime(time: String): String = "حذف $time"
+    override fun reminderStatusTimes(count: Int): String = "مفعّلة · " +
+        ArabicPlurals.format(count.toLong(), "لا أوقات", "وقت واحد", "وقتان", "%d أوقات", "%d وقتًا", "%d وقت")
     override val reminderPauseToday: String = "إيقاف لليوم"
     override val reminderPauseWeek: String = "إيقاف لأسبوع"
     override val reminderResume: String = "استئناف التذكيرات"

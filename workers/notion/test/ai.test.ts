@@ -137,6 +137,10 @@ test('reminder requests in actions are kept when well formed and dropped otherwi
   assert.match(voice, /During the day.*09:00 to 21:00/);
   assert.match(voice, /في النهار/);
   assert.match(voice, /remindBefore/);
+  // Owner rules 2026-12-12: bare hours are PM, Egyptian meal times, quit habits get no reminders.
+  assert.match(voice, /"at 3, 6 and 8" = \["15:00","18:00","20:00"\]/);
+  assert.match(voice, /lunch 15:00/);
+  assert.match(voice, /Quit habits have no reminders/);
 });
 
 test('requests and model answers are cleaned before use', () => {

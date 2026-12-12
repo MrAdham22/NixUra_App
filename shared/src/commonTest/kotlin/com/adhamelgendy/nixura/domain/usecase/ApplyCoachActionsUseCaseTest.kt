@@ -115,4 +115,18 @@ class ApplyCoachActionsUseCaseTest {
         assertEquals(mapOf(1L to every3h), goods.reminders)
         assertEquals(listOf(listOf(3_600_000L), emptyList()), events.leads)
     }
+
+    @Test
+    fun setTimesAreSavedAndAPastOnlyEventReminderComesAtTheEventTime() = kotlinx.coroutines.test.runTest {
+        val fourADay = com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings(enabled = true, timesMinutes = listOf(540, 780, 1020, 1260))
+        apply(
+            listOf(
+                CoachAction.Build("Medicine", perDay = 4, daysPerWeek = null, reminder = fourADay),
+                // Now is 14 Nov 12:00: "a day before" tomorrow 9:00 is past, so one reminder at 9:00 is kept, not none.
+                CoachAction.Event("Dentist", 2026, 11, 15, 9, 0, remindBeforeMinutes = listOf(1440)),
+            ),
+        )
+        assertEquals(mapOf(1L to fourADay), goods.reminders)
+        assertEquals(listOf(listOf(0L)), events.leads)
+    }
 }

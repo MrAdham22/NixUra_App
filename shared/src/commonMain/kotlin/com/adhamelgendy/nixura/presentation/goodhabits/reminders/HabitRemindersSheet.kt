@@ -18,6 +18,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adhamelgendy.nixura.domain.clock.Clock
@@ -34,6 +36,7 @@ import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
 import com.adhamelgendy.nixura.presentation.components.NixCard
 import com.adhamelgendy.nixura.presentation.components.NixChip
 import com.adhamelgendy.nixura.presentation.components.NixIcon
+import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.NixSheet
 import com.adhamelgendy.nixura.presentation.components.NixSwitch
@@ -104,11 +107,19 @@ fun reminderStatusText(habit: GoodHabit, device: ReminderDeviceState, now: Long,
             } else {
                 s.reminderStatusEvery(HabitReminderRules.intervalOf(habit) / 60)
             }
-        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> s.reminderStatusEvery(HabitReminderRules.intervalOf(habit) / 60)
+        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> HabitReminderRules.setTimesOf(habit).takeIf { it.isNotEmpty() }
+            ?.let { s.reminderStatusTimes(it.size) }
+            ?: s.reminderStatusEvery(HabitReminderRules.intervalOf(habit) / 60)
     }
 }
 
-private enum class TimeField { FROM, UNTIL }
+/** The time picker the sheet has open: the window's ends, a new set time, or the set time [from] being changed. */
+private sealed interface TimeField {
+    data object From : TimeField
+    data object Until : TimeField
+    data object NewTime : TimeField
+    data class SetTime(val from: Int) : TimeField
+}
 
 /** A window past midnight ends after 24:00; its time of day is the remainder. */
 private const val MINUTES_PER_DAY = 24 * 60
@@ -128,6 +139,7 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
     val untilText = formatClockMinutes(window.last % MINUTES_PER_DAY, s)
     // The same hint line, in warm color, when the window holds fewer reminders than the day's goal (no new element).
     val tooFew = if (enabled) HabitReminderRules.tooFewFit(habit) else null
+    val setTimes = HabitReminderRules.setTimesOf(habit)
     var editing by remember { mutableStateOf<TimeField?>(null) }
     // Re-read what the OS allows when the user comes back from a system dialog or settings.
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -156,8 +168,8 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
                     if (tooFew != null) s.reminderTooFewFit(tooFew, fromText, untilText) else when (strategy) {
                         ReminderStrategy.PRAYER -> s.reminderExplainPrayer
                         ReminderStrategy.WATER -> s.reminderExplainWater
-                        ReminderStrategy.DAILY_TIME -> s.reminderExplainDaily
-                        ReminderStrategy.WEEKLY_TIME -> s.reminderExplainWeekly
+                        ReminderStrategy.DAILY_TIME -> if (setTimes.isEmpty()) s.reminderExplainDaily else s.reminderExplainTimes
+                        ReminderStrategy.WEEKLY_TIME -> if (setTimes.isEmpty()) s.reminderExplainWeekly else s.reminderExplainTimes
                     },
                     style = NixType.Small,
                     color = if (tooFew != null) c.accentWarm else c.textMuted,
@@ -175,9 +187,29 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
                 when (strategy) {
                     ReminderStrategy.PRAYER -> LocationCard(state, vm, resumeTick)
                     else -> {
-                        IntervalRow(HabitReminderRules.intervalOf(habit) / 60) { hours -> vm.setInterval(habit, hours * 60) }
-                        TimeRow(s.reminderFrom, fromText) { editing = TimeField.FROM }
-                        TimeRow(s.reminderUntil, untilText, warn = tooFew != null) { editing = TimeField.UNTIL }
+                        if (HabitReminderRules.canUseSetTimes(habit)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                NixChip(s.reminderModeInterval, selected = setTimes.isEmpty(), onClick = { if (setTimes.isNotEmpty()) vm.setTimesMode(habit, false) })
+                                NixChip(s.reminderModeTimes, selected = setTimes.isNotEmpty(), onClick = { if (setTimes.isEmpty()) vm.setTimesMode(habit, true) })
+                            }
+                        }
+                        if (setTimes.isEmpty()) {
+                            IntervalRow(HabitReminderRules.intervalOf(habit) / 60) { hours -> vm.setInterval(habit, hours * 60) }
+                            TimeRow(s.reminderFrom, fromText) { editing = TimeField.From }
+                            TimeRow(s.reminderUntil, untilText, warn = tooFew != null) { editing = TimeField.Until }
+                        } else {
+                            setTimes.forEach { minute ->
+                                val text = formatClockMinutes(minute, s)
+                                SetTimeRow(
+                                    text,
+                                    onRemove = if (setTimes.size > 1) ({ vm.removeTime(habit, minute) }) else null,
+                                    removeLabel = s.reminderRemoveTime(text),
+                                ) { editing = TimeField.SetTime(minute) }
+                            }
+                            if (setTimes.size < HabitReminderRules.MAX_PER_DAY) {
+                                NixButton(s.reminderAddTime, { editing = TimeField.NewTime }, style = NixButtonStyle.Secondary, icon = NixIcon.Plus, modifier = Modifier.fillMaxWidth())
+                            }
+                        }
                     }
                 }
 
@@ -202,17 +234,23 @@ private fun HabitRemindersSheet(habit: GoodHabit, state: HabitRemindersUiState, 
     editing?.let { field ->
         TimePickerDialog(
             initialMinutes = when (field) {
-                TimeField.FROM -> window.first
-                TimeField.UNTIL -> window.last % MINUTES_PER_DAY
+                TimeField.From -> window.first
+                TimeField.Until -> window.last % MINUTES_PER_DAY
+                // A new time starts an hour after the last one (or at noon), the nearest likely pick.
+                TimeField.NewTime -> ((setTimes.lastOrNull() ?: (11 * 60)) + 60) % MINUTES_PER_DAY
+                is TimeField.SetTime -> field.from
             },
             title = when (field) {
-                TimeField.FROM -> s.reminderFrom
-                TimeField.UNTIL -> s.reminderUntil
+                TimeField.From -> s.reminderFrom
+                TimeField.Until -> s.reminderUntil
+                TimeField.NewTime, is TimeField.SetTime -> s.reminderTimeTitle
             },
             onConfirm = { minutes ->
                 when (field) {
-                    TimeField.FROM -> vm.setWindowStart(habit, minutes)
-                    TimeField.UNTIL -> vm.setWindowEnd(habit, minutes)
+                    TimeField.From -> vm.setWindowStart(habit, minutes)
+                    TimeField.Until -> vm.setWindowEnd(habit, minutes)
+                    TimeField.NewTime -> vm.addTime(habit, minutes)
+                    is TimeField.SetTime -> vm.changeTime(habit, field.from, minutes)
                 }
                 editing = null
             },
@@ -230,6 +268,29 @@ private fun TimeRow(label: String, value: String, warn: Boolean = false, onClick
             Spacer(Modifier.width(12.dp))
             Text(label, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
             Text(value, style = NixType.BodyStrong, color = if (warn) c.accentWarm else c.accent)
+        }
+    }
+}
+
+/** One set time: tap to change it, the cross removes it (no cross on the last one). */
+@Composable
+private fun SetTimeRow(value: String, onRemove: (() -> Unit)?, removeLabel: String, onClick: () -> Unit) {
+    val c = Nix.colors
+    NixCard(onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NixIconView(NixIcon.Clock, c.accent, size = 22.dp)
+            Spacer(Modifier.width(12.dp))
+            Text(value, style = NixType.BodyStrong, color = c.textPrimary, modifier = Modifier.weight(1f))
+            if (onRemove != null) {
+                NixIconButton(
+                    NixIcon.Close,
+                    onRemove,
+                    modifier = Modifier.semantics { contentDescription = removeLabel },
+                    tint = c.textMuted,
+                    size = 36.dp,
+                    bordered = false,
+                )
+            }
         }
     }
 }

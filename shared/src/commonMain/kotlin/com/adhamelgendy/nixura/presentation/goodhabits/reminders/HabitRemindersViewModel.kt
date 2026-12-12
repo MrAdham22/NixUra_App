@@ -69,6 +69,27 @@ class HabitRemindersViewModel(
     private fun saveWindow(habit: GoodHabit, times: Pair<Int, Int>) =
         save(habit) { it.copy(windowStartMinutes = times.first, windowEndMinutes = times.second) }
 
+    /**
+     * "At set times" on: starts from the day's goal spread over the window (4 a day = 9, 13, 17, 21), so the switch
+     * already shows something sensible to edit. Off: back to every interval, the window and interval kept.
+     */
+    fun setTimesMode(habit: GoodHabit, on: Boolean) = save(habit) {
+        it.copy(timesMinutes = if (on) HabitReminderRules.spreadTimes(if (habit.isWeekly) 1 else habit.dailyTarget, HabitReminderRules.windowOf(habit)) else emptyList())
+    }
+
+    /** Adds a set time (a time already there is not added twice; at most 12). */
+    fun addTime(habit: GoodHabit, minutes: Int) =
+        save(habit) { it.copy(timesMinutes = HabitReminderRules.cleanTimes(HabitReminderRules.setTimesOf(habit) + minutes)) }
+
+    fun changeTime(habit: GoodHabit, from: Int, to: Int) =
+        save(habit) { it.copy(timesMinutes = HabitReminderRules.cleanTimes(HabitReminderRules.setTimesOf(habit) - from + to)) }
+
+    /** The last set time cannot be removed: turn the mode off instead (the sheet hides its remove button). */
+    fun removeTime(habit: GoodHabit, minutes: Int) {
+        val left = HabitReminderRules.setTimesOf(habit) - minutes
+        if (left.isNotEmpty()) save(habit) { it.copy(timesMinutes = left) }
+    }
+
     /** "Pause for today": until tomorrow starts, or until a late window is over. */
     fun pauseToday(habit: GoodHabit) = pauseDays(habit, 1)
 

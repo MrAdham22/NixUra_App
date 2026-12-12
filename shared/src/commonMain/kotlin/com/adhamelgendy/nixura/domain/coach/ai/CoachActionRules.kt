@@ -35,10 +35,15 @@ object CoachActionRules {
 
     /**
      * The reminders the user asked for, as lead times in milliseconds, without those already past at [nowMillis]
-     * (a "remind me a day before" for something tomorrow morning). The event was moved in the editor? They follow it.
+     * (a "remind me a day before" for something tomorrow morning). When every one asked for is past, one reminder at
+     * the event time is kept, so a reminder the user asked for is never silently lost. The event was moved in the
+     * editor? They follow it.
      */
-    fun leadsStillAhead(action: CoachAction.Event, eventMillis: Long, nowMillis: Long): List<Long> =
-        action.remindBeforeMinutes.map { it * 60_000L }.filter { eventMillis - it > nowMillis }
+    fun leadsStillAhead(action: CoachAction.Event, eventMillis: Long, nowMillis: Long): List<Long> {
+        val asked = action.remindBeforeMinutes.map { it * 60_000L }
+        val ahead = asked.filter { eventMillis - it > nowMillis }
+        return if (ahead.isEmpty() && asked.isNotEmpty() && eventMillis > nowMillis) listOf(0L) else ahead
+    }
 
     /** The user switched between quit and build: keep the name, use the build defaults (once a day). */
     fun switchKind(action: CoachAction): CoachAction = when (action) {
