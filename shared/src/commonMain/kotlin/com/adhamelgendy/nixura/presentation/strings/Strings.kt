@@ -197,6 +197,10 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open fun timelineEarlierCount(count: Int): String = "+$count"
     open val medicalDisclaimer: String = "General wellbeing information, not medical advice. Talk to a doctor about any health concerns."
     open val relapseHistory: String = "Relapse history"
+    open fun slipsThisMonth(count: Int): String = when (count) { 0 -> "No slips this month"; 1 -> "1 slip this month"; else -> "$count slips this month" }
+    open fun slipsOnDay(count: Int): String = if (count == 1) "1 slip" else "$count slips"
+    open val slipLegend: String = "Day with a slip"
+    open val slipDayHint: String = "Tap a marked day to see the time."
     open val recordRelapse: String = "Record relapse"
     open val relapseHint: String = "A slip is not failure. Recording it keeps your progress honest and restarts the counter."
     open val relapseConfirmTitle: String = "Record this slip?"

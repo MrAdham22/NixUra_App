@@ -36,6 +36,7 @@ object ArabicStrings : Strings() {
     private fun pl(n: Long, one: String, two: String, few: String, many: String, other: String = many.replace("ًا", "")): String =
         ArabicPlurals.format(n, "%d $other", one, two, "%d $few", "%d $many", "%d $other")
 
+    private fun nSlips(n: Long) = pl(n, "تعثّر واحد", "تعثّران", "تعثّرات", "تعثّرًا", "تعثّر")
     internal fun nDays(n: Long) = pl(n, "يوم واحد", "يومان", "أيام", "يومًا", "يوم")
     internal fun nHours(n: Long) = pl(n, "ساعة واحدة", "ساعتان", "ساعات", "ساعة", "ساعة")
     internal fun nMinutes(n: Long) = pl(n, "دقيقة واحدة", "دقيقتان", "دقائق", "دقيقة", "دقيقة")
@@ -229,6 +230,10 @@ object ArabicStrings : Strings() {
     override fun timelineEarlierCount(count: Int): String = "$LRM+$count"
     override val medicalDisclaimer: String = "معلومات عامة عن الصحة والعافية، وليست نصيحة طبية. استشر طبيبًا في أي أمر يخص صحتك."
     override val relapseHistory: String = "سجلّ التعثّر"
+    override fun slipsThisMonth(count: Int): String = if (count == 0) "لا تعثّر هذا الشهر" else "${nSlips(count.toLong())} هذا الشهر"
+    override fun slipsOnDay(count: Int): String = nSlips(count.toLong())
+    override val slipLegend: String = "يوم فيه تعثّر"
+    override val slipDayHint: String = "اضغط على يوم معلَّم لترى الوقت."
     override val recordRelapse: String = "سجّل تعثّرًا"
     override val relapseHint: String = "التعثّر ليس فشلًا. تسجيله يُبقي تقدّمك صادقًا ويعيد العدّاد من جديد."
     override val relapseConfirmTitle: String = "تسجيل تعثّر؟"

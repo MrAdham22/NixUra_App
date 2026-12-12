@@ -2,6 +2,23 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Relapse calendar on the quit-habit detail screen (2026-12-12)
+
+- **Owner request:** the relapse history was a list of bare dates. It is now a month calendar like the good habits':
+  days with a slip are marked in a new `NixColors.slip` token (plum in dark, rose in light; never alarm red, never the
+  action colour), clear days stay quiet, days before tracking began and days to come are inactive, today has the usual
+  border. "N slips this month" under the month; arrows go from the tracking-start month to now. Tapping a marked day
+  opens a sheet with the date and the time of every slip that day, earliest first.
+- **Code:** `domain/relapse/RelapseDays` (group by local day + minute of day, `RelapseDaysTest`),
+  `presentation/components/MonthGrid` (new shared month header + grid), `presentation/screen/RelapseCalendarSection`,
+  4 new strings with Arabic. No database change (relapse timestamps were already stored).
+- **Verified:** `:shared:testAndroidHostTest` (incl. `RelapseDaysTest`, `ArabicCoverageTest`) and
+  `:androidApp:assembleDebug` pass on Windows; installed on the Pixel_10_Pro emulator, calendar and day sheet seen in
+  English, dark theme.
+- **Not verified:** Arabic/RTL and light theme not looked at on screen; not on the owner's phone; iOS not built.
+- **Follow-up:** `MonthCalendar` (good habits, `HabitComponents.kt`) still draws its own header and grid; it can switch
+  to `MonthGrid` once the parallel Home/Profile session is done with that file.
+
 ## Voice notes understand reminder requests (2026-12-12)
 
 - **Problem (owner's phone):** "I want to take a kidney medicine 5 times a day and be reminded every 3 hours during the

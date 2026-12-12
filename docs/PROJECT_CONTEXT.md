@@ -263,3 +263,13 @@ Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/re
   RewardArtBitmaps`); Compose's own `painterResource` kept every 1024 px picture at full size for the app's life.
 - No hand-written baseline profile: measured, it cost 4-6.5 MB of memory for no real speed (see
   `docs/PLAY_RELEASE.md` A3).
+
+## Relapse calendar (2026-12-12)
+
+The quit-habit detail screen shows slips on a month calendar instead of a plain list of dates (owner request).
+`domain/relapse/RelapseDays` groups the stored relapse timestamps (`HabitEvent` of type `RELAPSE`, no schema change) into
+local days with each slip's minute of the day (`RelapseDaysTest`). `presentation/screen/RelapseCalendarSection` draws them
+with `MonthGrid` (new shared month header + grid in `presentation/components`) and the good habits' `DaySquare`: slip days in
+`NixColors.slip` (plum dark / rose light), days before tracking began inactive, today marked; month arrows from the
+tracking-start month to now; a tapped marked day opens a sheet with every slip's time (`formatClockMinutes`) under the
+date (`formatDate`). Strings `slipsThisMonth`, `slipsOnDay`, `slipLegend`, `slipDayHint` (English + Arabic).

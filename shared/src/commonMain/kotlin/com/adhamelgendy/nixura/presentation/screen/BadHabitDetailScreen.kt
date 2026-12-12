@@ -205,20 +205,9 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
             Text(s.medicalDisclaimer, style = NixType.Smaller, color = c.textMuted)
         }
 
-        // Relapse history
+        // Relapse history: a month calendar of slips
         if (model.relapseTimestamps.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel(s.relapseHistory)
-                NixCard {
-                    model.relapseTimestamps.take(10).forEachIndexed { index, ts ->
-                        Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            NixIconView(NixIcon.Reset, c.textMuted, size = 16.dp)
-                            Spacer(Modifier.width(10.dp))
-                            Text(formatDate(days.dayIndexOf(ts), s, includeWeekday = true), style = NixType.Body, color = c.textSecondary)
-                        }
-                    }
-                }
-            }
+            RelapseCalendarSection(model.relapseTimestamps, model.trackingStartEpochMillis, now)
         }
 
         NixButton(s.recordRelapse, { confirmRelapse = true }, style = NixButtonStyle.Danger, icon = NixIcon.Reset, modifier = Modifier.fillMaxWidth())
