@@ -164,6 +164,24 @@ class HabitReminderPlannerTest {
         assertEquals(local(d, today + 1, 8), done.first().triggerAtEpochMillis)
     }
 
+    /** Medicine at 9, 13, 17 and 21: a dose logged at 10:30 does not move the 13:00 one; done for the day = silent. */
+    @Test fun setTimesRingAtThoseTimesWhateverWasLogged() {
+        val d = days()
+        val habit = repeating(3, target = 4, HabitReminderSettings(timesMinutes = listOf(21 * 60, 9 * 60, 13 * 60, 17 * 60)))
+        val plan = planner(d).plan(local(d, today, 10, 31), "en", listOf(loggedAt(habit, today, 1, local(d, today, 10, 30))), ReminderDeviceState())
+        assertEquals(listOf(13, 17, 21).map { local(d, today, it) }, plan.on(d, today).map { it.triggerAtEpochMillis })
+        val done = planner(d).plan(local(d, today, 18), "en", listOf(loggedAt(habit, today, 4, local(d, today, 17, 50))), ReminderDeviceState())
+        assertTrue(done.on(d, today).isEmpty())
+        assertEquals(local(d, today + 1, 9), done.first().triggerAtEpochMillis)
+    }
+
+    /** Water with set times follows them, not its behind-pace slots. */
+    @Test fun waterWithSetTimesFollowsThem() {
+        val d = days()
+        val plan = planner(d).plan(local(d, today, 8), "en", listOf(with(water(reminder = HabitReminderSettings(timesMinutes = listOf(10 * 60, 14 * 60, 18 * 60))))), ReminderDeviceState())
+        assertEquals(listOf(10, 14, 18).map { local(d, today, it) }, plan.on(d, today).map { it.triggerAtEpochMillis })
+    }
+
     @Test fun aWeeklyHabitRepeatsOnItsDueDayUntilDone() {
         val d = days()
         val habit = GoodHabit(4, "Gym", 1, createdAtEpochMillis = 0, weeklyTarget = 3)

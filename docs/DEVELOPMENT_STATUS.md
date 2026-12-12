@@ -20,6 +20,32 @@
 - **Also found:** today's reinstall reset NixUra's "Alarms & reminders" (exact alarm) permission on the phone; until it is turned back on, on-time reminders may arrive up to 1 h late on ColorOS.
 - **Verification:** `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass; installed on the phone, and `dumpsys alarm` shows water now armed allow-while-idle (flag 0x20, was 0x0). Not yet seen: a real daytime water nudge arriving after the phone slept.
 
+## Voice reminders: set times (2026-12-12, branch `claude/beautiful-pasteur-cb251d`, on top of `claude/good-habit-detail`)
+
+- **Problem (owner):** "medicine, remind me 4 times a day" or "remind me at 3, 6 and 8" made a habit with the default
+  reminders (every 5 h, 9 AM to 9 PM; the sheet then said only 3 fit). Causes: the Worker change from 2026-12-12 (#59)
+  was never deployed, and the reminder model could only store a window + interval, so exact times were lost
+  ("3, 6, 8" became 3 PM and 6 PM).
+- **Owner decisions (2026-12-12):** a new "At set times" mode with **Room v14** (approved); "N times a day" = N set times
+  spread over the window, ends included; bare hours = PM unless morning/AM is said; Egyptian-day meal times.
+- **Built:** `HabitReminderSettings.timesMinutes` + `good_habits.reminder_times` (`MIGRATION_13_14`, nullable TEXT
+  "540,780", synced as `reminderTimes`; nothing deleted, existing habits keep their interval). `HabitReminderRules`
+  (`setTimesOf`, `spreadTimes`, `cleanTimes`; set times for any habit but prayer, water with set times follows them),
+  `HabitReminderPlanner` (fixed times, no drift after a log, stop once the goal is met), `SpokenReminderMapper` (times
+  said = set times, N a day = spread). Reminder sheet: "Every few hours | At set times" chips, one row per time (tap to
+  change, × to remove, never the last), "Add a time" (up to 12); status "On · 4 set times". Voice review card:
+  "4 reminders · 9:00 AM, 1:00 PM, …". Edge cases: a once-a-day goal with several set times grows to their count
+  (reminders would stop after the first dose); event reminders that are all already past become one at the event time
+  instead of none. Worker prompt: PM rule, meal times, "remind me" = perDay, quit habits get no reminders, event
+  "the morning of" (+ tests).
+- **Verified:** `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass; `npm test` in `workers/notion`
+  (20 tests); `tools/room_migration_check.py` ALL OK. On a separate emulator (`NixUra_Perf_Clean`, not the shared one,
+  so other sessions' v13 builds keep working there): v13 → v14 upgrade with data kept, the sheet in Arabic (chips, seeded
+  9 ص / 1 م / 5 م / 9 م, remove, add 10 م via the picker), detail line "مفعّلة · 4 أوقات".
+- **Not verified:** a real voice note (needs the Worker deployed, owner's OK first: `cd workers/notion; npx wrangler
+  deploy`); alarms firing (notifications were blocked on that emulator); English and light theme on screen; the phone;
+  iOS (no Mac). Note: `NixUra_Perf_Clean` now holds a v14 database; the shared `emulator-5554` was not touched.
+
 ## Quit tab fixes from the critique (2026-12-12, branch `claude/quit-tab-fixes-96feda`)
 
 - **Form:** start time right under the name; button "Start tracking · Counter starts <choice>" (plain for "Just now"); hint "The counter starts from the moment you pick."; neutral coach card with "More about this"; muted hide-name eye and even spacing; "You're already tracking X · Open X" (name, or category when recognised with confidence; never blocks); "Discard this habit?" on Back with a typed name (`Navigator.setBackGuard`/`userBack`, the same code as the Build branch); colour circles read out by name. Edit shows a read-only "Counting since" row (no start-time editing, no DB writes).

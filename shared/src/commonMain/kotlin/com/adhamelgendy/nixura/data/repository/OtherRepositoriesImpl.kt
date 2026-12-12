@@ -1,6 +1,7 @@
 package com.adhamelgendy.nixura.data.repository
 
 import com.adhamelgendy.nixura.data.local.dao.CoachMessageDao
+import com.adhamelgendy.nixura.data.mapper.ReminderTimesCodec
 import com.adhamelgendy.nixura.data.local.dao.EventDao
 import com.adhamelgendy.nixura.data.local.dao.GoodHabitDao
 import com.adhamelgendy.nixura.data.local.dao.GoodHabitLogDao
@@ -118,7 +119,7 @@ class GoodHabitRepositoryImpl(
     override suspend fun setReminder(id: Long, reminder: com.adhamelgendy.nixura.domain.reminder.HabitReminderSettings) =
         goodHabitDao.updateReminder(
             id, reminder.enabled, reminder.timeMinutes, reminder.windowStartMinutes, reminder.windowEndMinutes,
-            reminder.pausedUntilEpochMillis, reminder.intervalMinutes, clock.nowEpochMillis(),
+            reminder.pausedUntilEpochMillis, reminder.intervalMinutes, ReminderTimesCodec.encode(reminder.timesMinutes), clock.nowEpochMillis(),
         )
 
     override suspend fun dayCountOf(id: Long, dayIndex: Long): GoodHabitDayCount? {

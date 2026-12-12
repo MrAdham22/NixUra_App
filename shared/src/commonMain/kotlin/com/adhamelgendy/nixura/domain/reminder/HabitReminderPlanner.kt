@@ -194,7 +194,8 @@ class HabitReminderPlanner(
     private fun daily(item: GoodHabitWithLogs, day: Long, copy: HabitReminderCopy): List<PlannedNotification> {
         val habit = item.habit
         val target = habit.dailyTarget.coerceAtLeast(1)
-        val count = countBy(item, day, HabitReminderRules.windowOf(habit).last)
+        val lastMinute = HabitReminderRules.setTimesOf(habit).lastOrNull() ?: HabitReminderRules.windowOf(habit).last
+        val count = countBy(item, day, lastMinute)
         if (count >= target) return emptyList()
         return repeatingTimes(item, day).mapIndexed { n, (slot, at) ->
             dailyNotification(habit, slot, at, count, target, variant = (day + n).toInt(), copy)
@@ -203,9 +204,12 @@ class HabitReminderPlanner(
 
     /**
      * A daily or weekly habit's reminders on [day], with their slot keys: from the window's start, or one interval
-     * after the last log of that day (eye drops every 4 h), then every interval up to the window's end.
+     * after the last log of that day (eye drops every 4 h), then every interval up to the window's end. With set times:
+     * exactly those times, whatever was logged (medicine at 9, 13, 17 and 21 stays there).
      */
     private fun repeatingTimes(item: GoodHabitWithLogs, day: Long): List<Pair<String, Long>> {
+        val set = HabitReminderRules.setTimesOf(item.habit)
+        if (set.isNotEmpty()) return set.map { minute -> "$day:t$minute" to atMinute(day, minute) }
         val window = HabitReminderRules.windowOf(item.habit)
         val interval = HabitReminderRules.intervalOf(item.habit)
         val start = atMinute(day, window.first)
@@ -358,8 +362,9 @@ class HabitReminderPlanner(
             ?.let { PrayerTimeCalculator.forDay(day, it).starts.values.map { start -> start + HabitReminderRules.PRAYER_OFFSET_MINUTES * MINUTE } }
             .orEmpty()
         ReminderStrategy.WATER -> emptyList()
-        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME ->
-            HabitReminderRules.repeatingSlots(HabitReminderRules.windowOf(habit), HabitReminderRules.intervalOf(habit)).map { atMinute(day, it) }
+        ReminderStrategy.DAILY_TIME, ReminderStrategy.WEEKLY_TIME -> HabitReminderRules.setTimesOf(habit).takeIf { it.isNotEmpty() }
+            ?.map { atMinute(day, it) }
+            ?: HabitReminderRules.repeatingSlots(HabitReminderRules.windowOf(habit), HabitReminderRules.intervalOf(habit)).map { atMinute(day, it) }
     }
 
     private fun freeTimeNear(wanted: Long, after: Long, latest: Long, busy: List<Long>): Long {

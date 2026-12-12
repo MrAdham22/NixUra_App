@@ -108,6 +108,9 @@ print('v10->v11 automatic weekly days checked')
 # v11 -> v12: existing good habits keep the default reminder interval: none picked by itself
 if db.execute('select count(*) from good_habits where reminder_interval is not null').fetchone()[0]: print('V12 PICKED AN INTERVAL BY ITSELF'); ok=False
 print('v11->v12 default reminder interval checked')
+# v13 -> v14: existing good habits keep repeating reminders: no set times picked by itself
+if db.execute('select count(*) from good_habits where reminder_times is not null').fetchone()[0]: print('V14 PICKED SET TIMES BY ITSELF'); ok=False
+print('v13->v14 no set times by default checked')
 for table,cols in ents.items():
     got={r[1]:(r[2],r[3],r[5]>0) for r in db.execute(f'PRAGMA table_info({table})')}
     exp={c[0]:(c[1],c[2],c[3]) for c in cols}
