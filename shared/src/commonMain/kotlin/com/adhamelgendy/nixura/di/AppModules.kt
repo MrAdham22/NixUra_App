@@ -235,7 +235,7 @@ fun appModule() = module {
     viewModel { com.adhamelgendy.nixura.presentation.goodhabits.reminders.HabitRemindersViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.today.TodayViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { GoodHabitsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get(), noteGoalReached = get(), appReview = get(), habitOrder = get()) }
-    viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get()) }
+    viewModel { EventsViewModel(get(), get(), get(), get(), get(), usageStats = get(), observeQuitTrackings = get()) }
     viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), usageStats = get()) }

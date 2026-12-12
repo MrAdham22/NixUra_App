@@ -16,6 +16,10 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberInfiniteTransition
 import com.adhamelgendy.nixura.domain.model.EventCategory
 import com.adhamelgendy.nixura.presentation.appearance.eventCardLook
+import com.adhamelgendy.nixura.presentation.appearance.eventCategoryColor
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import com.adhamelgendy.nixura.domain.coach.durationText
 import com.adhamelgendy.nixura.presentation.util.forDisplay
 import androidx.compose.ui.semantics.Role
@@ -782,9 +786,13 @@ fun EventCard(
     event: Event,
     nowMillis: Long,
     dateText: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
+    /** Next event only: "By then: 11 days clear of …" (in the app only, never in widgets or notifications). */
+    byThen: String? = null,
+    /** The form's live preview: shown, muted, while the name is still empty. */
+    placeholderTitle: String? = null,
 ) {
     val s = LocalStrings.current
     val c = Nix.colors
@@ -824,7 +832,14 @@ fun EventCard(
             Column(Modifier.weight(1f)) {
                 Text(s.categoryLabel(event.category).uppercase(), style = NixType.Eyebrow, color = if (passed) c.textMuted else look.accent)
                 Spacer(Modifier.height(4.dp))
-                Text(event.title.forDisplay(), style = NixType.Heading, color = c.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val showPlaceholder = placeholderTitle != null && event.title.isBlank()
+                Text(
+                    if (showPlaceholder) placeholderTitle.orEmpty() else event.title.forDisplay(),
+                    style = NixType.Heading,
+                    color = if (showPlaceholder) c.textMuted else c.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(dateText, style = NixType.Small, color = c.textMuted)
             }
             if (onLongClick != null) {
@@ -861,8 +876,13 @@ fun EventCard(
                     if (event.reminderLeadMillis.isNotEmpty()) Spacer(Modifier.width(6.dp))
                 }
                 if (event.reminderLeadMillis.isNotEmpty()) {
+                    val count = event.reminderLeadMillis.size
                     Row(
-                        Modifier.clip(RoundedCornerShape(50)).background(chipBg).padding(horizontal = 10.dp, vertical = 6.dp),
+                        Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(chipBg)
+                            .clearAndSetSemantics { contentDescription = s.remindersCountLabel(count) }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         NixIconView(NixIcon.Bell, look.accent, size = 14.dp)
@@ -883,6 +903,98 @@ fun EventCard(
             Row(verticalAlignment = Alignment.Bottom) {
                 CounterBlocks(parts, c.textPrimary, c.textMuted, valueSize = 26, units = parts.unitsWithoutFarSeconds, modifier = Modifier.weight(1f))
                 chipsRow()
+            }
+            if (byThen != null) {
+                Spacer(Modifier.height(12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NixIconView(NixIcon.Sparkle, look.accent, size = 14.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(byThen, style = NixType.Small, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * An event after the next one, or a past one: one compact row (~72dp) instead of a full card, in the same themed look
+ * as [EventCard] (category gradient, edge and glow from [eventCardLook]), only smaller. Category also reads from the
+ * badge glyph (never colour alone). Upcoming rows end with "18 days / to go".
+ */
+@Composable
+fun EventCompactRow(
+    event: Event,
+    dateText: String,
+    /** "18 days" (upcoming) or "2 days ago" (past). */
+    endValue: String,
+    /** "to go" under [endValue]; null for past rows. */
+    endCaption: String?,
+    onClick: () -> Unit,
+    nowMillis: Long,
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+) {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    val passed = endCaption == null
+    val daysLeft = (event.targetAtEpochMillis - nowMillis).milliseconds.inWholeMinutes / (24f * 60f)
+    val look = eventCardLook(event.category, daysLeft, passed, c.surface, c.isDark)
+    val tint = if (passed) look.accent.copy(alpha = 0.55f) else look.accent
+    val shape = RoundedCornerShape(18.dp)
+    NixCard(
+        modifier.fillMaxWidth(),
+        onClick = onClick,
+        onLongClick = onLongClick,
+        padding = PaddingValues(0.dp),
+        shapeRadius = 18.dp,
+        borderColor = look.edge,
+        lift = if (passed) Color.Black else look.glow,
+        frosted = true,
+        paint = Modifier.clip(shape).drawWithCache {
+            val fill = Brush.linearGradient(listOf(look.start, look.end), Offset.Zero, Offset(size.width, size.height))
+            val glow = Brush.radialGradient(listOf(look.glow, Color.Transparent), center = Offset(size.width * 0.95f, 0f), radius = size.maxDimension * 0.5f)
+            onDrawBehind {
+                drawRect(fill)
+                drawRect(glow)
+            }
+        },
+    ) {
+        Row(Modifier.height(IntrinsicSize.Min).heightIn(min = 72.dp), verticalAlignment = Alignment.CenterVertically) {
+            Spacer(Modifier.width(16.dp))
+            GlyphBadge(eventCategoryIcon(event.category), tint, tint.copy(alpha = 0.16f), size = 34.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f).padding(vertical = 12.dp)) {
+                Text(
+                    event.title.forDisplay(),
+                    style = NixType.BodyStrong,
+                    color = if (passed) c.textSecondary else c.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(dateText, style = NixType.Small, color = c.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    val count = event.reminderLeadMillis.size
+                    if (count > 0 && !passed) {
+                        Spacer(Modifier.width(8.dp))
+                        Row(
+                            Modifier.clearAndSetSemantics { contentDescription = s.remindersCountLabel(count) },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            NixIconView(NixIcon.Bell, tint, size = 12.dp)
+                            Spacer(Modifier.width(3.dp))
+                            Text(count.toString(), style = NixType.Small, color = c.textMuted)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.padding(end = 16.dp), horizontalAlignment = Alignment.End) {
+                if (passed) {
+                    Text(endValue, style = NixType.Small, color = c.textMuted)
+                } else {
+                    Text(endValue, style = NixType.counter(16), color = c.textPrimary)
+                    Text(endCaption.orEmpty(), style = NixType.Small, color = c.textMuted)
+                }
             }
         }
     }

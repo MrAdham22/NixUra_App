@@ -1686,4 +1686,30 @@ object ArabicStrings : Strings() {
     override val rewardSummaryNote: String = "كل يوم قبل أن تضيفها يُحتسب. والقادم منها له لحظته الخاصة."
     override fun rewardSummaryOthersLabel(names: String): String = "فُتح أيضًا: $names"
     // ---- end of reward notifications ----
+    // ---- Events tab polish (2026-12-12) ----
+    override val eventsNextUp: String = "التالي"
+    override val eventsThisWeek: String = "هذا الأسبوع"
+    override val eventsThisMonth: String = "هذا الشهر"
+    override val eventsLater: String = "لاحقًا"
+    override fun eventsPastFolded(count: Int): String = "مناسبات مضت ($count)"
+    override val eventToGo: String = "متبقية"
+    override val foldExpanded: String = "مفتوحة"
+    override val foldCollapsed: String = "مطوية"
+    override fun remindersCountLabel(count: Int): String =
+        ArabicPlurals.format(count.toLong(), "%d تذكير", "تذكير واحد", "تذكيران", "%d تذكيرات", "%d تذكيرًا", "%d تذكير")
+    override fun eventByThen(span: String, habitName: String): String = "${RLM}بحلول موعدها: $span بلا $habitName$RLM"
+    override val eventPreviewPlaceholder: String = "مناسبتك"
+    override val eventNameNeeded: String = "اكتب اسمًا لتحفظها."
+    override val reminderNotSavedYet: String = "لم يُحفظ بعد"
+    override val discardChangesTitle: String = "هل تتجاهل تغييراتك؟"
+    override val discardPartName: String = "الاسم"
+    override val discardPartDate: String = "الموعد"
+    override val discardPartCategory: String = "الفئة"
+    override val discardPartReminders: String = "التذكيرات"
+    override fun discardEventBody(parts: List<String>): String =
+        if (parts.isEmpty()) "لن تُحفظ تغييراتك." else "لن تُحفظ تغييراتك على " + parts.joinToString(" و") + "."
+    override val keepEditing: String = "تابع التعديل"
+    override val discardChanges: String = "تجاهل"
+    override val eventsImportFromCalendar: String = "استورد من تقويم"
+    // ---- end of Events tab polish ----
 }

@@ -462,6 +462,9 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
+    /** A quieter second way in (ghost button), e.g. "Import from a calendar". */
+    secondaryText: String? = null,
+    onSecondary: (() -> Unit)? = null,
 ) {
     val c = Nix.colors
     NixCard(modifier.fillMaxWidth(), padding = PaddingValues(28.dp)) {
@@ -477,6 +480,10 @@ fun EmptyState(
             if (actionText != null && onAction != null) {
                 Spacer(Modifier.height(18.dp))
                 NixButton(actionText, onAction, icon = NixIcon.Plus)
+            }
+            if (secondaryText != null && onSecondary != null) {
+                Spacer(Modifier.height(4.dp))
+                NixButton(secondaryText, onSecondary, style = NixButtonStyle.Ghost)
             }
         }
     }

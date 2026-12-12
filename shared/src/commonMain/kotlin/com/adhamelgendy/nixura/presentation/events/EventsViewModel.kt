@@ -13,6 +13,12 @@ import com.adhamelgendy.nixura.domain.notification.ReminderRules
 import com.adhamelgendy.nixura.domain.notification.ReminderValidationException
 import com.adhamelgendy.nixura.domain.usecase.EventReminderEditor
 import com.adhamelgendy.nixura.domain.usecase.ObserveEventsUseCase
+import com.adhamelgendy.nixura.domain.usecase.ObserveActiveHabitTrackingUseCase
+import com.adhamelgendy.nixura.domain.calculator.StreakAtTime
+import com.adhamelgendy.nixura.domain.calculator.StreakAtTimeCalculator
+import com.adhamelgendy.nixura.domain.model.HabitTracking
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.onStart
 import com.adhamelgendy.nixura.domain.usecase.SaveEventUseCase
 import com.adhamelgendy.nixura.domain.usecase.DeletableItem
 import com.adhamelgendy.nixura.presentation.deletion.PendingDeletions
@@ -35,6 +41,8 @@ data class EventsUiState(
     val reminderError: ReminderError? = null,
     /** True when a reminder change could not be saved for another reason (event gone, database error). */
     val reminderSaveFailed: Boolean = false,
+    /** Active quit habits, for the "By then" line on the next event (in the app only). */
+    val quitTrackings: List<HabitTracking> = emptyList(),
 )
 
 class EventsViewModel(
@@ -45,13 +53,16 @@ class EventsViewModel(
     pendingDeletions: PendingDeletions,
     /** Anonymous usage stats (fixed action names only). */
     private val usageStats: UsageStats = NoUsageStats,
+    observeQuitTrackings: ObserveActiveHabitTrackingUseCase? = null,
 ) : ViewModel() {
 
     private val transient = MutableStateFlow(EventsUiState())
 
-    val uiState: StateFlow<EventsUiState> = combine(observeEvents(), transient, pendingDeletions.pending) { events, extra, pending ->
+    private val quitTrackings = (observeQuitTrackings?.invoke() ?: emptyFlow()).onStart { emit(emptyList()) }
+
+    val uiState: StateFlow<EventsUiState> = combine(observeEvents(), transient, pendingDeletions.pending, quitTrackings) { events, extra, pending, quits ->
         val shown = events.filterNot { pending.hides(DeletableItem.Event(it.id)) }
-        extra.copy(events = shown.sortedBy { it.targetAtEpochMillis }, isLoading = false)
+        extra.copy(events = shown.sortedBy { it.targetAtEpochMillis }, isLoading = false, quitTrackings = quits)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -74,6 +85,10 @@ class EventsViewModel(
             if (result.isSuccess) onSuccess()
         }
     }
+
+    /** "By then: 11 days clear of …" for [event], or null (past event, no running quit streak). */
+    fun byThen(event: Event, nowEpochMillis: Long): StreakAtTime? =
+        StreakAtTimeCalculator.longestAt(uiState.value.quitTrackings, event.targetAtEpochMillis, nowEpochMillis)
 
     fun onDismissError() {
         transient.update { it.copy(errorMessage = null, reminderError = null, reminderSaveFailed = false) }
