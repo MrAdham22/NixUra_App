@@ -126,30 +126,35 @@ fun HomeScreen(navigator: Navigator) {
     val quitActions = rememberQuitCardActions(navigator, deleteFlow)
 
     val hour = (days.millisOfDay(now) / 3_600_000L).toInt()
-    val greeting = when {
-        hour < 12 -> s.greetingMorning
-        hour < 18 -> s.greetingAfternoon
-        else -> s.greetingEvening
+    val greeting = when (com.adhamelgendy.nixura.domain.time.DayPart.ofHour(hour)) {
+        com.adhamelgendy.nixura.domain.time.DayPart.NIGHT -> s.greetingNight
+        com.adhamelgendy.nixura.domain.time.DayPart.MORNING -> s.greetingMorning
+        com.adhamelgendy.nixura.domain.time.DayPart.AFTERNOON -> s.greetingAfternoon
+        com.adhamelgendy.nixura.domain.time.DayPart.EVENING -> s.greetingEvening
     }
     val nextEvent = events.events.firstOrNull { it.targetAtEpochMillis > now }
     val stats = profile.stats
     val nothingYet = habits.habits.isEmpty() && good.habits.isEmpty() && nextEvent == null
 
     TabScreen {
-        Text(
-            // First name only: a full name wraps the title onto two lines
-            if (profile.name.isBlank()) greeting else "$greeting, ${profile.name.trim().substringBefore(' ').forDisplay()}",
-            style = NixType.Title,
-            color = c.textPrimary,
-        )
-
-        if (session is SessionState.SignedOut) GuestBanner { navigator.push(Route.Auth.Login) }
-
-        if (voiceVm.supported) {
-            Box(Modifier.guideTarget(GuideTarget.Voice)) {
-                com.adhamelgendy.nixura.presentation.voice.VoiceCard(onClick = voiceVm::open)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                // First name only: a full name wraps the title onto two lines
+                if (profile.name.isBlank()) greeting else "$greeting, ${profile.name.trim().substringBefore(' ').forDisplay()}",
+                style = NixType.Title,
+                color = c.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            // Voice sits by the greeting, not on a card of its own: Home is where the app opens, and it adds anything.
+            if (voiceVm.supported) {
+                Spacer(Modifier.width(8.dp))
+                com.adhamelgendy.nixura.presentation.voice.VoiceMicButton(onClick = voiceVm::open, modifier = Modifier.guideTarget(GuideTarget.Voice))
             }
         }
+
+        if (session is SessionState.SignedOut) GuestBanner { navigator.push(Route.Auth.Login) }
 
         // Loading, empty or ready, from the ViewModels' own state. A skeleton only after 300 ms, then a crossfade.
         val phase = homePhase(habits.isLoading, good.isLoading, events.isLoading, hasAnything = !nothingYet)
@@ -165,7 +170,26 @@ fun HomeScreen(navigator: Navigator) {
                     HomePhase.Empty -> StartCard(navigator)
                     HomePhase.Ready -> {
                         // New rewards play as their own moment (a notification, or on opening the app), not on this card.
+                        // "Today" heads the day's read (scores and thought); the habit list below is "Building".
+                        SectionLabel(s.homeToday)
                         ProgressCard(stats, onOpen = { scoreSheet = it })
+
+                        // The coach's one-line read of the scores sits right under them.
+                        coach.insight?.let { insight ->
+                            NixCard(Modifier.fillMaxWidth(), onClick = { navigator.selectTab(Route.Coach) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    NixIconView(NixIcon.Sparkle, c.accentWarm, size = 20.dp)
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(s.homeThought.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
+                                        Spacer(Modifier.height(2.dp))
+                                        Text(insight.body, style = NixType.Small, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    }
+                                    Spacer(Modifier.width(8.dp))
+                                    NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
+                                }
+                            }
+                        }
 
                         com.adhamelgendy.nixura.presentation.guide.GettingStartedCard(
                             navigator,
@@ -180,7 +204,7 @@ fun HomeScreen(navigator: Navigator) {
                         )
 
                         if (good.habits.isNotEmpty()) {
-                            SectionLabel(s.homeToday) {
+                            SectionLabel(s.buildingSection) {
                                 Text(s.seeAll, style = NixType.SmallStrong, color = c.accent, modifier = Modifier.pressable { navigator.selectTab(Route.GoodHabits) })
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -222,22 +246,6 @@ fun HomeScreen(navigator: Navigator) {
                             )
                         }
                     }
-                }
-            }
-        }
-
-        coach.insight?.let { insight ->
-            NixCard(Modifier.fillMaxWidth(), onClick = { navigator.selectTab(Route.Coach) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    NixIconView(NixIcon.Sparkle, c.accentWarm, size = 20.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(s.homeThought.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
-                        Spacer(Modifier.height(2.dp))
-                        Text(insight.body, style = NixType.Small, color = c.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    NixIconView(NixIcon.Chevron, c.textMuted, size = 16.dp)
                 }
             }
         }

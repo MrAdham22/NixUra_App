@@ -4,6 +4,7 @@ import com.adhamelgendy.nixura.domain.auth.SessionManager
 import com.adhamelgendy.nixura.domain.auth.SessionState
 import com.adhamelgendy.nixura.domain.clock.Clock
 import com.adhamelgendy.nixura.domain.model.AppSettings
+import com.adhamelgendy.nixura.domain.model.Gender
 import com.adhamelgendy.nixura.domain.model.UserProfile
 import com.adhamelgendy.nixura.domain.repository.DataMaintenanceRepository
 import com.adhamelgendy.nixura.domain.repository.PreferencesRepository
@@ -21,13 +22,13 @@ class ObserveSettingsUseCase(private val repository: PreferencesRepository) {
 }
 
 class SaveProfileUseCase(private val repository: PreferencesRepository) {
-    suspend operator fun invoke(name: String, email: String, age: Int?): Result<Unit> = runCatching {
+    suspend operator fun invoke(name: String, email: String, age: Int?, gender: Gender? = null): Result<Unit> = runCatching {
         val cleanName = name.trim()
         val cleanEmail = email.trim()
         require(cleanName.length <= 40) { "Name is too long" }
         require(cleanEmail.isEmpty() || isPlausibleEmail(cleanEmail)) { "Enter a valid email address" }
         require(age == null || age in 5..120) { "Enter a valid age" }
-        repository.saveProfile(UserProfile(cleanName, cleanEmail, age))
+        repository.saveProfile(UserProfile(cleanName, cleanEmail, age, gender))
     }
 
     companion object {

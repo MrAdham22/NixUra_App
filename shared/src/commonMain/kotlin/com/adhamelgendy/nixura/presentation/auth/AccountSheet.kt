@@ -89,7 +89,7 @@ fun AccountSheet(displayName: String, navigator: Navigator, onDismiss: () -> Uni
             Spacer(Modifier.height(14.dp))
         }
         // Profile and Settings come back here: pressing Back on them shows this sheet again. Account lives in Settings.
-        SheetRow(NixIcon.Leaf, s.profileTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Profile) }
+        SheetRow(NixIcon.User, s.profileTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Profile) }
         SheetRow(NixIcon.Gear, s.settingsTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Settings) }
         SheetRow(NixIcon.Help, s.helpTitle) { onDismiss(); navigator.pushFromAccountSheet(Route.Help) }
         if (u != null) {

@@ -22,6 +22,7 @@ class AccountProfileSync(private val auth: AuthRepository, private val prefs: Pr
             name = if (adoptName) local.name else remote.name.ifBlank { local.name },
             email = remote.email,
             age = if (adoptAge) local.age else remote.age ?: local.age,
+            gender = local.gender, // kept on the phone only (the account has no gender)
         )
         if (adoptName || adoptAge) {
             auth.updateProfile(name = if (adoptName) local.name.take(AuthValidation.MAX_NAME_LENGTH) else null, age = merged.age)

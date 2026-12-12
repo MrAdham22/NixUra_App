@@ -21,6 +21,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
@@ -107,6 +109,8 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
     val model = state.habits.firstOrNull { it.habitId == habitId }
     var confirmRelapse by remember { mutableStateOf(false) }
     val deleteFlow = rememberDeleteFlow(onDeleted = { navigator.back() })
+    // The same options sheet and craving shortcut as the quit card on Home and the Quit tab.
+    val quitActions = rememberQuitCardActions(navigator, deleteFlow)
     var clearInfo by remember { mutableStateOf(false) }
 
     SubScreen(
@@ -116,7 +120,25 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
             if (model != null) {
                 NixIconButton(NixIcon.Pencil, { navigator.push(Route.BadHabitForm(habitId)) }, size = 40.dp)
                 Spacer(Modifier.width(8.dp))
-                NixIconButton(NixIcon.Trash, { deleteFlow.confirm(DeletableItem.BadHabit(model.habitId), model.name) }, size = 40.dp, tint = c.danger)
+                // Delete lives in the options sheet (with Hide name and Add to Home screen), not as a red icon here:
+                // this screen is opened in weak moments.
+                NixIconButton(NixIcon.More, { quitActions.openOptions(model) }, size = 40.dp)
+            }
+        },
+        bottomBar = model?.let { habit ->
+            {
+                // The hard-moment actions stay under the thumb on every scroll: help first, the honest slip second.
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .drawBehind { drawLine(c.border, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    NixButton(s.cravingAction, { quitActions.craving(habit) }, Modifier.weight(1f), icon = NixIcon.Sparkle)
+                    NixButton(s.slipAction, { confirmRelapse = true }, style = NixButtonStyle.Secondary)
+                }
             }
         },
     ) {
@@ -165,25 +187,23 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
                 val progress = ((model.activeElapsed - prevBound) / (nextBound - prevBound)).toFloat().coerceIn(0f, 1f)
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     NixProgressBar(progress, color = primary, track = primary.copy(alpha = 0.18f), height = 6.dp)
-                    Text(s.nextShadeIn(s.durationWords(nextBound - model.activeElapsed)), style = NixType.Small, color = muted)
+                    Text(s.nextShadeIn(s.untilWords(nextBound - model.activeElapsed)), style = NixType.Small, color = muted)
                 }
             } else {
                 Text(s.shadeMax, style = NixType.Small, color = muted)
             }
         }
 
-        // Stats
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(s.statCurrent, s.durationWords(model.activeElapsed), Modifier.weight(1f), info = s.infoClearFor)
-            StatTile(s.statBest, s.durationWords(model.longestStreak), Modifier.weight(1f), info = s.infoBestQuit)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(s.statRelapses, model.relapseCount.toString(), Modifier.weight(1f), info = s.infoRelapses)
-            StatTile(
-                s.statTrackingSince,
+        // The record in one line: the hero already shows the current streak, so it is not repeated here.
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+            RecordStat(s.recordBest, s.durationWords(model.longestStreak), s.statBest, s.infoBestQuit, Modifier.weight(1f))
+            RecordStat(s.recordSlips, model.relapseCount.toString(), s.statRelapses, s.infoRelapses, Modifier.weight(1f))
+            RecordStat(
+                s.recordSince,
                 model.trackingStartEpochMillis?.let { formatDate(days.dayIndexOf(it), s) } ?: "—",
+                s.statTrackingSince,
+                s.infoTrackingSince,
                 Modifier.weight(1f),
-                info = s.infoTrackingSince,
             )
         }
 
@@ -208,7 +228,6 @@ fun BadHabitDetailScreen(habitId: Long, navigator: Navigator) {
             RelapseCalendarSection(model.relapseTimestamps, model.trackingStartEpochMillis, now)
         }
 
-        NixButton(s.recordRelapse, { confirmRelapse = true }, style = NixButtonStyle.Danger, icon = NixIcon.Reset, modifier = Modifier.fillMaxWidth())
         Text(s.relapseHint, style = NixType.Smaller, color = c.textMuted)
     }
 
@@ -242,6 +261,21 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, info: 
     if (open && info != null) InfoSheet(label, value, info, onDismiss = { open = false })
 }
 
+/** One figure of the record line: value over a short label; a tap explains it. */
+@Composable
+private fun RecordStat(label: String, value: String, sheetTitle: String, info: String, modifier: Modifier = Modifier) {
+    val c = Nix.colors
+    var open by remember { mutableStateOf(false) }
+    Column(
+        modifier.clip(RoundedCornerShape(14.dp)).pressable(pressedScale = 0.97f) { open = true }.padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = NixType.BodyStrong, color = c.textPrimary, maxLines = 1)
+        Text(label, style = NixType.Small, color = c.textMuted, maxLines = 1)
+    }
+    if (open) InfoSheet(sheetTitle, value, info, onDismiss = { open = false })
+}
+
 /**
  * The recovery milestones as a vertical timeline: reached ones are ticked on a green rail, the next one pulses and
  * fills its stretch of the rail as time passes, later ones wait in grey.
@@ -260,6 +294,13 @@ private fun RecoveryTimeline(milestones: List<BodyMilestone>, elapsed: Duration,
         Spacer(Modifier.height(10.dp))
         NixProgressBar(overall, color = c.positive, height = 6.dp)
         Spacer(Modifier.height(18.dp))
+        // Folded, the timeline is just the step being worked on; the whole road is one tap away.
+        var expanded by rememberSaveable { mutableStateOf(false) }
+        if (!expanded && next != null) {
+            key(next) { TimelineStep(next, StepState.Next, elapsed, railFill = null, progressToNext = progressToNext) }
+            TimelineToggle(s.timelineSeeAll, expanded = false) { expanded = true }
+            return@NixCard
+        }
         // Long runs of reached steps fold away so the step being worked on stays in view.
         var showEarlier by remember { mutableStateOf(false) }
         val hidden = if (showEarlier) 0 else (reached - VISIBLE_REACHED).coerceAtLeast(0)
@@ -287,7 +328,24 @@ private fun RecoveryTimeline(milestones: List<BodyMilestone>, elapsed: Duration,
         if (next == null && milestones.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
             Text(s.timelineAllReached, style = NixType.SmallStrong, color = c.positive)
+        } else {
+            TimelineToggle(s.timelineShowLess, expanded = true) { expanded = false }
         }
+    }
+}
+
+/** "See the full timeline" / "Show less" under the timeline. */
+@Composable
+private fun TimelineToggle(label: String, expanded: Boolean, onClick: () -> Unit) {
+    val c = Nix.colors
+    Row(
+        Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(12.dp)).pressable(pressedScale = 0.98f, onClick = onClick).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = NixType.SmallStrong, color = c.accentWarm)
+        Spacer(Modifier.width(6.dp))
+        NixIconView(NixIcon.Chevron, c.accentWarm, size = 14.dp, modifier = Modifier.rotate(if (expanded) -90f else 90f))
     }
 }
 
@@ -379,7 +437,7 @@ private fun TimelineStep(milestone: BodyMilestone, state: StepState, elapsed: Du
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.timelineUpNext.uppercase(), style = NixType.Eyebrow, color = c.accent, modifier = Modifier.weight(1f))
-                    Text(s.timelineIn(s.durationWords(milestone.after - elapsed)), style = NixType.SmallStrong, color = c.accent)
+                    Text(s.timelineIn(s.untilWords(milestone.after - elapsed)), style = NixType.SmallStrong, color = c.accent)
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(milestone.title, style = NixType.Heading, color = c.textPrimary)
@@ -394,7 +452,7 @@ private fun TimelineStep(milestone: BodyMilestone, state: StepState, elapsed: Du
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(s.timelineAfter(s.durationWords(milestone.after)).uppercase(), style = NixType.Eyebrow, color = c.textMuted, modifier = Modifier.weight(1f))
                     Text(
-                        if (reached) s.reached else s.timelineIn(s.durationWords(milestone.after - elapsed)),
+                        if (reached) s.reached else s.timelineIn(s.untilWords(milestone.after - elapsed)),
                         style = NixType.SmallStrong,
                         color = if (reached) c.positive else c.textMuted,
                     )

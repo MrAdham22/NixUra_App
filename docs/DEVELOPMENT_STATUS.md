@@ -2,6 +2,32 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Quit detail redesign from the critique (2026-12-12)
+
+- **Pinned bar:** "Craving? Talk it through" (opens the coach about this habit, like the card's Craving?) and "I slipped" stay at the bottom on every scroll (`SubScreen` gained an optional `bottomBar`). The old full-width "Record relapse" button at the end of the page is gone.
+- **Record line:** best streak · slips · since, in one row; the current streak is not repeated (the hero shows it). Each opens its info sheet.
+- **Timeline:** folded to the Up next step; "See the full timeline" / "Show less".
+- **Header:** pencil + ⋯ (the quit card's options sheet: I slipped, Edit habit, Hide name, Add to Home screen, Delete). No archive: habits have no archive action in code.
+- **Timing:** `Strings.untilWords` rounds a day or more up to whole days, so 6 d 23 h reads "in 7 days" in the hero and the timeline. Home's quit card still says "Next: 2 weeks · 6d 23h" (Home is being critiqued in its own session).
+- **Verification:** `:shared:testAndroidHostTest` passes; installed and checked on the emulator (pinned bar, record line, folded and opened timeline, ⋯ sheet). Not checked on the phone, in Arabic or in the light theme.
+
+## Profile "Trends", gender, Home labels, sunrise mic (2026-12-12)
+
+- **Profile:** compact header (ring avatar, name + pencil opens the edit form, "Since <month year>" from the first habit, age, gender, email). "Last 30 days" tiles show each score with a sparkline and the change (▲/▼) over 30 days (`domain/calculator/ProfileTrends`, tested in `ProfileTrendsTest`: scores re-computed every 3 days from history, a habit counts only from its start). Rewards row shows the count earned and "Next reward in N days". "Habits tracked" became "Days with NixUra"; the nearest event section is gone (it lives on Home and Events).
+- **Gender:** optional Male / Female chips next to age in the edit form. Stored in `preferences` under `profile.gender` (no schema change), cleared with the account data, kept local on sign-in merge. Like age it is **not** backed up to the cloud yet. Not used anywhere else yet (planned: Arabic wording and the AI coach context).
+- **Home:** "Today" label above the score card; the good-habit list label is "Building".
+- **Mic:** sunrise gold (orange to light gold) with a soft halo and a navy icon, so it stands apart from the rose log "+" buttons (owner kept those as they are).
+- **Verification:** `:shared:testAndroidHostTest` passes; installed and checked on the emulator signed in (Home, Profile, edit form). Not checked on the phone (none attached), not checked in Arabic.
+
+## Home: mic in the greeting row, coach thought under the scores (2026-12-12)
+
+- **Mic:** the full-width "Say it, I'll add it" card on Home is gone. A round gradient mic (`VoiceMicButton` in `presentation/voice/VoiceNoteSheet.kt`, 42dp inside a 48dp touch area, read out as "Say it, I'll add it") now sits at the end of the greeting row. It still shows only where voice notes work (`voiceVm.supported`), carries `GuideTarget.Voice` (first-visit tip and Help "Show me"), and is on screen while Home loads or is empty, like the card was. The greeting is now one line with an ellipsis so a long first name cannot push the mic off.
+- **Coach thought:** moved from the bottom of Home to just under the score card (Ready state only).
+- **Account sheet:** the Profile row uses the person icon (`NixIcon.User`) instead of the leaf.
+- **Bigger mic, fewer gradients:** the mic is a 54dp disc (56dp touch area) with the soft lift. The header "+" (`GlowIconButton`) is a flat rose tint and the avatar a navy disc in a thin gradient ring, so the mic is the one solid gradient at the top of Home (DESIGN.md updated).
+- **Greeting in four parts:** `domain/time/DayPart` (night 00-04, morning 05-11, afternoon 12-17, evening 18-23, tested in `DayPartTest`). New `greetingNight`: "Up late" / "سهرة طيبة".
+- **Verification:** `:androidApp:assembleDebug` and `:shared:testAndroidHostTest` pass. Not checked on a device: no phone was attached.
+
 ## Relapse calendar on the quit-habit detail screen (2026-12-12)
 
 - **Owner request:** the relapse history was a list of bare dates. It is now a month calendar like the good habits':

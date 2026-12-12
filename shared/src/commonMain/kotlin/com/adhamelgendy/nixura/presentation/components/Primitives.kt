@@ -359,14 +359,21 @@ fun NixProgressBar(progress: Float, modifier: Modifier = Modifier, color: Color 
 @Composable
 fun Avatar(initial: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val c = Nix.colors
-    // The cards' look (deep-to-light gradient, corner light, tinted edge), owner-approved 2026-11-14.
+    // A raised disc with a thin brand ring (2026-12-12): the solid gradient is kept for the Home mic, so the two
+    // round controls at the top of Home no longer look like the same button.
+    val ring = (size.value / 20f).coerceIn(1.5f, 3f).dp
     Box(
         modifier = modifier
             .size(size)
-            .cardGlow(CircleShape, listOf(c.accent, c.accentWarm)),
+            .softLift(CircleShape, c.accent)
+            .clip(CircleShape)
+            .background(Brush.linearGradient(listOf(c.accent, c.accentWarm)))
+            .padding(ring)
+            .clip(CircleShape)
+            .background(c.surfaceRaised),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initial.take(1).uppercase(), style = NixType.Heading, color = Color(0xFFFFF7F5))
+        Text(initial.take(1).uppercase(), style = NixType.Heading, color = c.accentWarm)
     }
 }
 
@@ -512,7 +519,7 @@ fun Modifier.cardGlow(shape: Shape, colors: List<Color>): Modifier {
         .border(1.dp, lerp(light, Color.White, 0.35f).copy(alpha = 0.45f), shape)
 }
 
-/** A round button ("+" and similar) in the cards' look, see [cardGlow]. */
+/** A round button ("+" and similar): a flat accent tint with a thin accent edge. */
 @Composable
 fun GlowIconButton(icon: NixIcon, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 42.dp, haptic: Boolean = false, label: String? = null) {
     val c = Nix.colors
@@ -521,9 +528,12 @@ fun GlowIconButton(icon: NixIcon, onClick: () -> Unit, modifier: Modifier = Modi
             .pressable(pressedScale = 0.9f, haptic = haptic, onClick = onClick)
             .then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier)
             .size(size)
-            .cardGlow(CircleShape, listOf(c.accent, lerp(c.accent, c.accentWarm, 0.45f))),
+            // A flat accent tint, not a gradient (2026-12-12): the gradient belongs to the Home mic only.
+            .clip(CircleShape)
+            .background(c.accent.copy(alpha = 0.22f))
+            .border(1.dp, c.accent.copy(alpha = 0.55f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        NixIconView(icon, c.onAccent, size = size * 0.5f)
+        NixIconView(icon, c.textPrimary, size = size * 0.5f)
     }
 }

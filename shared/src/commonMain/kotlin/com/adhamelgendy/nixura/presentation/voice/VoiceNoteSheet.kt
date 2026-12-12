@@ -36,6 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -54,6 +57,7 @@ import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.NixSheet
 import com.adhamelgendy.nixura.presentation.components.pressable
+import com.adhamelgendy.nixura.presentation.components.softLift
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
 import com.adhamelgendy.nixura.presentation.navigation.Route
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
@@ -307,30 +311,24 @@ private fun reminderText(r: HabitReminderSettings, s: Strings): String {
     return r.intervalMinutes?.let { s.actionReminderEvery(it / 60, from, until) } ?: s.actionReminderWindow(from, until)
 }
 
-/** The entry card on Home: one tap to say what you want to add. */
+/** Home's voice entry: a round gradient mic in the greeting row (54dp sunrise disc with a halo, 64dp touch area, read out as "Say it, I'll add it"). */
 @Composable
-fun VoiceCard(onClick: () -> Unit) {
+fun VoiceMicButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Nix.colors
-    val s = LocalStrings.current
-    NixCard(
-        Modifier.fillMaxWidth(),
-        onClick = onClick,
-        color = c.accent.copy(alpha = 0.10f),
-        borderColor = c.accent.copy(alpha = 0.30f),
-        padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+    val label = LocalStrings.current.voiceCardTitle
+    // Sunrise, not rose (2026-12-12): the log "+" buttons are rose, so the mic takes the warm orange-to-gold end of the
+    // palette, a soft halo and a navy icon. It is the brightest thing at the top of Home.
+    val gold = lerp(c.accentWarm, Color(0xFFFFE2B8), 0.45f)
+    Box(
+        modifier.size(64.dp).pressable(pressedScale = 0.92f, haptic = true, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(46.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm))),
-                contentAlignment = Alignment.Center,
-            ) {
-                NixIconView(NixIcon.Mic, c.onAccent, size = 22.dp, strokeWidth = 2f)
-            }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(s.voiceCardTitle, style = NixType.BodyStrong, color = c.textPrimary)
-                Text(s.voiceCardBody, style = NixType.Small, color = c.textSecondary)
-            }
+        Box(Modifier.size(64.dp).clip(CircleShape).background(c.accentWarm.copy(alpha = 0.18f)))
+        Box(
+            Modifier.size(54.dp).softLift(CircleShape, c.accentWarm).clip(CircleShape).background(Brush.linearGradient(listOf(c.accentWarm, gold))),
+            contentAlignment = Alignment.Center,
+        ) {
+            NixIconView(NixIcon.Mic, NixUraPalette.Navy, size = 26.dp, strokeWidth = 2.2f)
         }
     }
 }

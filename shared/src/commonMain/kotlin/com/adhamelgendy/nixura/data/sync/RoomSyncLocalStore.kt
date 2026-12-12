@@ -209,6 +209,7 @@ internal class RoomSyncLocalStore(
         preferences.delete(PreferencesRepositoryImpl.KEY_NAME)
         preferences.delete(PreferencesRepositoryImpl.KEY_EMAIL)
         preferences.delete(PreferencesRepositoryImpl.KEY_AGE)
+        preferences.delete(PreferencesRepositoryImpl.KEY_GENDER)
     }
 
     override suspend fun detachFromAccount() {

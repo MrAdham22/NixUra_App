@@ -4,6 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adhamelgendy.nixura.domain.calculator.GoodHabitStatsCalculator
 import com.adhamelgendy.nixura.domain.calculator.HabitScoreLine
+import com.adhamelgendy.nixura.domain.calculator.ProfileTrends
+import com.adhamelgendy.nixura.domain.calculator.ScoreTrend
+import com.adhamelgendy.nixura.domain.model.Gender
+import com.adhamelgendy.nixura.domain.reward.ObserveJourneysUseCase
 import com.adhamelgendy.nixura.domain.calculator.ScoreCalculator
 import com.adhamelgendy.nixura.domain.calculator.TrackingStateCalculator
 import com.adhamelgendy.nixura.domain.auth.AuthRepository
@@ -41,12 +45,22 @@ data class ProfileStats(
     /** Each habit's share of [quitScore] and [disciplineScore], so the app can show how they were reached. */
     val quitLines: List<HabitScoreLine> = emptyList(),
     val disciplineLines: List<HabitScoreLine> = emptyList(),
+    /** The last 30 days of each score (Profile trend lines), rebuilt from history by [ProfileTrends]. */
+    val quitTrend: ScoreTrend = ScoreTrend(emptyList()),
+    val disciplineTrend: ScoreTrend = ScoreTrend(emptyList()),
+    /** Days since the first habit started (today = 1), and when that was; 0 / null with no habits. */
+    val daysWithApp: Int = 0,
+    val firstStartMillis: Long? = null,
+    /** Rewards earned across all habits, and the fewest days to the next coin on a daily habit (null when none). */
+    val rewardsEarned: Int = 0,
+    val nextRewardDays: Int? = null,
 )
 
 data class ProfileUiState(
     val name: String = "",
     val email: String = "",
     val age: Int? = null,
+    val gender: Gender? = null,
     /** Non-null while signed in: the account's email, which cannot be edited here. */
     val accountEmail: String? = null,
     val stats: ProfileStats = ProfileStats(),
@@ -64,12 +78,13 @@ class ProfileViewModel(
     private val dayCalculator: DayCalculator,
     private val sessions: SessionManager,
     private val auth: AuthRepository,
+    observeJourneys: ObserveJourneysUseCase,
 ) : ViewModel() {
 
     private val tick = MutableStateFlow(0L)
     private val transient = MutableStateFlow(ProfileUiState())
 
-    private val stats = combine(observeBad(), observeGood(), observeEvents(), tick) { bad, good, events, _ ->
+    private val stats = combine(observeBad(), observeGood(), observeEvents(), observeJourneys(), tick) { bad, good, events, journeys, _ ->
         val now = clock.nowEpochMillis()
         val today = dayCalculator.dayIndexOf(now)
         val live = bad.map { it.copy(tracking = TrackingStateCalculator.compute(it.events, now)) }
@@ -80,6 +95,7 @@ class ProfileViewModel(
         val discipline = ScoreCalculator.disciplineScore(good, today, createdDay)
         val previous = ScoreCalculator.disciplineScore(good, today - 7, createdDay)
         val oldEnough = good.isNotEmpty() && good.all { createdDay(it) <= today - 7 }
+        val firstStart = (bad.mapNotNull { h -> h.events.minOfOrNull { it.occurredAtEpochMillis } } + good.map { it.habit.createdAtEpochMillis }).minOrNull()
         ProfileStats(
             quitScore = quit,
             disciplineScore = discipline,
@@ -93,12 +109,18 @@ class ProfileViewModel(
             nextEvent = events.filter { it.targetAtEpochMillis > now }.minByOrNull { it.targetAtEpochMillis },
             quitLines = ScoreCalculator.quitLines(live),
             disciplineLines = ScoreCalculator.disciplineLines(good, today, createdDay),
+            quitTrend = ProfileTrends.quit(bad, now),
+            disciplineTrend = ProfileTrends.discipline(good, today, createdDay),
+            daysWithApp = ProfileTrends.daysWithApp(firstStart?.let(dayCalculator::dayIndexOf), today),
+            firstStartMillis = firstStart,
+            rewardsEarned = journeys.sumOf { it.rewards.size },
+            nextRewardDays = journeys.filter { !it.weekly }.mapNotNull { it.nextCoin?.second }.minOrNull(),
         )
     }
 
     val uiState: StateFlow<ProfileUiState> = combine(stats, observeProfile(), transient, sessions.state) { s, profile, extra, session ->
         val accountEmail = (session as? SessionState.SignedIn)?.user?.email
-        extra.copy(name = profile.name, email = accountEmail ?: profile.email, age = profile.age, accountEmail = accountEmail, stats = s)
+        extra.copy(name = profile.name, email = accountEmail ?: profile.email, age = profile.age, gender = profile.gender, accountEmail = accountEmail, stats = s)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -114,7 +136,7 @@ class ProfileViewModel(
         }
     }
 
-    fun onSave(name: String, email: String, ageText: String, onSuccess: () -> Unit) {
+    fun onSave(name: String, email: String, ageText: String, gender: Gender?, onSuccess: () -> Unit) {
         val age = ageText.trim().takeIf { it.isNotEmpty() }?.toIntOrNull()
         if (ageText.isNotBlank() && age == null) {
             transient.update { it.copy(errorMessage = "Enter a valid age") }
@@ -123,7 +145,7 @@ class ProfileViewModel(
         viewModelScope.launch {
             transient.update { it.copy(isSaving = true, errorMessage = null) }
             val signedIn = sessions.state.value as? SessionState.SignedIn
-            val result = saveProfile(name, signedIn?.user?.email ?: email, age)
+            val result = saveProfile(name, signedIn?.user?.email ?: email, age, gender)
             // Best effort: if the server cannot be reached the local copy stays and the next sign-in sync reconciles it.
             if (result.isSuccess && signedIn != null) viewModelScope.launch { auth.updateProfile(name.trim(), age) }
             transient.update { it.copy(isSaving = false, errorMessage = result.exceptionOrNull()?.message) }

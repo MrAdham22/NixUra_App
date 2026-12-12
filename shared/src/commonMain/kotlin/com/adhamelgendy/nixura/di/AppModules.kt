@@ -237,7 +237,7 @@ fun appModule() = module {
     viewModel { CoachViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.relapse.SlipSupportViewModel(get(), get(), get(), usageStats = get()) }
     viewModel { com.adhamelgendy.nixura.presentation.voice.VoiceNoteViewModel(get(), get(), get(), get(), get(), get(), usageStats = get()) }
-    viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { ProfileViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get()) }
     viewModel { com.adhamelgendy.nixura.presentation.guide.GuideViewModel(get()) }
     // ---- Reward notifications (Session 3) ----
