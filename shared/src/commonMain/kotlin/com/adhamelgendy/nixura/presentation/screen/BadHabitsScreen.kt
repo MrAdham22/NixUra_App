@@ -29,7 +29,6 @@ import com.adhamelgendy.nixura.presentation.components.EmptyState
 import com.adhamelgendy.nixura.presentation.components.ErrorBanner
 import com.adhamelgendy.nixura.presentation.components.NixCard
 import com.adhamelgendy.nixura.presentation.components.NixIcon
-import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.ScreenHeader
 import com.adhamelgendy.nixura.presentation.components.TabScreen
 import com.adhamelgendy.nixura.presentation.habits.HabitsViewModel
@@ -38,10 +37,23 @@ import com.adhamelgendy.nixura.presentation.navigation.Route
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
-import com.adhamelgendy.nixura.presentation.util.timeLeft
-import com.adhamelgendy.nixura.domain.calculator.MilestoneCalculator
 import com.adhamelgendy.nixura.domain.money.Currencies
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.adhamelgendy.nixura.presentation.components.NixIconView
+import com.adhamelgendy.nixura.presentation.components.ReorderableColumn
+import com.adhamelgendy.nixura.presentation.components.SkeletonCircle
+import com.adhamelgendy.nixura.presentation.components.SkeletonLine
+import com.adhamelgendy.nixura.presentation.components.SkeletonTextHeight
+import com.adhamelgendy.nixura.presentation.habits.QuitListSummary
+import com.adhamelgendy.nixura.presentation.strings.Strings
+import kotlin.time.Duration
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -50,7 +62,7 @@ fun BadHabitsScreen(navigator: Navigator) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val s = LocalStrings.current
     val c = Nix.colors
-    var bestInfo by remember { mutableStateOf(false) }
+    var summaryInfo by remember { mutableStateOf(false) }
     val deleteFlow = rememberDeleteFlow()
     val quitActions = rememberQuitCardActions(navigator, deleteFlow)
 
@@ -68,6 +80,7 @@ fun BadHabitsScreen(navigator: Navigator) {
         )
         state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
 
+        val showSkeleton = rememberShowSkeleton(state.isLoading && state.habits.isEmpty())
         if (!state.isLoading && state.habits.isEmpty()) {
             EmptyState(
                 icon = NixIcon.Shield,
@@ -77,22 +90,17 @@ fun BadHabitsScreen(navigator: Navigator) {
                 onAction = { navigator.push(Route.BadHabitForm()) },
             )
         } else if (state.habits.isNotEmpty()) {
-            // The closest milestone across all habits: a near goal, instead of repeating a counter from the cards.
-            val nextWin = state.habits
-                .map { it to MilestoneCalculator.next(it.activeElapsed) }
-                .minByOrNull { it.second.remaining }
-            val savings = state.habits.mapNotNull { it.moneySaved }
-            val oneCurrency = savings.map { it.currency }.distinct().singleOrNull()
-            NixCard(onClick = { bestInfo = true }) {
-                Row(verticalAlignment = Alignment.Top) {
+            val summary = QuitListSummary.of(state.habits)
+            // What only the list knows (all clear time, the record) and the money in the cards' exact format.
+            NixCard(onClick = { summaryInfo = true }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(2f)) {
-                        Text(s.statNextWin.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
+                        Text(s.summaryClearTotal.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
                         Spacer(Modifier.height(4.dp))
-                        if (nextWin != null) {
-                            val (habit, milestone) = nextWin
-                            Text(s.milestoneName(milestone.days), style = NixType.counter(28), color = c.textPrimary, maxLines = 1)
+                        Text(summary.totalClear.compactText(s), style = NixType.counter(28), color = c.textPrimary, maxLines = 1)
+                        summary.longest?.let { longest ->
                             Text(
-                                s.nextWinLine(habit.name.forDisplay(), s.timeLeft(milestone.remaining)),
+                                s.summaryLongest(longest.name.forDisplay(), s.durationWords(longest.activeElapsed)),
                                 style = NixType.Small,
                                 color = c.textSecondary,
                                 maxLines = 1,
@@ -101,13 +109,13 @@ fun BadHabitsScreen(navigator: Navigator) {
                         }
                     }
                     Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        if (oneCurrency != null) {
+                    Column(Modifier.weight(1.3f)) {
+                        if (summary.savedMinor != null && summary.currency != null) {
                             Text(s.statSaved.uppercase(), style = NixType.Eyebrow, color = c.textMuted)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                Currencies.formatWhole(savings.sumOf { it.savedMinor }, oneCurrency),
-                                style = NixType.counter(22),
+                                Currencies.format(summary.savedMinor, summary.currency),
+                                style = NixType.counter(18),
                                 color = c.textPrimary,
                                 maxLines = 1,
                                 softWrap = false,
@@ -118,30 +126,75 @@ fun BadHabitsScreen(navigator: Navigator) {
                             Text(state.habits.size.toString(), style = NixType.counter(28), color = c.textPrimary)
                         }
                     }
+                    Spacer(Modifier.width(8.dp))
+                    NixIconView(NixIcon.Chevron, c.textMuted, size = 20.dp)
                 }
             }
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                state.habits.forEachIndexed { index, habit ->
-                    // The first card carries the first-visit tip about quit cards.
-                    Box(if (index == 0) Modifier.guideTarget(GuideTarget.QuitCard) else Modifier) {
-                        BadHabitCard(
-                            habit,
-                            onClick = { navigator.push(Route.BadHabitDetail(habit.habitId)) },
-                            onLongClick = { quitActions.openOptions(habit) },
-                            onCraving = { quitActions.craving(habit) },
-                        )
-                    }
+            // Long-press a card and drag it to change the order (saved in habits.sort_order); ⋯ still opens the options.
+            ReorderableColumn(
+                items = state.habits,
+                keyOf = { it.habitId },
+                onReorder = { ordered -> vm.onReorder(ordered.map { it.habitId }) },
+            ) { habit, index, startDrag, _ ->
+                // The first card carries the first-visit tip about quit cards.
+                Box(if (index == 0) Modifier.guideTarget(GuideTarget.QuitCard) else Modifier) {
+                    BadHabitCard(
+                        habit,
+                        onClick = { navigator.push(Route.BadHabitDetail(habit.habitId)) },
+                        onLongClick = startDrag,
+                        onMore = { quitActions.openOptions(habit) },
+                        onCraving = { quitActions.craving(habit) },
+                    )
                 }
             }
+        } else if (showSkeleton) {
+            QuitListSkeleton()
         }
     }
-    if (bestInfo) {
-        val next = state.habits.map { it to MilestoneCalculator.next(it.activeElapsed) }.minByOrNull { it.second.remaining }
+    if (summaryInfo) {
+        val summary = QuitListSummary.of(state.habits)
         InfoSheet(
-            s.statNextWin,
-            next?.let { (habit, m) -> "${s.milestoneName(m.days)} · ${s.nextWinLine(habit.name.forDisplay(), s.timeLeft(m.remaining))}" },
+            s.summaryClearTotal,
+            summary.longest?.let { "${summary.totalClear.compactText(s)} · ${s.summaryLongest(it.name.forDisplay(), s.durationWords(it.activeElapsed))}" },
             s.infoNextWin,
-            onDismiss = { bestInfo = false },
+            onDismiss = { summaryInfo = false },
         )
+    }
+}
+
+/** "10d 1h", "5h 12m": the summary's total in the same short form as the time-left labels. */
+private fun Duration.compactText(s: Strings): String = toComponents { d, h, m, _, _ -> s.timeLeftShort(d, h.toLong(), m.toLong()) }
+
+/** Shaped like the summary card and two quit cards (26 dp corners), so nothing jumps when the list arrives. */
+@Composable
+private fun QuitListSkeleton() {
+    val s = LocalStrings.current
+    val c = Nix.colors
+    Column(
+        Modifier.fillMaxWidth().semantics { contentDescription = s.homeLoading },
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        NixCard(Modifier.fillMaxWidth()) {
+            SkeletonLine(0.4f, SkeletonTextHeight)
+            Spacer(Modifier.height(8.dp))
+            SkeletonLine(0.3f, 28.dp)
+        }
+        repeat(2) {
+            val shape = RoundedCornerShape(26.dp)
+            Column(
+                Modifier.fillMaxWidth().background(c.surface, shape).border(1.dp, c.border, shape).padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SkeletonCircle(40.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SkeletonLine(0.5f, 14.dp)
+                        SkeletonLine(0.7f, SkeletonTextHeight)
+                    }
+                }
+                SkeletonLine(0.8f, 48.dp)
+            }
+        }
     }
 }

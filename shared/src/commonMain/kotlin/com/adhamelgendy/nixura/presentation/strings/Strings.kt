@@ -136,7 +136,9 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open fun cravingPrompt(habit: String): String = "I'm having a craving for $habit right now. Help me get through it."
     open val statNextWin: String = "Next win"
     open val statSaved: String = "Saved"
-    open val infoNextWin: String = "The closest milestone among your quit habits. Hold on until then: every milestone you reach is a win, and a slip never erases the ones behind you."
+    open val infoNextWin: String = "Clear time adds up the current streaks of all your quit habits. Longest is the habit that has been clear the longest right now. Saved adds up your money trackers, in the same amounts as the cards."
+    open val summaryClearTotal: String = "Clear time, all habits"
+    open fun summaryLongest(habit: String, duration: String): String = "Longest: $habit · $duration"
     open fun nextWinLine(habit: String, left: String): String = "$habit · in $left"
     open fun nextMilestone(milestone: String, left: String): String = "Next: $milestone · $left"
     open fun stageOf(stage: Int, count: Int): String = "Stage $stage of $count"
@@ -168,6 +170,13 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val habitNamePlaceholder: String = "e.g. Smoking, soda, late-night scrolling"
     open val coachUnderstood: String = "Your coach understood"
     open val firstMilestone: String = "First milestone"
+    open val coachMoreAbout: String = "More about this"
+    open val coachShowLess: String = "Show less"
+    open fun alreadyTrackingQuit(name: String): String = "You're already tracking $name."
+    open fun openHabitNamed(name: String): String = "Open $name"
+    /** Screen-reader names of the card colour circles, in the order of the presets. */
+    open val habitColorNames: List<String> = listOf("Rose", "Plum", "Orange", "Purple", "Teal", "Blue", "Green", "Gold")
+    open fun cardColorOption(name: String): String = "Card color: $name"
     open val cardColor: String = "Card color"
     open val colorAuto: String = "Auto"
     open val cardColorHint: String = "Your card starts at a deep shade of this color and grows lighter day after day."
@@ -180,8 +189,15 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val startThreeDays: String = "3 days ago"
     open val startWeek: String = "1 week ago"
     open val startCustom: String = "Custom"
-    open val lastTimeHint: String = "Be honest — the counter starts from this moment."
+    open val lastTimeHint: String = "The counter starts from the moment you pick."
     open val startTracking: String = "Start tracking"
+    /** The add button once a start time other than "Just now" is picked: "Start tracking · Counter starts yesterday". */
+    open fun startTrackingFrom(choice: String): String = "Start tracking · Counter starts ${choice.replaceFirstChar { it.lowercase() }}"
+    open val countingSince: String = "Counting since"
+    open val quitDiscardTitle: String = "Discard this habit?"
+    open val quitDiscardBody: String = "What you typed won't be saved."
+    open val quitDiscardKeep: String = "Keep editing"
+    open val quitDiscardConfirm: String = "Discard"
 
     // Bad habit detail
     open val nextShadeIn: (String) -> String = { "Next card shade in $it" }

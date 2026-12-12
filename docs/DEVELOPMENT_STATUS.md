@@ -1,5 +1,12 @@
 # NixUra — Development Status
 
+## Quit tab fixes from the critique (2026-12-12, branch `claude/quit-tab-fixes-96feda`)
+
+- **Form:** start time right under the name; button "Start tracking · Counter starts <choice>" (plain for "Just now"); hint "The counter starts from the moment you pick."; neutral coach card with "More about this"; muted hide-name eye and even spacing; "You're already tracking X · Open X" (name, or category when recognised with confidence; never blocks); "Discard this habit?" on Back with a typed name (`Navigator.setBackGuard`/`userBack`, the same code as the Build branch); colour circles read out by name. Edit shows a read-only "Counting since" row (no start-time editing, no DB writes).
+- **Quit tab:** summary card = clear time of all habits, longest habit, Saved in the card's exact format (`QuitListSummary`, tested), chevron; "Quitting N" without money; new `infoNextWin` text. Skeleton while loading. Long-press + drag reorders (saves `habits.sort_order`); ⋯ opens the options. Home unchanged.
+- **Quit card (Quit tab only; Home uses `QuitHabitRow`):** next milestone replaces the category line; stage dots and their label removed. Counter and streak colours unchanged.
+- **Verification:** `:shared:testAndroidHostTest` (1033 tests) and `:androidApp:assembleDebug` pass. Emulator (2 habits): summary card (Saved matches the card to the cent), next-milestone subtitle, ⋯ sheet, drag reorder and the order after a force-stop and restart, Edit "Counting since", add form (banner, coach card, button text, discard prompt on system Back). Not checked: TalkBack (Move up/down, colour names), the loading skeleton (data loads too fast to see), the phone, Arabic on screen, light theme, iOS (no Mac).
+
 ## Reorder base and quit detail touches (2026-12-12)
 
 - **Room v13** (owner-approved): `MIGRATION_12_13` adds `sort_order INTEGER NOT NULL DEFAULT 0` to `habits` and `good_habits` and numbers existing rows in the old order (created_at, id), so nothing moves. Lists order by `sort_order, created_at, id`; new habits go last (`nextSortOrder`). Synced as an optional `sortOrder` in both payloads (older records keep the phone's place). Nothing deleted. `tools/room_migration_check.py`: ALL OK. Upgrade checked on the emulator (v12 data kept, order unchanged).

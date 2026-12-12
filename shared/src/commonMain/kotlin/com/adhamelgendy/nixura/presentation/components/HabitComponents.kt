@@ -25,6 +25,7 @@ import com.adhamelgendy.nixura.presentation.appearance.relativeLuminance
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import com.adhamelgendy.nixura.presentation.util.timeLeft
 import com.adhamelgendy.nixura.domain.calculator.MilestoneCalculator
 import com.adhamelgendy.nixura.domain.recognition.PrayerHabitDetector
@@ -89,7 +90,6 @@ import com.adhamelgendy.nixura.domain.calculator.DayStatus
 import com.adhamelgendy.nixura.domain.calculator.GoodHabitStatsCalculator
 import com.adhamelgendy.nixura.domain.calculator.WeeklySchedule
 import com.adhamelgendy.nixura.domain.calculator.toCounterParts
-import com.adhamelgendy.nixura.domain.coach.CoachEngine
 import com.adhamelgendy.nixura.domain.recognition.GoodHabitFillStyle
 import com.adhamelgendy.nixura.domain.money.Currencies
 import com.adhamelgendy.nixura.domain.model.EventSource
@@ -108,7 +108,6 @@ import com.adhamelgendy.nixura.presentation.theme.Nix
 import com.adhamelgendy.nixura.presentation.theme.NixType
 import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
 import com.adhamelgendy.nixura.presentation.util.formatElapsed
-import org.koin.compose.koinInject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -276,15 +275,16 @@ fun BadHabitCard(
     onLongClick: (() -> Unit)? = null,
     /** "Craving? Talk it through": opens the coach about this habit. Hidden when null. */
     onCraving: (() -> Unit)? = null,
+    /** The ⋯ button (the options sheet). Defaults to the long press; the Quit tab gives long press to reordering. */
+    onMore: (() -> Unit)? = onLongClick,
 ) {
     val s = LocalStrings.current
-    val engine = koinInject<CoachEngine>()
     val gradient = habitCardGradient(model)
     val ink = gradient.middle.cardInk()
     val primary = ink.primary
     val muted = ink.muted
     val shape = RoundedCornerShape(26.dp)
-    val category = remember(model.name) { engine.categoryFor(model.name) }
+    val next = MilestoneCalculator.next(model.activeElapsed)
 
     Column(
         modifier = modifier
@@ -301,13 +301,20 @@ fun BadHabitCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(model.name.forDisplay(), style = NixType.Heading, color = primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(category.label, style = NixType.Small, color = muted, maxLines = 1)
+                // The next milestone (as on Home), not the category, which mostly repeated the name.
+                Text(
+                    s.nextMilestone(s.milestoneName(next.days), s.timeLeft(next.remaining)),
+                    style = NixType.Small,
+                    color = muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            if (onLongClick != null) {
-                // The same options as a long press, for people who don't know to hold the card.
+            if (onMore != null) {
+                // The options sheet, for people who don't know to hold the card.
                 NixIconButton(
                     NixIcon.More,
-                    onLongClick,
+                    onMore,
                     modifier = Modifier.semantics { contentDescription = s.cardMoreOptions },
                     tint = primary,
                     background = primary.copy(alpha = 0.10f),
@@ -321,18 +328,6 @@ fun BadHabitCard(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(s.clearFor.uppercase(), style = NixType.Eyebrow, color = muted)
             CounterBlocks(model.activeElapsed.toCounterParts(), primary, muted, valueSize = 30)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            val next = MilestoneCalculator.next(model.activeElapsed)
-            ProgressStageIndicator(
-                stageCount = model.stageCount,
-                activeStageIndex = model.activeStageIndex,
-                label = s.nextMilestone(s.milestoneName(next.days), s.timeLeft(next.remaining)),
-                labelColor = muted,
-                activeStageColor = primary,
-                inactiveStageColor = muted,
-                modifier = Modifier.weight(1f),
-            )
         }
         model.moneySaved?.let { saved ->
             val cost = model.cost ?: return@let
@@ -914,19 +909,29 @@ fun ColorPickerRow(
                     .clip(CircleShape)
                     .background(Brush.linearGradient(NixUraPalette.streakStops))
                     .border(if (selected == null) 3.dp else 1.dp, if (selected == null) c.textPrimary else c.border, CircleShape)
-                    .clickable { onSelect(null) },
+                    .clickable { onSelect(null) }
+                    .semantics {
+                        contentDescription = s.cardColorOption(s.colorAuto)
+                        this.selected = selected == null
+                        role = Role.RadioButton
+                    },
             )
             Spacer(Modifier.height(4.dp))
             Text(s.colorAuto, style = NixType.Small, color = if (selected == null) c.textPrimary else c.textMuted)
         }
-        HabitColorPresets.forEach { argb ->
+        HabitColorPresets.forEachIndexed { index, argb ->
             Box(
                 Modifier
                     .size(40.dp)
                     .clip(CircleShape)
                     .background(Color(argb.toInt()))
                     .border(if (selected == argb) 3.dp else 1.dp, if (selected == argb) c.textPrimary else c.border, CircleShape)
-                    .clickable { onSelect(argb) },
+                    .clickable { onSelect(argb) }
+                    .semantics {
+                        contentDescription = s.cardColorOption(s.habitColorNames.getOrElse(index) { "${index + 1}" })
+                        this.selected = selected == argb
+                        role = Role.RadioButton
+                    },
             )
         }
     }
