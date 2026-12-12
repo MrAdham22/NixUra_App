@@ -46,9 +46,24 @@ import com.adhamelgendy.nixura.presentation.components.ConfirmDialog
 import com.adhamelgendy.nixura.presentation.components.DateTimePickerDialog
 import com.adhamelgendy.nixura.presentation.components.ErrorBanner
 import com.adhamelgendy.nixura.domain.widget.WidgetKind
-import com.adhamelgendy.nixura.presentation.components.AddToHomeScreenButton
+import com.adhamelgendy.nixura.presentation.components.rememberAddToHomeAction
+import com.adhamelgendy.nixura.presentation.components.EventCard
+import com.adhamelgendy.nixura.presentation.components.NixIconButton
+import com.adhamelgendy.nixura.presentation.deletion.SheetAction
+import com.adhamelgendy.nixura.presentation.events.EventFormChange
+import com.adhamelgendy.nixura.presentation.events.EventFormDraft
+import com.adhamelgendy.nixura.presentation.navigation.BackGuard
+import com.adhamelgendy.nixura.presentation.appearance.eventCategoryColor
+import com.adhamelgendy.nixura.presentation.util.rememberNowMillis
+import com.adhamelgendy.nixura.domain.event.EventTimelineBuilder
+import com.adhamelgendy.nixura.domain.model.Event
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.adhamelgendy.nixura.presentation.components.NixButton
-import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
 import com.adhamelgendy.nixura.presentation.components.NixCard
 import com.adhamelgendy.nixura.presentation.components.NixChip
 import com.adhamelgendy.nixura.presentation.components.NixIcon
@@ -86,23 +101,28 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
-    val defaultTarget = remember {
+    val defaultTarget = rememberSaveable {
         days.startOfDayMillis(days.dayIndexOf(clock.nowEpochMillis()) + 1) + 9 * HOUR
     }
     var title by rememberSaveable { mutableStateOf("") }
     var categoryOrdinal by rememberSaveable { mutableStateOf(EventCategory.PERSONAL.ordinal) }
     var target by rememberSaveable { mutableStateOf(defaultTarget) }
-    // New event: reminders are a draft saved with the event. Existing event: the stored list is the source of truth
-    // and every reminder change is saved immediately (so the OS alarm schedule follows at once).
+    // One save model for New and Edit: reminders are a draft like the name, category and date, saved together on Save
+    // (the OS alarms follow from the database then, not on each tap).
     var draftLeadsCsv by rememberSaveable { mutableStateOf("") }
     var loadedEdit by rememberSaveable { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
-    val deleteFlow = rememberDeleteFlow(onDeleted = { navigator.back() })
+    var showDiscard by remember { mutableStateOf(false) }
+    // "Give it a name to save." shows once the name was typed and cleared, or after a tap on the greyed-out button.
+    var nameHint by rememberSaveable { mutableStateOf(false) }
+    val deleteFlow = rememberDeleteFlow(onDeleted = { navigator.backPastGuard() })
+    val addToHome = rememberAddToHomeAction()
+    val now by rememberNowMillis()
     var resumeTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumeTick++ } // re-read permissions after system settings
 
     val stored = if (editId != null) state.events.firstOrNull { it.id == editId } else null
-    val leads: Set<Long> = if (editing) stored?.reminderLeadMillis?.toSet().orEmpty() else decodeLeads(draftLeadsCsv)
+    val leads: Set<Long> = decodeLeads(draftLeadsCsv)
     val category = EventCategory.entries[categoryOrdinal]
 
     LaunchedEffect(editId, state.events) {
@@ -111,20 +131,76 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
                 title = it.title
                 categoryOrdinal = it.category.ordinal
                 target = it.targetAtEpochMillis
+                draftLeadsCsv = encodeLeads(it.reminderLeadMillis.toSet())
                 loadedEdit = true
             }
         }
     }
 
+    val draft = EventFormDraft(title, category, target, leads)
+    val start = when {
+        !editing -> EventFormDraft("", EventCategory.PERSONAL, defaultTarget, emptySet())
+        stored != null && loadedEdit -> EventFormDraft.of(stored)
+        else -> draft // still loading: nothing has changed yet
+    }
+    val changes = draft.changesFrom(start)
+    val canSave = title.isNotBlank() && (!editing || changes.isNotEmpty())
+    BackGuard(navigator, enabled = changes.isNotEmpty() && !state.isSaving) { showDiscard = true }
+
     Box(Modifier.fillMaxSize()) {
         SubScreen(
             title = if (editing) s.editEvent else s.newEvent,
             onBack = { navigator.back() },
+            actions = {
+                if (editId != null && stored != null) {
+                    // Add to Home screen and Delete live here, in the same sheet as the list's long press.
+                    NixIconButton(
+                        NixIcon.More,
+                        {
+                            val pin = addToHome?.let { p -> SheetAction(s.widgetAddToHome, NixIcon.Home) { p(WidgetKind.EVENT, editId) } }
+                            deleteFlow.open(DeletableItem.Event(editId), stored.title, listOfNotNull(pin))
+                        },
+                        modifier = Modifier.semantics { contentDescription = s.cardMoreOptions },
+                        size = 40.dp,
+                    )
+                }
+            },
+            bottomBar = {
+                // Pinned in the thumb zone; greyed out until there is something to save.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .drawBehind { drawLine(c.border, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
+                        // A tap on the disabled button explains why when the name is missing.
+                        .pointerInput(canSave, title) { detectTapGestures { if (!canSave && title.isBlank()) nameHint = true } },
+                ) {
+                    NixButton(
+                        text = if (editing) s.saveChanges else s.addEvent,
+                        onClick = { vm.onSave(editId, title, category, target, leads.toList()) { navigator.backPastGuard() } },
+                        enabled = canSave,
+                        loading = state.isSaving,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
         ) {
             state.errorMessage?.let { ErrorBanner(it, vm::onDismissError) }
             state.reminderError?.let { ErrorBanner(s.reminderError(it), vm::onDismissError) }
             if (state.reminderSaveFailed) ErrorBanner(s.reminderSaveFailed, vm::onDismissError)
             com.adhamelgendy.nixura.presentation.guide.FirstTimeTip(com.adhamelgendy.nixura.presentation.guide.FormTip.EVENT, s.formTipEvent, show = !editing)
+
+            // The card this form builds, live and not tappable.
+            EventCard(
+                Event(
+                    id = editId ?: 0L, title = title, category = category, targetAtEpochMillis = target,
+                    reminderLeadMillis = leads.toList(), createdAtEpochMillis = 0L, source = stored?.source ?: EventSource.LOCAL,
+                ),
+                now,
+                formatDateTime(target, days, s, includeYear = EventTimelineBuilder.showsYear(target, now, days::dayIndexOf)),
+                onClick = null,
+                placeholderTitle = s.eventPreviewPlaceholder,
+            )
 
             // Imported events are edited in their calendar; here only the category and reminders can change.
             val importedFrom = when (stored?.source) {
@@ -136,17 +212,14 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
                 NixCard(color = c.accent.copy(alpha = 0.10f), borderColor = c.accent.copy(alpha = 0.35f)) {
                     Text(s.importedFrom(importedFrom), style = NixType.Body, color = c.textPrimary)
                 }
-                Text(title, style = NixType.Heading, color = c.textPrimary)
             } else {
-                NixTextField(title, { title = it }, label = s.eventNameLabel, placeholder = s.eventNamePlaceholder, maxLength = 60)
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SectionLabel(s.eventCategoryLabel)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EventCategory.pickerOrder.forEach {
-                        NixChip(s.categoryLabel(it), selected = it == category, onClick = { categoryOrdinal = it.ordinal })
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    NixTextField(
+                        title,
+                        { if (it.isBlank() && title.isNotBlank()) nameHint = true; title = it },
+                        label = s.eventNameLabel, placeholder = s.eventNamePlaceholder, maxLength = 60,
+                    )
+                    if (nameHint && title.isBlank()) Text(s.eventNameNeeded, style = NixType.Small, color = c.accentWarm)
                 }
             }
 
@@ -162,6 +235,15 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
                 }
                 if (target <= clock.nowEpochMillis() && importedFrom == null) {
                     Text(s.eventPastWarning, style = NixType.Small, color = c.accentWarm)
+                }
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionLabel(s.eventCategoryLabel)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    EventCategory.pickerOrder.forEach {
+                        NixChip(s.categoryLabel(it), selected = it == category, onClick = { categoryOrdinal = it.ordinal }, dotColor = eventCategoryColor(it))
+                    }
                 }
             }
 
@@ -182,44 +264,46 @@ fun EventFormScreen(editId: Long?, navigator: Navigator) {
                 validate = { lead, others -> vm.validateReminder(lead, others, target) },
                 onAdd = { lead ->
                     notificationAsk.ensure(s.notificationAskEventReason)
-                    if (editId != null) vm.onAddReminder(editId, lead) else draftLeadsCsv = encodeLeads(leads + lead)
+                    draftLeadsCsv = encodeLeads(leads + lead)
                 },
-                onEdit = { old, new ->
-                    if (editId != null) vm.onEditReminder(editId, old, new) else draftLeadsCsv = encodeLeads(leads - old + new)
-                },
+                onEdit = { old, new -> draftLeadsCsv = encodeLeads(leads - old + new) },
                 onRemove = { lead ->
-                    if (editId != null) vm.onRemoveReminder(editId, lead) else draftLeadsCsv = encodeLeads(leads - lead)
+                    draftLeadsCsv = encodeLeads(leads - lead)
                     scope.launch {
                         snackbar.currentSnackbarData?.dismiss()
                         val result = snackbar.showSnackbar(s.reminderRemoved, actionLabel = s.undo, duration = SnackbarDuration.Short)
-                        if (result == SnackbarResult.ActionPerformed) {
-                            if (editId != null) vm.onRestoreReminder(editId, lead) else draftLeadsCsv = encodeLeads(decodeLeads(draftLeadsCsv) + lead)
-                        }
+                        if (result == SnackbarResult.ActionPerformed) draftLeadsCsv = encodeLeads(decodeLeads(draftLeadsCsv) + lead)
                     }
                 },
                 onOpenNotificationSettings = capabilities::openNotificationSettings,
                 onOpenExactAlarmSettings = capabilities::openExactAlarmSettings,
                 onOpenChannelSettings = { capabilities.openChannelSettings(NotificationKind.EVENT) },
+                unsaved = if (editing) draft.addedReminders(start) else emptySet(),
             )
-
-            NixButton(
-                text = if (editing) s.saveChanges else s.addEvent,
-                onClick = {
-                    vm.onSave(editId, title, category, target, leads.toList()) { navigator.back() }
-                },
-                enabled = title.isNotBlank(),
-                loading = state.isSaving,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (editing && editId != null) {
-                AddToHomeScreenButton(WidgetKind.EVENT, editId)
-                NixButton(
-                    s.deleteEvent, { deleteFlow.confirm(DeletableItem.Event(editId), stored?.title ?: title) },
-                    style = NixButtonStyle.Danger, icon = NixIcon.Trash, modifier = Modifier.fillMaxWidth(),
-                )
-            }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(16.dp))
+        // Above the pinned button.
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(start = 16.dp, end = 16.dp, bottom = 88.dp))
+    }
+
+    if (showDiscard) {
+        ConfirmDialog(
+            title = s.discardChangesTitle,
+            message = s.discardEventBody(
+                changes.map {
+                    when (it) {
+                        EventFormChange.NAME -> s.discardPartName
+                        EventFormChange.DATE -> s.discardPartDate
+                        EventFormChange.CATEGORY -> s.discardPartCategory
+                        EventFormChange.REMINDERS -> s.discardPartReminders
+                    }
+                },
+            ),
+            confirmText = s.keepEditing,
+            cancelText = s.discardChanges,
+            onConfirm = { showDiscard = false },
+            onDismiss = { showDiscard = false },
+            onCancel = { showDiscard = false; navigator.backPastGuard() },
+        )
     }
 
     if (showPicker) {

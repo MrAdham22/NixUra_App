@@ -101,8 +101,31 @@ class Navigator {
         stack = if (at >= 0) stack.take(at + 1) else stack + route
     }
 
-    /** Returns true if the back press was consumed. */
-    fun back(): Boolean = when {
+    /** A screen that wants a say on Back (e.g. a form with unsaved changes), and the route it belongs to. */
+    private var backGuard: Pair<Route, () -> Boolean>? = null
+
+    /**
+     * Lets the screen showing [route] intercept Back: [onBack] returns true when it handled the press itself (for
+     * example by asking "Discard your changes?"). Only asked while [route] is on top. One guard at a time.
+     */
+    fun guardBack(route: Route, onBack: () -> Boolean) {
+        backGuard = route to onBack
+    }
+
+    /** Removes the guard of [route], if it is still the registered one. */
+    fun releaseBack(route: Route) {
+        if (backGuard?.first == route) backGuard = null
+    }
+
+    /** Returns true if the back press was consumed. Asks the top screen's guard first ([guardBack]). */
+    fun back(): Boolean {
+        val guard = backGuard
+        if (guard != null && guard.first == current && guard.second()) return true
+        return backPastGuard()
+    }
+
+    /** Goes back without asking the screen's guard: after Save, Discard or Delete, when leaving is already decided. */
+    fun backPastGuard(): Boolean = when {
         stack.size > 1 -> {
             stack = stack.dropLast(1)
             true

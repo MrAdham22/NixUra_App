@@ -2,6 +2,16 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Events tab fixes from the critique (2026-12-12)
+
+Owner-approved fixes 1-4, 5a and quit link option A (critique score before: 27/40).
+- **One save model (P1):** the event form keeps name, date, category and reminders in one draft (`presentation/events/EventFormDraft`), saved by one Save. New reminders in Edit show "Not saved yet"; "Save changes" is greyed out until something changed. Back with changes asks "Discard your changes?" (Keep editing / Discard). New back hook: `Navigator.guardBack` / `releaseBack` / `backPastGuard` and the `BackGuard` composable (covers the screen's arrow and Android system / predictive back; iOS has no edge-swipe back in the app yet, so there it covers the arrow). Trade-off agreed with the owner: OS alarms update on Save, not on each reminder tap.
+- **List:** `domain/event/EventTimelineBuilder` = next event (full `EventCard`, "Next up"), later events as `EventCompactRow` under This week / This month / Later, past events folded into "Past events (n)". Bell chip reads "N reminders" aloud; dates in the current year drop the year.
+- **Form:** live card preview, order Name → Date & time → Category → Reminders, category chips with colour dots, "Give it a name to save.", primary button pinned in `SubScreen(bottomBar)`, Add to Home screen and Delete in the header ⋯ sheet (the old bottom stack is gone).
+- **Empty state:** ghost "Import from a calendar" → Settings > Calendars (`EmptyState` gained an optional secondary action).
+- **Quit link (option A):** the next event's card shows "By then: N days clear of <habit>" from `domain/calculator/StreakAtTimeCalculator` (app only; widgets, notifications and shares untouched). No Room change.
+- **Verification:** `:shared:testAndroidHostTest` (1050 tests, new: `BackGuardTest`, `EventFormDraftTest`, `StreakAtTimeCalculatorTest`, `EventTimelineBuilderTest`) and `:androidApp:assembleDebug` pass. **Not checked on the emulator or a phone yet:** the shared emulator's database is at Room v13 from another branch, so this v12 branch cannot be installed there without clearing data; it goes into the lead session's combined build for the dark/light screen check. iOS not compiled (needs macOS): unverified.
+
 ## Quit detail redesign from the critique (2026-12-12)
 
 - **Pinned bar:** "Craving? Talk it through" (opens the coach about this habit, like the card's Craving?) and "I slipped" stay at the bottom on every scroll (`SubScreen` gained an optional `bottomBar`). The old full-width "Record relapse" button at the end of the page is gone.

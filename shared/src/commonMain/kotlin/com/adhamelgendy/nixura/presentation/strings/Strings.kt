@@ -1667,6 +1667,47 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     /** What a screen reader says for the summary's small icons. */
     open fun rewardSummaryOthersLabel(names: String): String = "Also unlocked: $names"
     // ---- end of reward notifications ----
+    // ---- Events tab polish (2026-12-12) ----
+    /** Events list: label over the nearest upcoming event. */
+    open val eventsNextUp: String = "Next up"
+    open val eventsThisWeek: String = "This week"
+    open val eventsThisMonth: String = "This month"
+    open val eventsLater: String = "Later"
+    /** The folded row that holds every past event. */
+    open fun eventsPastFolded(count: Int): String = "Past events ($count)"
+    /** Compact event row, end side: "18 days" over [eventToGo]. */
+    open val eventToGo: String = "to go"
+    /** Screen reader state of a fold row (Past events). */
+    open val foldExpanded: String = "Expanded"
+    open val foldCollapsed: String = "Collapsed"
+    /** What a screen reader says for the bell chip. */
+    open fun remindersCountLabel(count: Int): String = if (count == 1) "1 reminder" else "$count reminders"
+    /** Next event only: "By then: 11 days clear of Smoking". [span] comes from [daysCount]. */
+    open fun eventByThen(span: String, habitName: String): String = "By then: $span clear of $habitName"
+    /** Live card preview on the event form while the name is empty. */
+    open val eventPreviewPlaceholder: String = "Your event"
+    open val eventNameNeeded: String = "Give it a name to save."
+    /** Tag on a reminder added in the Edit form until Save. */
+    open val reminderNotSavedYet: String = "Not saved yet"
+    open val discardChangesTitle: String = "Discard your changes?"
+    open val discardPartName: String = "name"
+    open val discardPartDate: String = "date"
+    open val discardPartCategory: String = "category"
+    open val discardPartReminders: String = "reminders"
+    /** "Your changes to the name and reminders won't be saved." [parts] are the discardPart* words. */
+    open fun discardEventBody(parts: List<String>): String {
+        val list = when (parts.size) {
+            0 -> return "Your changes won't be saved."
+            1 -> parts[0]
+            else -> parts.dropLast(1).joinToString(", ") + " and " + parts.last()
+        }
+        return "Your changes to the $list won't be saved."
+    }
+    open val keepEditing: String = "Keep editing"
+    open val discardChanges: String = "Discard"
+    /** Events empty state, second action: opens Settings > Calendars. */
+    open val eventsImportFromCalendar: String = "Import from a calendar"
+    // ---- end of Events tab polish ----
 }
 
 /** One question and its answer on the Help screen. */
