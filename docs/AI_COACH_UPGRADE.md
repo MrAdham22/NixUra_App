@@ -11,7 +11,7 @@
 > `ApplyCoachActionsUseCase` saves, and an item that breaks a rule (for example an event in the past) is never added
 > until the user fixes it. No change on the Worker: the AI still sends the same action list.
 >
-> **Spoken reminders (2026-12-12, Worker change not deployed yet).** "Kidney medicine 5 times a day, remind me every 3
+> **Spoken reminders (2026-12-12, Worker deployed 2026-12-12).** "Kidney medicine 5 times a day, remind me every 3
 > hours during the day" used to keep the default reminders. The action list now has optional reminder parts, filled only
 > when the user asks to be reminded (English or Arabic): a good habit's `remind` = `{everyHours, from, until, at,
 > timesADay}` and an event's `remindBefore` = minutes before it. The prompt maps "during the day" to 09:00-21:00 (the
@@ -22,7 +22,7 @@
 > card shows the result with a bell line ("Reminders every 3 h, 9:00 AM to 9:00 PM", "Reminder: 1 hour before"). Nothing
 > said = no change. Older apps ignore the new fields.
 >
-> **Set reminder times (2026-12-12, Worker prompt change not deployed yet).** Owner rules: a bare hour 1-11 with no
+> **Set reminder times (2026-12-12, Worker deployed 2026-12-12, version `0ceb30d3`).** Owner rules: a bare hour 1-11 with no
 > AM/PM is **PM** ("at 3, 6 and 8" = 15:00, 18:00, 20:00) unless morning / AM / "الصبح" is said; meals follow an
 > Egyptian day (breakfast 09:00, lunch 15:00, dinner 21:00; after = +30 min, before = -30 min; morning 09:00, noon
 > 12:00, before bed 23:00; "morning and night" = 09:00 and 21:00); a plain "remind me" for a habit done N > 1 times a day
