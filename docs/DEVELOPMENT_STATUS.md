@@ -2,6 +2,14 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Good-habit detail redesign from the critique (2026-12-12)
+
+- **Reminder line** under today's card ("Reminders: On · every 2 h"); tap opens the same reminder sheet as the long-press row (`HabitReminders.rowText` / `openFor`).
+- **This week card** replaces the four stat tiles and the two 7/30-day bars: the week strip in the habit's colour, then a record line (streak · best · full days; weekly: weeks). The 30-day (weekly: 4-week) bar shows only once the habit is that old. `RecordStat` is now shared with the quit detail.
+- **Calendar** sits higher (first scroll); water's legend reads "Less water / More water" (`MonthCalendar` legend labels).
+- **Header:** pencil + ⋯ (the card's long-press sheet: Edit, Reminders, Today notification, Add to Home screen, Delete). The red trash icon is gone.
+- **Verification:** `:shared:testAndroidHostTest` passes; installed and checked on the emulator (Drink water: layout, ⋯ sheet, reminder sheet). Not checked: a weekly habit on screen, Arabic, light theme, the phone.
+
 ## Quit detail redesign from the critique (2026-12-12)
 
 - **Pinned bar:** "Craving? Talk it through" (opens the coach about this habit, like the card's Craving?) and "I slipped" stay at the bottom on every scroll (`SubScreen` gained an optional `bottomBar`). The old full-width "Record relapse" button at the end of the page is gone.

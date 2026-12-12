@@ -60,6 +60,12 @@ class HabitReminders internal constructor(
 ) {
     /** The row for the long-press sheet ("Reminders: On · every 2 h"), or null while the habit is not loaded yet. */
     fun sheetAction(habitId: Long): SheetAction? = status(habitId)?.let { SheetAction(it, NixIcon.Bell) { open(habitId) } }
+
+    /** "Reminders: On · every 2 h", or null while the habit is not loaded yet. */
+    fun rowText(habitId: Long): String? = status(habitId)
+
+    /** Opens the reminder controls of this habit. */
+    fun openFor(habitId: Long) = open(habitId)
 }
 
 /** The reminder controls of good habits: a row in the long-press sheet that opens [HabitRemindersSheet]. */
