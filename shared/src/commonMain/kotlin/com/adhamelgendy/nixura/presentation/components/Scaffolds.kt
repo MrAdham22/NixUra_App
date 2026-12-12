@@ -54,6 +54,8 @@ fun SubScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    /** Pinned under the scrolling content, in the thumb zone (e.g. the quit detail's craving and slip bar). */
+    bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.fillMaxSize()) {
@@ -78,5 +80,6 @@ fun SubScreen(
                 Spacer(Modifier.height(24.dp))
             },
         )
+        bottomBar?.invoke()
     }
 }

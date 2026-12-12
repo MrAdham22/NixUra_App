@@ -266,7 +266,7 @@ Design and owner decisions: `docs/STREAK_REWARDS_DESIGN.md`. Built in `domain/re
 
 ## Relapse calendar (2026-12-12)
 
-The quit-habit detail screen shows slips on a month calendar instead of a plain list of dates (owner request).
+The quit-habit detail screen shows slips on a month calendar instead of a plain list of dates (owner request). Since the 2026-12-12 critique it keeps Craving? and I slipped in a pinned bottom bar (`SubScreen(bottomBar = …)`), shows the record as one line, folds the timeline to the next step and moves Delete into the ⋯ sheet shared with the quit card (`rememberQuitCardActions`). Habits have no archive action in code yet, although the product notes mention one.
 `domain/relapse/RelapseDays` groups the stored relapse timestamps (`HabitEvent` of type `RELAPSE`, no schema change) into
 local days with each slip's minute of the day (`RelapseDaysTest`). `presentation/screen/RelapseCalendarSection` draws them
 with `MonthGrid` (new shared month header + grid in `presentation/components`) and the good habits' `DaySquare`: slip days in

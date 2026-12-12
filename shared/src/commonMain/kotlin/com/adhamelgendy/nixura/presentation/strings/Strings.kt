@@ -76,6 +76,12 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val daysCount: (Int) -> String = { if (it == 1) "1 day" else "$it days" }
     /** A length in words, largest unit: "3 days", "5 hours", "12 minutes". */
     open fun durationWords(duration: kotlin.time.Duration): String = com.adhamelgendy.nixura.domain.coach.durationText(duration)
+    /** Time left until something, rounded up to whole days once it is a day or more: 6 d 23 h reads "7 days", not "6 days". */
+    fun untilWords(duration: kotlin.time.Duration): String {
+        val day = kotlin.time.Duration.parse("1d")
+        val rounded = if (duration >= day) day * ((duration.inWholeSeconds + day.inWholeSeconds - 1) / day.inWholeSeconds).toInt() else duration
+        return durationWords(rounded)
+    }
     /** A date in this language's order: "Tue, 20 Oct 2026", "20 Oct". [weekday] / [year] are null when not shown. */
     open fun dateText(weekday: String?, day: Int, month: String, year: Int?): String {
         val base = if (year != null) "$day $month $year" else "$day $month"
@@ -195,6 +201,11 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val timelineAllReached: String = "Every milestone reached. Keep it going."
     open fun timelineShowEarlier(count: Int): String = if (count == 1) "Show 1 earlier milestone" else "Show $count earlier milestones"
     open val timelineHideEarlier: String = "Hide earlier milestones"
+    open val timelineSeeAll: String = "See the full timeline"
+    open val timelineShowLess: String = "Show less"
+    open val recordBest: String = "Best"
+    open val recordSlips: String = "Slips"
+    open val recordSince: String = "Since"
     open fun timelineEarlierCount(count: Int): String = "+$count"
     open val medicalDisclaimer: String = "General wellbeing information, not medical advice. Talk to a doctor about any health concerns."
     open val relapseHistory: String = "Relapse history"

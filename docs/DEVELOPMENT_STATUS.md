@@ -2,6 +2,15 @@
 
 **Last updated:** 2026-11-03 (Round 3: water fill, widget parity, delete with undo, money saved, calendar imports)
 
+## Quit detail redesign from the critique (2026-12-12)
+
+- **Pinned bar:** "Craving? Talk it through" (opens the coach about this habit, like the card's Craving?) and "I slipped" stay at the bottom on every scroll (`SubScreen` gained an optional `bottomBar`). The old full-width "Record relapse" button at the end of the page is gone.
+- **Record line:** best streak · slips · since, in one row; the current streak is not repeated (the hero shows it). Each opens its info sheet.
+- **Timeline:** folded to the Up next step; "See the full timeline" / "Show less".
+- **Header:** pencil + ⋯ (the quit card's options sheet: I slipped, Edit habit, Hide name, Add to Home screen, Delete). No archive: habits have no archive action in code.
+- **Timing:** `Strings.untilWords` rounds a day or more up to whole days, so 6 d 23 h reads "in 7 days" in the hero and the timeline. Home's quit card still says "Next: 2 weeks · 6d 23h" (Home is being critiqued in its own session).
+- **Verification:** `:shared:testAndroidHostTest` passes; installed and checked on the emulator (pinned bar, record line, folded and opened timeline, ⋯ sheet). Not checked on the phone, in Arabic or in the light theme.
+
 ## Profile "Trends", gender, Home labels, sunrise mic (2026-12-12)
 
 - **Profile:** compact header (ring avatar, name + pencil opens the edit form, "Since <month year>" from the first habit, age, gender, email). "Last 30 days" tiles show each score with a sparkline and the change (▲/▼) over 30 days (`domain/calculator/ProfileTrends`, tested in `ProfileTrendsTest`: scores re-computed every 3 days from history, a habit counts only from its start). Rewards row shows the count earned and "Next reward in N days". "Habits tracked" became "Days with NixUra"; the nearest event section is gone (it lives on Home and Events).
