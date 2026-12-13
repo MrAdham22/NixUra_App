@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -62,6 +64,7 @@ import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 
 /** Shows the voice note sheet whenever the shared [VoiceNoteViewModel] is not idle. Placed once, in the app shell. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun VoiceNoteHost(navigator: Navigator) {
     val vm: VoiceNoteViewModel = koinViewModel()
@@ -86,7 +89,7 @@ fun VoiceNoteHost(navigator: Navigator) {
         }
     }
 
-    NixSheet(onDismiss = vm::onClose) {
+    NixSheet(onDismiss = vm::onClose, edgeToEdge = true) {
         AnimatedContent(
             targetState = stage,
             // The edit form fades in over the list like a new step.
@@ -101,7 +104,13 @@ fun VoiceNoteHost(navigator: Navigator) {
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
             label = "voice",
         ) { current ->
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The dawn stages fill the whole sheet; the others get the usual handle and padding.
+            val dawn = current is VoiceStage.Recording || current == VoiceStage.Understanding || current is VoiceStage.Done
+            Column(
+                if (dawn) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (!dawn) BottomSheetDefaults.DragHandle(color = Nix.colors.textMuted.copy(alpha = 0.5f))
                 when (current) {
                     VoiceStage.Idle -> Unit
                     VoiceStage.NeedsSignIn -> Message(NixIcon.User, s.voiceSignInTitle, s.voiceSignInBody, s.authSignIn, {
@@ -114,10 +123,9 @@ fun VoiceNoteHost(navigator: Navigator) {
                         level = current.level,
                         title = s.voiceListening,
                         subtitle = s.voiceExample,
-                        seconds = current.seconds,
-                        hint = s.voiceTapToStop,
                         onTap = vm::onStop,
-                    )
+                        tapLabel = s.voiceTapToStop,
+                    ) { DawnTimer(current.seconds, s.voiceTapToStop) }
                     VoiceStage.Understanding -> DawnHorizon(
                         mode = DawnMode.Understanding,
                         level = 0f,
@@ -132,14 +140,12 @@ fun VoiceNoteHost(navigator: Navigator) {
                             level = 0f,
                             title = s.voiceDoneTitle(current.added),
                             subtitle = body,
-                            height = 300.dp,
-                            bleedBottom = false,
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
-                        if (vm.supported) {
-                            Spacer(Modifier.height(8.dp))
-                            NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
+                        ) {
+                            NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
+                            if (vm.supported) {
+                                Spacer(Modifier.height(8.dp))
+                                NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
+                            }
                         }
                     }
                     is VoiceStage.Failed -> {

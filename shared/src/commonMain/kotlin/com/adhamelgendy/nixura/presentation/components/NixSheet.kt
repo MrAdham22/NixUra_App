@@ -1,6 +1,7 @@
 package com.adhamelgendy.nixura.presentation.components
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,7 +21,12 @@ import com.adhamelgendy.nixura.presentation.theme.Nix
 /** The app's bottom sheet: rounded, themed, scrolls when the content is tall, swipe down or tap outside to close. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NixSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun NixSheet(
+    onDismiss: () -> Unit,
+    /** The content draws its own handle, padding and system-bar space, so it can fill the sheet to its edges. */
+    edgeToEdge: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = Nix.colors
     // The night sky goes Quiet while a sheet is open (owner decision 2026-12-04).
     val sky = com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky.current
@@ -33,10 +39,11 @@ fun NixSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit)
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = c.surface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = c.textMuted.copy(alpha = 0.5f)) },
+        dragHandle = if (edgeToEdge) null else ({ BottomSheetDefaults.DragHandle(color = c.textMuted.copy(alpha = 0.5f)) }),
+        contentWindowInsets = { if (edgeToEdge) WindowInsets(0) else BottomSheetDefaults.windowInsets },
     ) {
         Column(
-            Modifier
+            if (edgeToEdge) Modifier.fillMaxWidth().verticalScroll(rememberScrollState()) else Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
