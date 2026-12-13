@@ -2,8 +2,8 @@ package com.adhamelgendy.nixura.presentation.voice
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -12,6 +12,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -34,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -58,6 +62,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlinx.coroutines.launch
 
 /** What the dawn scene is showing: the user talking, the AI working, or the result. */
 enum class DawnMode { Listening, Understanding, Done }
@@ -101,17 +106,18 @@ fun DawnHorizon(
         tween(if (reduced) 0 else 1_400, easing = FastOutSlowInEasing),
         label = "warm",
     )
-    val sun = remember { Animatable(0f) } // 0 = behind the hills, 1 = risen
+    // The sun's height above the horizon, in the prototype's units: below 0 it is hidden behind the hills.
+    val sun = remember { Animatable(if (mode == DawnMode.Done) DONE_START else SUN_HIDDEN) }
     val tick = remember { Animatable(0f) }
     LaunchedEffect(mode) {
         when (mode) {
-            DawnMode.Listening -> { sun.snapTo(0f); tick.snapTo(0f) }
-            DawnMode.Understanding -> if (reduced) sun.snapTo(1f) else sun.animateTo(1f, tween(1_700, easing = FastOutSlowInEasing))
-            DawnMode.Done -> {
-                if (reduced) { sun.snapTo(DONE_RISE); tick.snapTo(1f) } else {
-                    sun.animateTo(DONE_RISE, spring(dampingRatio = 0.7f, stiffness = Spring.StiffnessVeryLow))
-                    tick.animateTo(1f, tween(480, easing = FastOutSlowInEasing))
-                }
+            DawnMode.Listening -> { sun.snapTo(SUN_HIDDEN); tick.snapTo(0f) }
+            // It comes up slowly out of the hills, its glow growing with it, then settles high.
+            DawnMode.Understanding -> if (reduced) sun.snapTo(SUN_RISEN) else sun.animateTo(SUN_RISEN, tween(2_600, easing = RiseEasing))
+            DawnMode.Done -> if (reduced) { sun.snapTo(DONE_END); tick.snapTo(1f) } else {
+                // The sun keeps climbing while the tick draws, as in the proposal.
+                launch { sun.animateTo(DONE_END, tween(1_500, easing = RiseEasing)) }
+                tick.animateTo(1f, tween(520, delayMillis = 120, easing = FastOutSlowInEasing))
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
         }
@@ -124,7 +130,7 @@ fun DawnHorizon(
         Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClickLabel = tapLabel, onClick = onTap)
     } else Modifier
 
-    Box(modifier.fillMaxWidth().height(height + navBar).then(tap)) {
+    Box(modifier.fillMaxWidth().heightIn(min = height + navBar).then(tap)) {
         Canvas(Modifier.matchParentSize()) {
             val t = if (reduced) 0f else clock.value
             val warm = max(warmBase, voice * 0.6f)
@@ -143,7 +149,12 @@ fun DawnHorizon(
         }
         if (footer != null) {
             Column(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(top = height * HORIZON + 26.dp)
+                    .navigationBarsPadding()
+                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = footer,
             )
@@ -158,6 +169,33 @@ fun DawnTimer(seconds: Int, hint: String) {
     Spacer(Modifier.height(6.dp))
     Text(hint, style = NixType.Small, color = INK_MUTED, textAlign = TextAlign.Center)
     Spacer(Modifier.height(12.dp))
+}
+
+/**
+ * Slides [content] up and fades it in after [index] steps (180 ms apart), like the result cards in the proposal.
+ */
+@Composable
+fun DawnAppear(index: Int, content: @Composable () -> Unit) {
+    val reduced = rememberReducedMotion()
+    val k = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!reduced) k.animateTo(1f, tween(420, delayMillis = 200 + index * 180, easing = FastOutSlowInEasing)) }
+    Box(Modifier.fillMaxWidth().graphicsLayer { alpha = k.value; translationY = (1f - k.value) * 30.dp.toPx() }) { content() }
+}
+
+/** One result under the hills: "Quit: Smoking". */
+@Composable
+fun DawnChip(text: String) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 12.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(CHIP)
+            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        Text(text, style = NixType.Body, color = INK, maxLines = 1)
+    }
 }
 
 /** One star: where it sits (0..1 of the width and of the sky above the hills), its size and its own twinkle. */
@@ -213,11 +251,26 @@ private fun DrawScope.drawDawn(
             drawCircle(Color.White.copy(alpha = a * 0.9f), radius = star.radius * s, center = c)
         }
     }
-    // The sun rises behind the hills, so it seems to come up out of them.
-    if (sun > 0f) {
-        val center = Offset(w / 2f, hz - sun * 70f * s)
-        drawCircle(NixUraPalette.Orange.copy(alpha = 0.22f), radius = 54f * s, center = center)
-        drawCircle(NixUraPalette.Orange, radius = 34f * s, center = center)
+    // The sun rises behind the hills, so it comes up out of them; its glow grows as it climbs.
+    if (sun > SUN_HIDDEN) {
+        val center = Offset(w / 2f, hz - sun * s)
+        val glow = ((sun - SUN_HIDDEN) / (SUN_RISEN - SUN_HIDDEN)).coerceIn(0f, 1f)
+        val g = glow * glow * (3f - 2f * glow) // smoothstep: no sudden halo
+        if (g > 0.01f) {
+            val r = SUN_RADIUS * s * (1.4f + 1.3f * g)
+            drawCircle(
+                Brush.radialGradient(
+                    0f to NixUraPalette.Orange.copy(alpha = 0.5f * g),
+                    0.45f to NixUraPalette.Orange.copy(alpha = 0.22f * g),
+                    1f to Color.Transparent,
+                    center = center,
+                    radius = r,
+                ),
+                radius = r,
+                center = center,
+            )
+        }
+        drawCircle(NixUraPalette.Orange, radius = SUN_RADIUS * s, center = center)
         if (mode == DawnMode.Done && tick > 0f) drawTick(center, tick, s)
     }
     // The hills: the voice lifts them in the middle and lets them settle at the edges.
@@ -246,12 +299,12 @@ private fun DrawScope.drawDawn(
 
 /** A tick drawn in two strokes, short arm then long arm. */
 private fun DrawScope.drawTick(c: Offset, p: Float, s: Float) {
-    val a = Offset(c.x - 14f * s, c.y)
-    val b = Offset(c.x - 4f * s, c.y + 10f * s)
-    val d = Offset(c.x + 15f * s, c.y - 10f * s)
+    val a = Offset(c.x - 22f * s, c.y)
+    val b = Offset(c.x - 6f * s, c.y + 16f * s)
+    val d = Offset(c.x + 24f * s, c.y - 16f * s)
     val first = min(1f, p * 2f)
     val second = max(0f, p * 2f - 1f)
-    val stroke = 5f * s
+    val stroke = 7f * s
     drawLine(Color.White, a, a + (b - a) * first, stroke, StrokeCap.Round)
     if (second > 0f) drawLine(Color.White, b, b + (d - b) * second, stroke, StrokeCap.Round)
 }
@@ -259,7 +312,15 @@ private fun DrawScope.drawTick(c: Offset, p: Float, s: Float) {
 private const val STARS = 70
 private const val HORIZON = 0.6f
 private const val CALM_LEVEL = 0.08f
-private const val DONE_RISE = 1.6f
+private const val SUN_RADIUS = 34f
+/** Fully hidden: the sun's top sits under the middle of the calm hills. */
+private const val SUN_HIDDEN = -48f
+private const val SUN_RISEN = 70f
+private const val DONE_START = 40f
+private const val DONE_END = 110f
+/** Slow out of the hills, gentle at the top. */
+private val RiseEasing = CubicBezierEasing(0.33f, 0f, 0.2f, 1f)
 private val GROUND = Color(0xFF140F2C)
+private val CHIP = Color(0xFF2A2650)
 private val INK = Color(0xFFF4EEF6)
 private val INK_MUTED = Color(0xFFF4EEF6).copy(alpha = 0.62f)

@@ -140,11 +140,21 @@ fun VoiceNoteHost(navigator: Navigator) {
                             level = 0f,
                             title = s.voiceDoneTitle(current.added),
                             subtitle = body,
+                            height = 460.dp,
                         ) {
-                            NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
-                            if (vm.supported) {
-                                Spacer(Modifier.height(8.dp))
-                                NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
+                            current.items.forEachIndexed { i, action ->
+                                val d = describe(action, s)
+                                DawnAppear(i) { DawnChip("${d.kind}: ${d.title}") }
+                            }
+                            Spacer(Modifier.height(8.dp))
+                            DawnAppear(current.items.size) {
+                                Column {
+                                    NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
+                                    if (vm.supported) {
+                                        Spacer(Modifier.height(8.dp))
+                                        NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
+                                    }
+                                }
                             }
                         }
                     }
