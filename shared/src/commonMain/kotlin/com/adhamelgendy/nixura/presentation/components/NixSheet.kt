@@ -1,5 +1,7 @@
 package com.adhamelgendy.nixura.presentation.components
 
+import androidx.compose.material3.ModalBottomSheetProperties
+import com.adhamelgendy.nixura.presentation.platform.SheetBackHandler
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
@@ -25,6 +27,8 @@ fun NixSheet(
     onDismiss: () -> Unit,
     /** The content draws its own handle, padding and system-bar space, so it can fill the sheet to its edges. */
     edgeToEdge: Boolean = false,
+    /** When set, Back calls this instead of closing the sheet (a step inside the sheet goes back to the one before). */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Nix.colors
@@ -41,7 +45,9 @@ fun NixSheet(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         dragHandle = if (edgeToEdge) null else ({ BottomSheetDefaults.DragHandle(color = c.textMuted.copy(alpha = 0.5f)) }),
         contentWindowInsets = { if (edgeToEdge) WindowInsets(0) else BottomSheetDefaults.windowInsets },
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = onBack == null),
     ) {
+        SheetBackHandler(enabled = onBack != null) { onBack?.invoke() }
         Column(
             if (edgeToEdge) Modifier.fillMaxWidth().verticalScroll(rememberScrollState()) else Modifier
                 .fillMaxWidth()

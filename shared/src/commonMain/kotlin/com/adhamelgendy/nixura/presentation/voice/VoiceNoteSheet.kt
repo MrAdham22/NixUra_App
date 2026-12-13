@@ -82,7 +82,9 @@ fun VoiceNoteHost(navigator: Navigator) {
         }
     }
 
-    NixSheet(onDismiss = vm::onClose, edgeToEdge = true) {
+    // Back from the fix form goes back to the list, not out of the sheet.
+    val editing = (stage as? VoiceStage.Review)?.editing != null
+    NixSheet(onDismiss = vm::onClose, edgeToEdge = true, onBack = if (editing) vm::onCancelEdit else null) {
         AnimatedContent(
             targetState = stage,
             // The edit form fades in over the list like a new step.

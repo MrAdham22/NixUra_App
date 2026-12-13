@@ -125,17 +125,24 @@ fun DawnHorizon(
             },
         )
     }
-    val tick = remember { Animatable(0f) }
+    // Back from the fix form rebuilds the scene on the review: the tick is already there.
+    val tick = remember { Animatable(if (mode == DawnMode.Review) 1f else 0f) }
     LaunchedEffect(mode) {
         when (mode) {
             DawnMode.Listening -> { sun.snapTo(SUN_HIDDEN); tick.snapTo(0f) }
             // It comes up slowly out of the hills, its glow growing with it, then settles high.
-            DawnMode.Understanding, DawnMode.Review ->
+            DawnMode.Understanding ->
                 if (reduced) sun.snapTo(SUN_RISEN) else sun.animateTo(SUN_RISEN, tween(2_600, easing = RiseEasing))
+            // Understood: the sun finishes rising and draws its tick, as in the proposal.
+            DawnMode.Review -> if (reduced) { sun.snapTo(SUN_RISEN); tick.snapTo(1f) } else if (tick.value < 1f) {
+                launch { sun.animateTo(SUN_RISEN, tween(1_200, easing = RiseEasing)) }
+                tick.animateTo(1f, tween(520, delayMillis = 160, easing = FastOutSlowInEasing))
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
             DawnMode.Done -> if (reduced) { sun.snapTo(DONE_END); tick.snapTo(1f) } else {
                 // The sun keeps climbing while the tick draws, as in the proposal.
                 launch { sun.animateTo(DONE_END, tween(1_500, easing = RiseEasing)) }
-                tick.animateTo(1f, tween(520, delayMillis = 120, easing = FastOutSlowInEasing))
+                if (tick.value < 1f) tick.animateTo(1f, tween(520, delayMillis = 120, easing = FastOutSlowInEasing))
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
         }
@@ -224,7 +231,7 @@ fun DawnChip(text: String) {
 
 /**
  * One item to confirm under the hills, in the result card's style: "Quit: Smoking", with the date or
- * the count under it when it matters. Tapping it opens [onOpen] (fix it); the round check keeps it in or
+ * the count under it when it matters. The pencil (or the card) opens [onOpen] to fix it; the round check keeps it in or
  * leaves it out. A left-out item dims; one that needs a fix gets an orange edge and [problem].
  */
 @Composable
@@ -256,7 +263,16 @@ fun DawnReviewChip(
             if (detail != null) Text(detail, style = NixType.Small, color = INK_MUTED, maxLines = 2)
             if (problem != null) Text(problem, style = NixType.SmallStrong, color = NixUraPalette.Orange)
         }
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(4.dp))
+        Box(
+            Modifier.size(44.dp).clip(CircleShape).clickable(onClickLabel = openLabel, role = Role.Button, onClick = onOpen)
+                .semantics { contentDescription = openLabel },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                NixIconView(NixIcon.Pencil, INK.copy(alpha = 0.8f), size = 16.dp)
+            }
+        }
         Box(
             Modifier
                 .size(44.dp)
@@ -351,7 +367,7 @@ private fun DrawScope.drawDawn(
             )
         }
         drawCircle(NixUraPalette.Orange, radius = SUN_RADIUS * s, center = center)
-        if (mode == DawnMode.Done && tick > 0f) drawTick(center, tick, s)
+        if (tick > 0f) drawTick(center, tick, s)
     }
     // The hills: the voice lifts them in the middle and lets them settle at the edges.
     path.rewind()
