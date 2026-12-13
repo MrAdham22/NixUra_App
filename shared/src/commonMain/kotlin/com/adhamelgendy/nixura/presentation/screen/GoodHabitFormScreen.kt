@@ -383,6 +383,8 @@ fun GoodHabitFormScreen(editId: Long?, navigator: Navigator) {
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // The space under the form is where a theme figure may stand (the workout man).
+        com.adhamelgendy.nixura.presentation.components.themeanim.ThemeFreeSpaceMarker()
         if (name.isBlank()) {
             Text(
                 s.giveNameFirst,

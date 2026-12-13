@@ -1,5 +1,7 @@
 package com.adhamelgendy.nixura.presentation.components.themeanim
 
+import androidx.compose.runtime.CompositionLocalProvider
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -55,6 +57,8 @@ class ThemeSceneParams(
     val bleed: Rect,
     /** Taps on the page (seen, never consumed), in this canvas's coordinates. */
     val taps: ThemeTaps,
+    /** Where the page's content ends, so a figure can stand in the empty space under it (the workout man). */
+    val freeSpace: ThemeFreeSpace,
     val onGone: () -> Unit,
 )
 
@@ -69,7 +73,7 @@ internal fun sceneFor(kind: HabitThemeAnimationKind): ThemeScene? = when (kind) 
     HabitThemeAnimationKind.WATER_FILL -> WaterScene
     HabitThemeAnimationKind.GOLDEN_RAYS -> GoldenRaysScene
     HabitThemeAnimationKind.FOOTPRINTS -> FootprintsScene
-    HabitThemeAnimationKind.ENERGY_PARTICLES -> EnergyScene
+    HabitThemeAnimationKind.WORKOUT_FIGURE -> WorkoutScene
     HabitThemeAnimationKind.FLUTTERING_PAGES -> PagesScene
     HabitThemeAnimationKind.NIGHT_SKY -> NightSkyScene
     HabitThemeAnimationKind.NONE -> null
@@ -122,6 +126,7 @@ fun HabitThemeBackdrop(
         bottom = insets.getBottom(density).toFloat(),
     )
     val taps = remember { ThemeTaps() }
+    val freeSpace = remember { ThemeFreeSpace() }
     // Scenes on screen: the current one plus any still playing their exit.
     val shown = remember { mutableStateListOf<HabitThemeAnimationKind>() }
     LaunchedEffect(kind) {
@@ -158,12 +163,13 @@ fun HabitThemeBackdrop(
                         fillLevel = fillLevel,
                         bleed = bleed,
                         taps = taps,
+                        freeSpace = freeSpace,
                         onGone = { shown.remove(k) },
                     ),
                 )
             }
         }
-        content()
+        CompositionLocalProvider(LocalThemeFreeSpace provides freeSpace) { content() }
     }
 }
 

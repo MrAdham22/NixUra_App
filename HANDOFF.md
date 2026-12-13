@@ -99,7 +99,7 @@ sets), any new file under `presentation/goodhabits/form/` (new). The save path i
 - Files (all new unless marked):
   - `presentation/components/themeanim/`: `HabitThemeAnimation.kt` (`HabitThemeBackdrop`, `ThemeScene`, the one
     mapping `sceneFor(kind)`, scene clock that pauses when the page is not shown, fade helper), `WaterScene.kt`,
-    `FootprintsScene.kt`, `EnergyScene.kt`, `PagesScene.kt`, `NightSkyScene.kt`, `GoldenRaysScene.kt`,
+    `FootprintsScene.kt`, `WorkoutScene.kt` (was `EnergyScene.kt` until 2026-12-13), `PagesScene.kt`, `NightSkyScene.kt`, `GoldenRaysScene.kt`,
     `ThemeAnimMath.kt` (pure wave/particle math). A new theme = one scene file + one line in `sceneFor`.
   - `presentation/platform/ThemeHaptics.kt` + `.android.kt` + `.ios.kt` (pour tick, "full" confirm);
     `presentation/platform/DeviceTilt.kt` + `.android.kt` (accelerometer at `SENSOR_DELAY_UI`, only while resumed)
