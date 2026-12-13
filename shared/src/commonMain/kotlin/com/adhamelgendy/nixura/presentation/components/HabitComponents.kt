@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.adhamelgendy.nixura.presentation.appearance.CardGradient
@@ -107,6 +108,8 @@ import com.adhamelgendy.nixura.presentation.appearance.cardInk
 import com.adhamelgendy.nixura.presentation.appearance.prefersLightContentOnCard
 import com.adhamelgendy.nixura.presentation.goodhabits.GoodHabitUi
 import com.adhamelgendy.nixura.presentation.habits.HabitCardUiModel
+import com.adhamelgendy.nixura.presentation.locale.LocalAppLocale
+import com.adhamelgendy.nixura.presentation.locale.style
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.strings.Strings
 import com.adhamelgendy.nixura.presentation.theme.Nix
@@ -144,14 +147,18 @@ fun CounterBlocks(
     units: List<CounterUnit> = parts.visibleUnits,
 ) {
     val s = LocalStrings.current
+    val locale = LocalAppLocale.current
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     BoxWithConstraints(modifier) {
-        // Measured with the widest digit, so the size stays steady while the seconds tick.
-        val sample = units.joinToString("") { unit ->
-            if (unit == CounterUnit.DAYS) "8".repeat(parts.valueOf(unit).toString().length) else "88"
+        // Measured as drawn (chosen digits, same locale style) with the widest digit, so the size stays steady while
+        // the seconds tick and still fits when the digits are Arabic-Indic.
+        val baseStyle = NixType.counter(valueSize)
+        val widest = remember(locale, baseStyle) {
+            ('0'..'9').maxBy { d -> locale.digits(d.toString()).let { measurer.measure(it, locale.style(baseStyle, it)).size.width } }
         }
-        val needed = measurer.measure(sample, NixType.counter(valueSize)).size.width +
+        val sample = locale.digits(counterWidthSample(parts, units, widest))
+        val needed = measurer.measure(sample, locale.style(baseStyle, sample)).size.width +
             with(density) { (gap * (units.size - 1)).toPx() }
         val available = constraints.maxWidth.toFloat()
         val fitted = if (constraints.hasBoundedWidth && needed > available) (valueSize * available / needed).toInt() else valueSize
@@ -164,20 +171,19 @@ fun CounterBlocks(
             parts.valueOf(CounterUnit.SECONDS).takeIf { CounterUnit.SECONDS in units },
         )
         Box(Modifier.clearAndSetSemantics { contentDescription = spoken }) {
-            CounterBlockRow(parts, units, color, mutedColor, fitted, gap, s)
+            CounterBlockRow(parts, units, color, mutedColor, NixType.counter(fitted), gap, s)
         }
     }
 }
 
 @Composable
-private fun CounterBlockRow(parts: CounterParts, units: List<CounterUnit>, color: Color, mutedColor: Color, valueSize: Int, gap: Dp, s: Strings) {
+private fun CounterBlockRow(parts: CounterParts, units: List<CounterUnit>, color: Color, mutedColor: Color, valueStyle: TextStyle, gap: Dp, s: Strings) {
     Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
         units.forEach { unit ->
             Column {
-                val value = parts.valueOf(unit)
                 Text(
-                    text = if (unit == CounterUnit.DAYS) value.toString() else value.toString().padStart(2, '0'),
-                    style = NixType.counter(valueSize),
+                    text = counterValueText(unit, parts.valueOf(unit)),
+                    style = valueStyle,
                     softWrap = false,
                     color = color,
                     maxLines = 1,

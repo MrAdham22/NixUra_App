@@ -2,6 +2,14 @@
 
 
 
+## Quit counters with Arabic digits in the English UI (fixed 2026-12-14)
+
+- **Bug (owner's phone):** English UI + Arabic digits: the quit counters showed one digit per block ("٢" where 23 was meant), so the seconds looked stuck (only the tens digit was visible, and it changes every 10 s).
+- **Root cause:** letter spacing. The counter style (`NixType.counter`) has `letterSpacing = -0.5sp`. Android draws Arabic-Indic digits as an Arabic-script run, and tracking on such a run drew the two digits on top of each other. The Arabic UI already sets tracking to 0, but in the English UI `AppLocale.style`/`letterSpacing` kept it, because `hasArabicLetters` (on purpose) leaves out the digits. The 1 s tick in `HabitsViewModel`, `toCounterParts` and the digit conversion were all correct. Reproduced on the Pixel 9 emulator at 360dp ("00" hours drawn as one "٠").
+- **Fix:** `locale/LocaleTypography.kt`: new `hasArabicDigits`; any text with Arabic-Indic digits drops letter spacing (`style` sets it to 0, `letterSpacing` returns Unspecified), the same rule Arabic letters already had. This covers every `Text` with Arabic digits, not only the counters. Also `CounterBlocks` now sizes its digits by measuring what it really draws (chosen digits, same locale style, widest digit) instead of a Latin "88" (`components/CounterText.kt`). Test: `CounterTextTest` (value text, width sample, tracking in both languages).
+- **Verification:** `:shared:testAndroidHostTest` 1077 tests, 0 failures, and `:androidApp:assembleDebug` OK, both on top of PR 77. On the Pixel 9 emulator at 360dp, all four combos (English/Arabic UI × Latin/Arabic digits) show two digits per block and tick every second on the quit card; the quit detail screen checked in English + Arabic digits. **Not on the phone yet** (to be installed with the merged master build). iOS not built (same shared code; unverified).
+- **Seen, not changed:** in the English UI with Arabic digits, short durations such as "3d 23h" stay in Latin digits, because `Digits.localize` keeps digits glued to Latin letters (meant for typed codes like "mp3").
+
 ## Workout theme characters, Lottie (2026-12-13, the human is in the app)
 
 - **What:** three original workout characters made in Cavalry from scripts, exported as Lottie: a human (curls + double-biceps flex), "Chonk" (bean creature, hop + flex) and a gym tabby cat (3 curls + flex). Each walks in from the start side, then loops its workout. Files, frame ranges and rebuild steps: `tools/cavalry/README.md`.

@@ -27,6 +27,9 @@ fun rememberArabicFontFamily(): FontFamily = FontFamily(
 fun hasArabicLetters(text: CharSequence): Boolean =
     text.any { it in '\u0600'..'\u06FF' && it !in '\u0660'..'\u066C' || it in '\u0750'..'\u077F' || it in '\uFB50'..'\uFDFF' || it in '\uFE70'..'\uFEFF' }
 
+/** Arabic-Indic digits (and their decimal/percent marks), which Android draws as an Arabic-script run. */
+fun hasArabicDigits(text: CharSequence): Boolean = text.any { it in '\u0660'..'\u066C' }
+
 /** Arabic line height: at least 1.5 × the font size, so marks above and below the letters are never clipped. */
 internal const val ARABIC_LINE_HEIGHT = 1.5f
 
@@ -37,7 +40,11 @@ internal const val ARABIC_LINE_HEIGHT = 1.5f
  */
 fun AppLocale.style(style: TextStyle, text: CharSequence? = null): TextStyle {
     val arabicText = text != null && hasArabicLetters(text)
-    if (!isArabic && !arabicText) return style
+    if (!isArabic && !arabicText) {
+        // Tracking on Arabic-Indic digits draws them on top of each other ("٢٣" showed as "٢"), as it would split
+        // Arabic letters, so English text drawn with Arabic digits drops it too.
+        return if (text != null && hasArabicDigits(text) && style.letterSpacing.isSpecified) style.copy(letterSpacing = 0.sp) else style
+    }
     val family = arabicFont ?: style.fontFamily
     val tall = arabicText || text == null
     val size = style.fontSize
@@ -56,6 +63,6 @@ fun AppLocale.style(style: TextStyle, text: CharSequence? = null): TextStyle {
     )
 }
 
-/** A caller's explicit letter spacing, dropped where it would pull Arabic letters apart. */
+/** A caller's explicit letter spacing, dropped where it would pull Arabic letters apart or stack Arabic digits. */
 fun AppLocale.letterSpacing(value: TextUnit, text: CharSequence?): TextUnit =
-    if (isArabic || (text != null && hasArabicLetters(text))) TextUnit.Unspecified else value
+    if (isArabic || (text != null && (hasArabicLetters(text) || hasArabicDigits(text)))) TextUnit.Unspecified else value
