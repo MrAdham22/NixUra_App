@@ -136,13 +136,14 @@ fun DawnHorizon(
             // Understood: the sun finishes rising and draws its tick, as in the proposal.
             DawnMode.Review -> if (reduced) { sun.snapTo(SUN_RISEN); tick.snapTo(1f) } else if (tick.value < 1f) {
                 launch { sun.animateTo(SUN_RISEN, tween(1_200, easing = RiseEasing)) }
-                tick.animateTo(1f, tween(520, delayMillis = 160, easing = FastOutSlowInEasing))
+                // A pen stroke: short arm then long arm in one smooth line, once the sun has settled.
+                tick.animateTo(1f, tween(TICK_DRAW_MS, delayMillis = 380, easing = DrawEasing))
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             }
             DawnMode.Done -> if (reduced) { sun.snapTo(DONE_END); tick.snapTo(1f) } else {
                 // The sun keeps climbing while the tick draws, as in the proposal.
                 launch { sun.animateTo(DONE_END, tween(1_500, easing = RiseEasing)) }
-                if (tick.value < 1f) tick.animateTo(1f, tween(520, delayMillis = 120, easing = FastOutSlowInEasing))
+                if (tick.value < 1f) tick.animateTo(1f, tween(TICK_DRAW_MS, delayMillis = 200, easing = DrawEasing))
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             }
         }
@@ -393,16 +394,16 @@ private fun DrawScope.drawDawn(
     drawPath(path, rim, style = Stroke(3f * s, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
 
-/** A tick drawn in two strokes, short arm then long arm. */
+/** A tick drawn like a pen stroke: [p] 0..1 travels the short arm then the long arm at one even speed. */
 private fun DrawScope.drawTick(c: Offset, p: Float, s: Float) {
     val a = Offset(c.x - 22f * s, c.y)
     val b = Offset(c.x - 6f * s, c.y + 16f * s)
     val d = Offset(c.x + 24f * s, c.y - 16f * s)
-    val first = min(1f, p * 2f)
-    val second = max(0f, p * 2f - 1f)
+    val first = (b - a).getDistance()
+    val travelled = p * (first + (d - b).getDistance())
     val stroke = 7f * s
-    drawLine(Color.White, a, a + (b - a) * first, stroke, StrokeCap.Round)
-    if (second > 0f) drawLine(Color.White, b, b + (d - b) * second, stroke, StrokeCap.Round)
+    drawLine(Color.White, a, a + (b - a) * min(1f, travelled / first), stroke, StrokeCap.Round)
+    if (travelled > first) drawLine(Color.White, b, b + (d - b) * ((travelled - first) / (d - b).getDistance()), stroke, StrokeCap.Round)
 }
 
 private const val STARS = 70
@@ -413,7 +414,11 @@ private const val SUN_RADIUS = 34f
 private const val SUN_HIDDEN = -48f
 private const val SUN_RISEN = 70f
 private const val DONE_START = 40f
-private const val DONE_END = 110f
+/** The result shares the review's height, so the sun climbs a little less to keep clear of the title. */
+private const val DONE_END = 96f
+private const val TICK_DRAW_MS = 950
+/** A hand drawing: eases in, keeps an even pace, eases out at the tip. */
+private val DrawEasing = CubicBezierEasing(0.45f, 0f, 0.25f, 1f)
 /** Slow out of the hills, gentle at the top. */
 private val RiseEasing = CubicBezierEasing(0.33f, 0f, 0.2f, 1f)
 private val GROUND = Color(0xFF140F2C)

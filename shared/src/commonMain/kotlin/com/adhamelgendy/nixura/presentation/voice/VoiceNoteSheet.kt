@@ -107,53 +107,18 @@ fun VoiceNoteHost(navigator: Navigator) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (!dawn) BottomSheetDefaults.DragHandle(color = Nix.colors.textMuted.copy(alpha = 0.5f))
-                when (current) {
+                // The single place the dawn scene is drawn, so it is never rebuilt between its steps.
+                if (dawn) DawnStage(current, vm, s) else when (current) {
                     VoiceStage.Idle -> Unit
                     VoiceStage.NeedsSignIn -> Message(NixIcon.User, s.voiceSignInTitle, s.voiceSignInBody, s.authSignIn, {
                         vm.onClose()
                         navigator.push(Route.Auth.Login)
                     })
                     VoiceStage.NeedsPermission -> Message(NixIcon.Mic, s.voiceAllowMicTitle, s.voiceAllowMicBody, s.voiceAllowMic, vm::onAskPermission)
-                    is VoiceStage.Recording -> DawnHorizon(
-                        mode = DawnMode.Listening,
-                        level = current.level,
-                        title = s.voiceListening,
-                        subtitle = s.voiceExample,
-                        onTap = vm::onStop,
-                        tapLabel = s.voiceTapToStop,
-                    ) { DawnTimer(current.seconds, s.voiceTapToStop) }
-                    VoiceStage.Understanding -> DawnHorizon(
-                        mode = DawnMode.Understanding,
-                        level = 0f,
-                        title = s.voiceUnderstanding,
-                        subtitle = s.voiceUnderstandingHint,
-                    )
-                    is VoiceStage.Review -> ReviewList(current, vm, s)
-                    is VoiceStage.Done -> {
-                        val body = if (current.failed > 0) s.voiceDoneFailed(current.failed) else s.voiceDoneBody
-                        DawnHorizon(
-                            mode = DawnMode.Done,
-                            level = 0f,
-                            title = s.voiceDoneTitle(current.added),
-                            subtitle = body,
-                            height = 460.dp,
-                        ) {
-                            current.items.forEachIndexed { i, action ->
-                                val d = describe(action, s)
-                                DawnAppear(i) { DawnChip("${d.kind}: ${d.title}") }
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            DawnAppear(current.items.size) {
-                                Column {
-                                    NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
-                                    if (vm.supported) {
-                                        Spacer(Modifier.height(8.dp))
-                                        NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
-                                    }
-                                }
-                            }
-                        }
+                    is VoiceStage.Review -> current.items.getOrNull(current.editing ?: -1)?.let {
+                        VoiceItemEditor(it.action, vm::problemOf, vm::onSaveEdit, vm::onCancelEdit, s)
                     }
+                    is VoiceStage.Recording, VoiceStage.Understanding, is VoiceStage.Done -> Unit // drawn above
                     is VoiceStage.Failed -> {
                         val text = when (current.reason) {
                             VoiceFailure.Microphone -> s.voiceFailMic
@@ -186,39 +151,88 @@ private fun Message(icon: NixIcon, title: String, body: String, action: String, 
     NixButton(action, onAction, Modifier.fillMaxWidth())
 }
 
+/**
+ * Every dawn step (listening, understanding, review, result) through one call of [DawnHorizon]. One call site means
+ * Compose keeps the same scene from step to step: the sun carries on and the height glides instead of the scene
+ * being rebuilt (which made the sheet jump at the result).
+ */
 @Composable
-private fun ReviewList(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Strings) {
-    val editing = review.editing?.let { review.items.getOrNull(it) }
-    if (editing != null) {
-        VoiceItemEditor(editing.action, vm::problemOf, vm::onSaveEdit, vm::onCancelEdit, s)
-        return
-    }
-    // The proposal's review: the title, the items as cards under the hills, and the add button.
-    val chosen = review.items.count { it.checked }
+private fun DawnStage(stage: VoiceStage, vm: VoiceNoteViewModel, s: Strings) {
+    val recording = stage as? VoiceStage.Recording
+    val review = stage as? VoiceStage.Review
+    val done = stage as? VoiceStage.Done
     DawnHorizon(
-        mode = DawnMode.Review,
-        level = 0f,
-        title = if (review.transcript.isBlank()) s.voiceSuggestTitle else s.voiceReviewTitle,
-        subtitle = s.voiceReviewSubtitle,
-        height = 400.dp,
-    ) {
-        review.items.forEachIndexed { index, item ->
-            val d = describe(item.action, s)
-            DawnAppear(index) {
-                DawnReviewChip(
-                    text = "${d.kind}: ${d.title}",
-                    detail = if (item.action is CoachAction.Quit) d.reminder else listOfNotNull(d.detail, d.reminder).joinToString(" · "),
-                    checked = item.checked,
-                    problem = if (item.problem != null) s.voiceNeedsFix else null,
-                    openLabel = s.voiceEditItem,
-                    onOpen = { vm.onEdit(index) },
-                    onToggle = { vm.onToggle(index) },
-                )
-            }
+        mode = when {
+            recording != null -> DawnMode.Listening
+            review != null -> DawnMode.Review
+            done != null -> DawnMode.Done
+            else -> DawnMode.Understanding
+        },
+        level = recording?.level ?: 0f,
+        title = when {
+            recording != null -> s.voiceListening
+            review != null -> if (review.transcript.isBlank()) s.voiceSuggestTitle else s.voiceReviewTitle
+            done != null -> s.voiceDoneTitle(done.added)
+            else -> s.voiceUnderstanding
+        },
+        subtitle = when {
+            recording != null -> s.voiceExample
+            review != null -> s.voiceReviewSubtitle
+            done != null -> if (done.failed > 0) s.voiceDoneFailed(done.failed) else s.voiceDoneBody
+            else -> s.voiceUnderstandingHint
+        },
+        onTap = if (recording != null) vm::onStop else null,
+        tapLabel = if (recording != null) s.voiceTapToStop else null,
+        // The review and the result share one height, so only the cards under the hills change.
+        height = if (review != null || done != null) 400.dp else 520.dp,
+        footer = when {
+            recording != null -> { { DawnTimer(recording.seconds, s.voiceTapToStop) } }
+            review != null -> { { ReviewCards(review, vm, s) } }
+            done != null -> { { DoneCards(done, vm, s) } }
+            else -> null
+        },
+    )
+}
+
+/** The proposal's review: the items as cards under the hills, then the add button. */
+@Composable
+private fun ReviewCards(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Strings) {
+    val chosen = review.items.count { it.checked }
+    review.items.forEachIndexed { index, item ->
+        val d = describe(item.action, s)
+        DawnAppear(index) {
+            DawnReviewChip(
+                text = "${d.kind}: ${d.title}",
+                detail = if (item.action is CoachAction.Quit) d.reminder else listOfNotNull(d.detail, d.reminder).joinToString(" · "),
+                checked = item.checked,
+                problem = if (item.problem != null) s.voiceNeedsFix else null,
+                openLabel = s.voiceEditItem,
+                onOpen = { vm.onEdit(index) },
+                onToggle = { vm.onToggle(index) },
+            )
         }
-        Spacer(Modifier.height(6.dp))
-        DawnAppear(review.items.size) {
-            NixButton(s.voiceAdd(chosen), vm::onConfirm, Modifier.fillMaxWidth(), icon = NixIcon.Plus, enabled = chosen > 0, loading = review.adding)
+    }
+    Spacer(Modifier.height(6.dp))
+    DawnAppear(review.items.size) {
+        NixButton(s.voiceAdd(chosen), vm::onConfirm, Modifier.fillMaxWidth(), icon = NixIcon.Plus, enabled = chosen > 0, loading = review.adding)
+    }
+}
+
+/** What was added, as cards, then Done and Record another. */
+@Composable
+private fun DoneCards(done: VoiceStage.Done, vm: VoiceNoteViewModel, s: Strings) {
+    done.items.forEachIndexed { i, action ->
+        val d = describe(action, s)
+        DawnAppear(i) { DawnChip("${d.kind}: ${d.title}") }
+    }
+    Spacer(Modifier.height(8.dp))
+    DawnAppear(done.items.size) {
+        Column {
+            NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
+            if (vm.supported) {
+                Spacer(Modifier.height(8.dp))
+                NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
+            }
         }
     }
 }

@@ -141,6 +141,9 @@ test('reminder requests in actions are kept when well formed and dropped otherwi
   assert.match(voice, /"at 3, 6 and 8" = \["15:00","18:00","20:00"\]/);
   assert.match(voice, /lunch 15:00/);
   assert.match(voice, /Quit habits have no reminders/);
+  // Owner rule 2026-12-13: water with no amount is 3 litres in 250 ml cups.
+  assert.match(voice, /no amount said .* = perDay 12 \(3 litres a day\)/);
+  assert.match(voice, /4 cups a litre/);
 });
 
 test('requests and model answers are cleaned before use', () => {

@@ -48,8 +48,9 @@ function buildExtras(b: CoachContext['build'][number]): string {
 
 const ACTIONS_SPEC = `"actions" is a list of things to add to the app, each one of:
 {"type":"quit","name":"Smoking"} a bad habit to stop (short noun, Title Case, in the user's language)
-{"type":"build","name":"Drink water","perDay":5,"daysPerWeek":null,"remind":null} a good habit; perDay = times a day (1 if not said); daysPerWeek = 1-6 only when the user says some days a week, else null
+{"type":"build","name":"Drink water","perDay":5,"daysPerWeek":null,"remind":null} a good habit; perDay = times a day (1 if not said, except water below); daysPerWeek = 1-6 only when the user says some days a week, else null
 {"type":"event","title":"Meeting","date":"YYYY-MM-DD","time":"HH:MM","remindBefore":null} a dated event; work the date out from Now ("next Monday" = the first Monday after today); 24-hour time, null if no time was said
+Drinking water counts in 250 ml cups: no amount said ("I want to drink more water" / "عايز أشرب مية أكتر") = perDay 12 (3 litres a day); litres said = 4 cups a litre ("2 liters" = 8); ml said = ml / 250 rounded; cups or glasses said = that number.
 "remind" (good habits) stays null unless the user asks to be reminded; then it is {"everyHours":3,"from":"09:00","until":"21:00","at":null,"timesADay":null}, each part null when not said:
 - everyHours: hours between reminders, 1-12 ("every 3 hours", "كل 3 ساعات").
 - from / until: the hours reminders may come in, 24-hour. "During the day" / "في النهار" = 09:00 to 21:00; "in the morning" / "الصبح" = 06:00 to 12:00; "in the afternoon" / "بعد الظهر" = 12:00 to 18:00; "in the evening" / "بالليل" = 17:00 to 23:00; "from 8 to 10" = the hours said.
