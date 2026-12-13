@@ -58,6 +58,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import com.adhamelgendy.nixura.presentation.appearance.CardGradient
 import com.adhamelgendy.nixura.presentation.appearance.goodFillColors
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
+import com.adhamelgendy.nixura.presentation.components.themeanim.rememberWorkoutLogScene
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -660,6 +661,7 @@ fun GoodHabitCard(
         lift = look.background,
         // Glass for every good habit but prayer: its night-mosque art is a scene of its own (owner, 2026-12-04).
         frosted = habit.fillStyle != GoodHabitFillStyle.PRAYER,
+        scene = rememberWorkoutLogScene(habit.theme, habit.todayCount, habit.totalTimesDone),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (habit.fillStyle == GoodHabitFillStyle.PRAYER) {

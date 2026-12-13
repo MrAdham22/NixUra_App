@@ -84,6 +84,8 @@ fun NixCard(
      * never do: their colour is earned light. No effect without the sky (light theme, setting off, sheets, dialogs).
      */
     frosted: Boolean = paint == null && color == Nix.colors.surface,
+    /** A short scene drawn on top of the card, content included (the workout card's "logged" moment). Taps pass through. */
+    scene: Modifier? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(shapeRadius)
@@ -98,6 +100,7 @@ fun NixCard(
             FrostedBackdrop(shape, color, Modifier.matchParentSize())
             if (paint != null) Spacer(Modifier.matchParentSize().graphicsLayer { alpha = FROST_PAINT_ALPHA; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }.then(paint))
             Column(Modifier.padding(padding), content = content)
+            if (scene != null) Spacer(Modifier.matchParentSize().then(scene))
         }
         return
     }
@@ -107,6 +110,7 @@ fun NixCard(
             .then(if (lift != null) Modifier.softLift(shape, lift) else Modifier)
             .clip(shape)
             .then(paint ?: Modifier.background(color, shape))
+            .then(scene ?: Modifier)
             .border(1.dp, borderColor, shape)
             .padding(padding),
         content = content,

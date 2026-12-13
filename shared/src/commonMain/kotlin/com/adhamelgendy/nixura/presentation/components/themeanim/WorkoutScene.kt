@@ -41,9 +41,6 @@ internal object WorkoutScene : ThemeScene {
     /** The flex pose (frame 217), shown with "remove animations". */
     private const val STILL_PROGRESS = 217f / WorkoutFigureLayout.FRAMES
 
-    /** How strongly he shows. */
-    private const val ALPHA = 0.85f
-
     @OptIn(ExperimentalResourceApi::class)
     @Composable
     override fun Content(params: ThemeSceneParams) {
@@ -88,7 +85,7 @@ internal object WorkoutScene : ThemeScene {
                     scale(scaleX = if (rtl) -1f else 1f, scaleY = 1f, pivot = Offset(w / 2f, h / 2f)) {
                         // The layer covers exactly the page (in this local space), so nothing outside it is kept.
                         val page = Rect(-left, -top, size.width - left, size.height - top)
-                        layerPaint.alpha = ALPHA * p
+                        layerPaint.alpha = p   // fully opaque once he is in; the layer only fades him in and out
                         drawIntoCanvas { it.saveLayer(page, layerPaint) }
                         with(painter) { draw(Size(w, h)) }
                         drawIntoCanvas { it.restore() }
