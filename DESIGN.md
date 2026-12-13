@@ -248,7 +248,7 @@ A six-colour night-to-dawn ramp on navy, with rose doing the work and a few docu
 
 ## Typography
 
-**Display Font:** the system font (Roboto on Android, SF Pro on iOS) in English. **Arabic:** IBM Plex Sans Arabic (Regular, SemiBold, Bold; SIL Open Font License, `composeResources/font`), used for the whole UI in Arabic and for any Arabic text in English (a habit name). Arabic text gets no letter spacing (tracking breaks joined letters) and a line height of at least 1.5× the size so marks above and below are never clipped; digits-only text (counters) keeps its line height.
+**Display Font:** the system font (Roboto on Android, SF Pro on iOS) in English. **Arabic:** IBM Plex Sans Arabic (Regular, SemiBold, Bold; SIL Open Font License, `composeResources/font`), used for the whole UI in Arabic and for any Arabic text in English (a habit name). Arabic text, and any text drawn with Arabic-Indic digits (also in the English UI), gets no letter spacing (tracking breaks joined letters and stacks Arabic digits on top of each other) and a line height of at least 1.5× the size so marks above and below are never clipped; digits-only text (counters) keeps its line height.
 **Counter numbers:** the same font, bold, with tabular figures (`tnum`) so a ticking counter never jumps.
 
 **Character:** plain, friendly system type, tightened with negative letter spacing at large sizes so headings feel compact and confident. The personality comes from colour and motion, not from the typeface.
