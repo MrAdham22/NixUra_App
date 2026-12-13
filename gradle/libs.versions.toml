@@ -29,6 +29,9 @@ credentials = "1.6.0"
 googleId = "1.2.1"
 facebookLogin = "19.0.1"
 playReview = "2.0.2"
+# Lottie player for Compose Multiplatform (Android + iOS). 2.3.3 is the last release on Compose 1.12 / Kotlin 2.4.20;
+# 2.4.0 needs Compose 1.13 and Kotlin 2.4.21.
+compottie = "2.3.3"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -71,6 +74,8 @@ androidx-credentials-playServices = { module = "androidx.credentials:credentials
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleId" }
 # Google Play In-App Review (the store's rating card over the app).
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
+# Plays the workout theme's Lottie character (presentation/components/themeanim/WorkoutScene.kt).
+compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
 facebook-login = { module = "com.facebook.android:facebook-login", version.ref = "facebookLogin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 

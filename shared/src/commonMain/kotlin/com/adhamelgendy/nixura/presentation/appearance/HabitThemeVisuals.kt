@@ -8,7 +8,7 @@ import com.adhamelgendy.nixura.presentation.components.icon
 import com.adhamelgendy.nixura.presentation.theme.NixColors
 
 /** The background animation a theme plays on the Add Good Habit screen (built in Session 2, see HANDOFF.md). */
-enum class HabitThemeAnimationKind { WATER_FILL, GOLDEN_RAYS, FOOTPRINTS, ENERGY_PARTICLES, FLUTTERING_PAGES, NIGHT_SKY, NONE }
+enum class HabitThemeAnimationKind { WATER_FILL, GOLDEN_RAYS, FOOTPRINTS, WORKOUT_FIGURE, FLUTTERING_PAGES, NIGHT_SKY, NONE }
 
 /** How a [HabitTheme] looks: the one colour, icon and animation every screen uses for it. */
 data class HabitThemeVisual(
@@ -47,7 +47,7 @@ object HabitThemes {
             HabitTheme.WATER -> HabitThemeAnimationKind.WATER_FILL
             HabitTheme.PRAYER -> HabitThemeAnimationKind.GOLDEN_RAYS
             HabitTheme.WALK -> HabitThemeAnimationKind.FOOTPRINTS
-            HabitTheme.WORKOUT -> HabitThemeAnimationKind.ENERGY_PARTICLES
+            HabitTheme.WORKOUT -> HabitThemeAnimationKind.WORKOUT_FIGURE
             HabitTheme.READING -> HabitThemeAnimationKind.FLUTTERING_PAGES
             HabitTheme.SLEEP -> HabitThemeAnimationKind.NIGHT_SKY
             HabitTheme.DEFAULT -> HabitThemeAnimationKind.NONE

@@ -25,5 +25,6 @@ class HabitThemesTest {
         val kinds = HabitTheme.entries.map { HabitThemes.visualFor(it, DarkNixColors).animation }
         assertEquals(HabitTheme.entries.size, kinds.toSet().size)
         assertEquals(HabitThemeAnimationKind.NONE, HabitThemes.visualFor(HabitTheme.DEFAULT, DarkNixColors).animation)
+        assertEquals(HabitThemeAnimationKind.WORKOUT_FIGURE, HabitThemes.visualFor(HabitTheme.WORKOUT, DarkNixColors).animation)
     }
 }
