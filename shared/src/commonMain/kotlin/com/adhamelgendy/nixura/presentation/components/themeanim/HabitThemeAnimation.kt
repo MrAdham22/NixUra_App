@@ -33,6 +33,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.adhamelgendy.nixura.presentation.appearance.HabitThemeAnimationKind
 import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
+import com.adhamelgendy.nixura.presentation.platform.backdropBlurSupported
+import com.adhamelgendy.nixura.presentation.components.sky.FrostSource
+import com.adhamelgendy.nixura.presentation.components.sky.LocalFrostBehind
+import com.adhamelgendy.nixura.presentation.components.sky.frostSource
 import com.adhamelgendy.nixura.presentation.theme.NixColors
 import kotlin.math.abs
 
@@ -129,6 +133,9 @@ fun HabitThemeBackdrop(
     val freeSpace = remember { ThemeFreeSpace() }
     // Scenes on screen: the current one plus any still playing their exit.
     val shown = remember { mutableStateListOf<HabitThemeAnimationKind>() }
+    // Frosted cards on the page show the scenes blurred through their glass (live blur only: Android 12+ and iOS).
+    val frost = remember { FrostSource() }
+    val seeThrough = backdropBlurSupported && shown.isNotEmpty()
     LaunchedEffect(kind) {
         if (kind != HabitThemeAnimationKind.NONE && kind !in shown) shown.add(kind)
     }
@@ -150,26 +157,31 @@ fun HabitThemeBackdrop(
             }
         },
     ) {
-        shown.toList().forEach { k ->
-            key(k) {
-                sceneFor(k)?.Content(
-                    ThemeSceneParams(
-                        active = k == kind,
-                        reducedMotion = reduced,
-                        running = running,
-                        rtl = rtl,
-                        accent = accent,
-                        colors = colors,
-                        fillLevel = fillLevel,
-                        bleed = bleed,
-                        taps = taps,
-                        freeSpace = freeSpace,
-                        onGone = { shown.remove(k) },
-                    ),
-                )
+        Box(Modifier.matchParentSize().frostSource(frost, enabled = seeThrough)) {
+            shown.toList().forEach { k ->
+                key(k) {
+                    sceneFor(k)?.Content(
+                        ThemeSceneParams(
+                            active = k == kind,
+                            reducedMotion = reduced,
+                            running = running,
+                            rtl = rtl,
+                            accent = accent,
+                            colors = colors,
+                            fillLevel = fillLevel,
+                            bleed = bleed,
+                            taps = taps,
+                            freeSpace = freeSpace,
+                            onGone = { shown.remove(k) },
+                        ),
+                    )
+                }
             }
         }
-        CompositionLocalProvider(LocalThemeFreeSpace provides freeSpace) { content() }
+        CompositionLocalProvider(
+            LocalThemeFreeSpace provides freeSpace,
+            LocalFrostBehind provides if (seeThrough) frost else null,
+        ) { content() }
     }
 }
 

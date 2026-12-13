@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -107,8 +108,17 @@ private val FrostRim = Brush.verticalGradient(
 /** The glass edge of a frosted surface; use it in place of a border. */
 fun Modifier.frostRim(shape: Shape): Modifier = border(0.8.dp, FrostRim, shape)
 
-/** Live blur of the page under the floating nav bar (the only surface that blurs live). */
+/** Live blur of the page under the floating nav bar. */
 private val LensBlur = 18.dp
+
+/** Live blur of a theme animation under a frosted card: light, so the animation still reads through the glass. */
+internal val CardLensBlur = 6.dp
+
+/**
+ * A live animation playing behind the page (a habit theme's backdrop), or null. Frosted cards on that page show it
+ * blurred through their glass, the way the nav bar shows the page under it. Only where a live blur works.
+ */
+val LocalFrostBehind = staticCompositionLocalOf<FrostSource?> { null }
 
 /**
  * What the sky shows and where its layers are. One per app window, made by [NightSkyHost]. Layer pictures are drawn
@@ -442,6 +452,7 @@ fun FrostedBackdrop(
     modifier: Modifier = Modifier,
     tint: Color = solid.copy(alpha = solid.alpha * FROST_TINT_ALPHA),
     behind: FrostSource? = null,
+    lensBlur: Dp = LensBlur,
 ) {
     val sky = LocalNightSky.current
     val lens = behind != null && backdropBlurSupported
@@ -453,7 +464,7 @@ fun FrostedBackdrop(
     val base = Nix.colors.background
     val position = remember { mutableStateOf<Offset?>(null) }
     val inRoot = remember { mutableStateOf<Offset?>(null) }
-    val blur = with(LocalDensity.current) { LensBlur.toPx() }
+    val blur = with(LocalDensity.current) { lensBlur.toPx() }
     Spacer(
         modifier
             .onGloballyPositioned {
