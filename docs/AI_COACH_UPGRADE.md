@@ -11,6 +11,11 @@
 > `ApplyCoachActionsUseCase` saves, and an item that breaks a rule (for example an event in the past) is never added
 > until the user fixes it. No change on the Worker: the AI still sends the same action list.
 >
+> **Water amounts (2026-12-13, owner request, Worker deployed 2026-12-13).** "I want to drink more water" used to come
+> back as 1 cup a day. The voice prompt now counts water in 250 ml cups: no amount said = 12 cups (3 litres), litres said
+> = 4 cups a litre, ml said = ml / 250 rounded, cups or glasses said = that number. The app already turns N cups into
+> an N x 250 ml water goal, so nothing changed in the app. Tested in `workers/notion/test/ai.test.ts`.
+>
 > **Spoken reminders (2026-12-12, Worker deployed 2026-12-12).** "Kidney medicine 5 times a day, remind me every 3
 > hours during the day" used to keep the default reminders. The action list now has optional reminder parts, filled only
 > when the user asks to be reminded (English or Arabic): a good habit's `remind` = `{everyHours, from, until, at,

@@ -43,7 +43,8 @@ sealed interface VoiceStage {
      * [editing] is the index of the item open in the edit form, null while the list shows.
      */
     data class Review(val transcript: String, val items: List<ReviewItem>, val adding: Boolean = false, val editing: Int? = null) : VoiceStage
-    data class Done(val added: Int, val failed: Int) : VoiceStage
+    /** [items] are what the user chose to add, shown as cards under the hills. */
+    data class Done(val added: Int, val failed: Int, val items: List<CoachAction> = emptyList()) : VoiceStage
     data class Failed(val reason: VoiceFailure) : VoiceStage
 }
 
@@ -189,7 +190,7 @@ class VoiceNoteViewModel(
             val outcome = apply(chosen)
             if (outcome.added > 0) usageStats.logAction(UsageAction.VoiceNoteAdded)
             // If the sheet was closed meanwhile, the items are still added but the sheet stays closed.
-            if (_stage.value is VoiceStage.Review) _stage.value = VoiceStage.Done(outcome.added, outcome.failed)
+            if (_stage.value is VoiceStage.Review) _stage.value = VoiceStage.Done(outcome.added, outcome.failed, chosen)
         }
     }
 
