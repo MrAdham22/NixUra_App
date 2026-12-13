@@ -1,19 +1,10 @@
 package com.adhamelgendy.nixura.presentation.voice
 
-import com.adhamelgendy.nixura.presentation.components.rememberLoop
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,8 +30,6 @@ import androidx.compose.ui.graphics.Brush
 import com.adhamelgendy.nixura.presentation.theme.NixUraPalette
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -60,7 +49,6 @@ import com.adhamelgendy.nixura.presentation.components.pressable
 import com.adhamelgendy.nixura.presentation.components.softLift
 import com.adhamelgendy.nixura.presentation.navigation.Navigator
 import com.adhamelgendy.nixura.presentation.navigation.Route
-import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
 import com.adhamelgendy.nixura.presentation.strings.LocalStrings
 import com.adhamelgendy.nixura.presentation.strings.Strings
 import com.adhamelgendy.nixura.presentation.theme.Nix
@@ -102,7 +90,14 @@ fun VoiceNoteHost(navigator: Navigator) {
         AnimatedContent(
             targetState = stage,
             // The edit form fades in over the list like a new step.
-            contentKey = { if (it is VoiceStage.Review && it.editing != null) "edit" else it::class },
+            // Listening and understanding share one dawn scene, so the sun rises in place.
+            contentKey = {
+                when {
+                    it is VoiceStage.Recording || it == VoiceStage.Understanding -> "dawn"
+                    it is VoiceStage.Review && it.editing != null -> "edit"
+                    else -> it::class
+                }
+            },
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
             label = "voice",
         ) { current ->
@@ -114,29 +109,34 @@ fun VoiceNoteHost(navigator: Navigator) {
                         navigator.push(Route.Auth.Login)
                     })
                     VoiceStage.NeedsPermission -> Message(NixIcon.Mic, s.voiceAllowMicTitle, s.voiceAllowMicBody, s.voiceAllowMic, vm::onAskPermission)
-                    is VoiceStage.Recording -> {
-                        Text(s.voiceListening, style = NixType.Heading, color = Nix.colors.textPrimary)
-                        Spacer(Modifier.height(4.dp))
-                        Text(s.voiceExample, style = NixType.Small, color = Nix.colors.textMuted, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(20.dp))
-                        MicOrb(level = current.level, busy = false, icon = NixIcon.Stop, onClick = vm::onStop)
-                        Spacer(Modifier.height(14.dp))
-                        Text("${current.seconds / 60}:${(current.seconds % 60).toString().padStart(2, '0')}", style = NixType.Title, color = Nix.colors.accentWarm)
-                        Text(s.voiceTapToStop, style = NixType.Small, color = Nix.colors.textSecondary)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    VoiceStage.Understanding -> {
-                        Text(s.voiceUnderstanding, style = NixType.Heading, color = Nix.colors.textPrimary)
-                        Spacer(Modifier.height(20.dp))
-                        MicOrb(level = 0.3f, busy = true, icon = NixIcon.Sparkle, onClick = null)
-                        Spacer(Modifier.height(14.dp))
-                        Text(s.voiceUnderstandingHint, style = NixType.Small, color = Nix.colors.textSecondary, textAlign = TextAlign.Center)
-                        Spacer(Modifier.height(8.dp))
-                    }
+                    is VoiceStage.Recording -> DawnHorizon(
+                        mode = DawnMode.Listening,
+                        level = current.level,
+                        title = s.voiceListening,
+                        subtitle = s.voiceExample,
+                        seconds = current.seconds,
+                        hint = s.voiceTapToStop,
+                        onTap = vm::onStop,
+                    )
+                    VoiceStage.Understanding -> DawnHorizon(
+                        mode = DawnMode.Understanding,
+                        level = 0f,
+                        title = s.voiceUnderstanding,
+                        subtitle = s.voiceUnderstandingHint,
+                    )
                     is VoiceStage.Review -> ReviewList(current, vm, s)
                     is VoiceStage.Done -> {
                         val body = if (current.failed > 0) s.voiceDoneFailed(current.failed) else s.voiceDoneBody
-                        Message(NixIcon.Tick, s.voiceDoneTitle(current.added), body, s.done, vm::onClose)
+                        DawnHorizon(
+                            mode = DawnMode.Done,
+                            level = 0f,
+                            title = s.voiceDoneTitle(current.added),
+                            subtitle = body,
+                            height = 300.dp,
+                            bleedBottom = false,
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        NixButton(s.done, vm::onClose, Modifier.fillMaxWidth())
                         if (vm.supported) {
                             Spacer(Modifier.height(8.dp))
                             NixButton(s.voiceRecordAnother, vm::onRetry, Modifier.fillMaxWidth(), style = NixButtonStyle.Secondary, icon = NixIcon.Mic)
@@ -172,44 +172,6 @@ private fun Message(icon: NixIcon, title: String, body: String, action: String, 
     Text(body, style = NixType.Body, color = c.textSecondary, textAlign = TextAlign.Center)
     Spacer(Modifier.height(18.dp))
     NixButton(action, onAction, Modifier.fillMaxWidth())
-}
-
-/** The round microphone: rings breathe outwards, and the core swells with the user's voice. */
-@Composable
-private fun MicOrb(level: Float, busy: Boolean, icon: NixIcon, onClick: (() -> Unit)?) {
-    val c = Nix.colors
-    val reduced = rememberReducedMotion()
-    val waveLoop = rememberLoop(if (busy) 1100 else 1800) // read only inside the Canvas
-    val swellState = animateFloatAsState(level, spring(dampingRatio = 0.6f, stiffness = 300f), label = "swell")
-    Box(Modifier.size(180.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(180.dp)) {
-            val wave = waveLoop.value
-            val swell = swellState.value
-            val core = 46.dp.toPx()
-            if (!reduced) {
-                // Two rings, half a cycle apart, fading as they grow.
-                for (offset in listOf(0f, 0.5f)) {
-                    val t = (wave + offset) % 1f
-                    drawCircle(c.accent.copy(alpha = (1f - t) * 0.28f), radius = core + (size.minDimension / 2 - core) * t)
-                }
-            }
-            drawCircle(c.accentWarm.copy(alpha = 0.22f), radius = core + 26.dp.toPx() * swell)
-            if (busy && !reduced) {
-                val w = 4.dp.toPx()
-                val r = core + 10.dp.toPx()
-                drawArc(
-                    c.accentWarm, wave * 360f, 90f, false,
-                    topLeft = center.copy(x = center.x - r, y = center.y - r),
-                    size = androidx.compose.ui.geometry.Size(r * 2, r * 2),
-                    style = Stroke(w, cap = StrokeCap.Round),
-                )
-            }
-        }
-        val core = Modifier.size(92.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentWarm)))
-        Box(if (onClick != null) core.pressable(onClick = onClick) else core, contentAlignment = Alignment.Center) {
-            NixIconView(icon, c.onAccent, size = 36.dp, strokeWidth = 2.2f)
-        }
-    }
 }
 
 @Composable

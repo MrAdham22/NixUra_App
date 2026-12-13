@@ -971,7 +971,7 @@ object ArabicStrings : Strings() {
     override val voiceAllowMic: String = "اسمح بالميكروفون"
     override val voiceListening: String = "أستمع إليك…"
     override val voiceExample: String = "جرّب: «أريد أن أترك التدخين، وأشرب 5 أكواب ماء في اليوم، ولديّ اجتماع يوم الاثنين القادم الساعة 7 مساءً.»"
-    override val voiceTapToStop: String = "المس الزر حين تنتهي"
+    override val voiceTapToStop: String = "المس أي مكان لتنتهي"
     override val voiceUnderstanding: String = "أفهم ما قلته…"
     override val voiceUnderstandingHint: String = "أحدّد ما سأضيفه. يستغرق ذلك بضع ثوانٍ."
     override val voiceReviewTitle: String = "هذا ما فهمته"

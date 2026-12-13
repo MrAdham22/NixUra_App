@@ -949,7 +949,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val voiceAllowMic: String = "Allow microphone"
     open val voiceListening: String = "I'm listening…"
     open val voiceExample: String = "Try: “I want to stop smoking, drink 5 cups of water a day, and I have a meeting next Monday at 7 PM.”"
-    open val voiceTapToStop: String = "Tap the button when you're done"
+    open val voiceTapToStop: String = "Tap anywhere to finish"
     open val voiceUnderstanding: String = "Understanding…"
     open val voiceUnderstandingHint: String = "Working out what to add. This takes a few seconds."
     open val voiceReviewTitle: String = "Here's what I understood"

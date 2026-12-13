@@ -64,6 +64,11 @@ From the owner-approved Build tab critique (cards unchanged):
 - Water first pour: the stream starts wide at the top of the screen and narrows as it falls (gravity easing, 520 ms), with a soft glow and a light streak; a larger splash burst when it lands. Bubbles unchanged.
 - Verified: `:shared:testAndroidHostTest` and `:androidApp:assembleDebug` pass. On the emulator (English): drag reorder, order kept after an app restart (then put back), header, folding picks, hint, "How many days", water look and pour, strip on water and prayer pages, "Open" to the detail, discard prompt from system Back and the arrow, no prompt once the form is back to its start. **Not checked:** the owner's phone, Arabic/RTL on screen, light theme, TalkBack Move up/down, iOS (no Mac).
 
+## Voice note sheet: Dawn horizon (2026-12-13)
+
+- Owner picked concept A ("Dawn horizon") from five sets of animated proposals. `presentation/voice/DawnHorizon.kt` replaces the round mic (`MicOrb`, removed) in Listening, Understanding and Done: voice-driven hills, a sky that warms with the voice, the sun rising while understanding, a tick on the sun when done. Listening and understanding share one scene (`contentKey` "dawn"), so the sun rises in place. The whole scene stops the recording; the hint now reads "Tap anywhere to finish" (EN and AR).
+- Verified: `:androidApp:assembleDebug` passed; Listening and Understanding seen on the emulator (it has no microphone, so the hills stayed calm and the note failed as "couldn't hear anything"). **Not yet seen:** the hills moving with a real voice and the Done scene; both need a phone.
+
 ## README screenshots refreshed (2026-12-13)
 
 - `docs/screenshots`: 24 screens retaken on the Pixel 10 Pro emulator (version 1.3, clock set to 2:00 PM, status bar in demo mode), plus 7 new ones: `water-detail`, `rewards`, `reward-coins`, `reward-moment` (a real backdated habit's reward moment), `profile`, `guide`, `voice-note`. README gallery updated (new Rewards row; "Coach, voice and widgets"). `welcome`, `sign-in` and `widgets` are still the November pictures (taking them needs signing out or a home-screen widget setup).
