@@ -400,6 +400,7 @@ private fun TodayRow(habit: GoodHabitUi, onOpen: () -> Unit, onPlus: () -> Unit,
         lift = look.background,
         padding = PaddingValues(start = 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         shapeRadius = 18.dp,
+        scene = com.adhamelgendy.nixura.presentation.components.themeanim.rememberWorkoutLogScene(habit.theme, habit.todayCount, habit.totalTimesDone),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {

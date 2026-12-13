@@ -8,7 +8,7 @@ function X(x) { return x * CFG.S; }
 function Y(y) { return -(y - CFG.YC) * CFG.S; }
 function U(v) { return v * CFG.S; }
 var LOG_PATH = "C:/Users/Mega Store/AppData/Roaming/Cavalry/nixura_build_log.txt";
-var PREVIEW_DIR = "C:/Users/Mega Store/AppData/Local/Temp/claude/s/613280482518/scratchpad/cavalry";
+var PREVIEW_DIR = NX_ROOT + "previews/frames";   // git-ignored
 
 function trySet(id, obj) { try { api.set(id, obj); } catch (e) { log("set " + JSON.stringify(obj) + " " + e); } }
 
@@ -127,6 +127,24 @@ function starPath(r, inner) {
     pts.push([rr * Math.cos(a), rr * Math.sin(a)]);
   }
   return smoothPath(pts, 0.25);
+}
+
+// ---------- easing ----------
+function ease(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+function easeOut(t) { t = Math.max(0, Math.min(1, t)); return 1 - (1 - t) * (1 - t); }
+function easeIn(t) { t = Math.max(0, Math.min(1, t)); return t * t; }
+// Piecewise curve: list of [frame, value, easing to reach it].
+function curve(pts) {
+  return function (f) {
+    if (f <= pts[0][0]) return pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      if (f <= pts[i][0]) {
+        var a = pts[i - 1], b = pts[i], e = b[2] || ease;
+        return a[1] + (b[1] - a[1]) * e((f - a[0]) / (b[0] - a[0]));
+      }
+    }
+    return pts[pts.length - 1][1];
+  };
 }
 
 // ---------- keys ----------
