@@ -84,7 +84,11 @@ Taken on the Android app (Pixel 10 Pro emulator) on 2026-12-13 with demo data, v
     <td align="center" width="33%"><img src="docs/screenshots/widgets.png" width="240" alt="Android home-screen widgets: event countdown, quit counter with money saved, prayer with its five prayers, water" /><br /><sub><b>Android home-screen widgets</b></sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/voice-note.png" width="240" alt="Say it, and it's added" /><br /><sub><b>Say it, and it's added</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/voice-listening.png" width="240" alt="Voice note: your voice draws the hills while you talk" /><br /><sub><b>Say it: your voice draws the hills</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/voice-understanding.png" width="240" alt="Voice note: the sun rises while the AI understands" /><br /><sub><b>The sun rises while it understands</b></sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/voice-review.png" width="240" alt="Voice note: here's what I understood, check or fix each item, then add" /><br /><sub><b>Check it, fix it, add it</b></sub></td>
+  </tr>
+  <tr>
     <td align="center" width="33%"><img src="docs/screenshots/profile.png" width="240" alt="Profile and 30-day scores" /><br /><sub><b>Profile and 30-day scores</b></sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/guide.png" width="240" alt="How NixUra works (in-app guide)" /><br /><sub><b>How NixUra works (in-app guide)</b></sub></td>
   </tr>
