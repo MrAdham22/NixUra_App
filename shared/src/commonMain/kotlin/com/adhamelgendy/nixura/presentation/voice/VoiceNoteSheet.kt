@@ -6,11 +6,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -18,9 +15,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import com.adhamelgendy.nixura.presentation.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,9 +37,7 @@ import com.adhamelgendy.nixura.domain.model.EventCategory
 import com.adhamelgendy.nixura.domain.time.CivilCalendar
 import com.adhamelgendy.nixura.presentation.components.NixButton
 import com.adhamelgendy.nixura.presentation.components.NixButtonStyle
-import com.adhamelgendy.nixura.presentation.components.NixCard
 import com.adhamelgendy.nixura.presentation.components.NixIcon
-import com.adhamelgendy.nixura.presentation.components.NixIconButton
 import com.adhamelgendy.nixura.presentation.components.NixIconView
 import com.adhamelgendy.nixura.presentation.components.NixSheet
 import com.adhamelgendy.nixura.presentation.components.pressable
@@ -93,11 +86,11 @@ fun VoiceNoteHost(navigator: Navigator) {
         AnimatedContent(
             targetState = stage,
             // The edit form fades in over the list like a new step.
-            // Listening and understanding share one dawn scene, so the sun rises in place.
+            // Listening, understanding, review and the result share one dawn scene, so the sun rises in place.
             contentKey = {
                 when {
-                    it is VoiceStage.Recording || it == VoiceStage.Understanding -> "dawn"
                     it is VoiceStage.Review && it.editing != null -> "edit"
+                    it is VoiceStage.Recording || it == VoiceStage.Understanding || it is VoiceStage.Review || it is VoiceStage.Done -> "dawn"
                     else -> it::class
                 }
             },
@@ -105,7 +98,8 @@ fun VoiceNoteHost(navigator: Navigator) {
             label = "voice",
         ) { current ->
             // The dawn stages fill the whole sheet; the others get the usual handle and padding.
-            val dawn = current is VoiceStage.Recording || current == VoiceStage.Understanding || current is VoiceStage.Done
+            val dawn = current is VoiceStage.Recording || current == VoiceStage.Understanding || current is VoiceStage.Done ||
+                (current is VoiceStage.Review && current.editing == null)
             Column(
                 if (dawn) Modifier.fillMaxWidth() else Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 22.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -192,74 +186,39 @@ private fun Message(icon: NixIcon, title: String, body: String, action: String, 
 
 @Composable
 private fun ReviewList(review: VoiceStage.Review, vm: VoiceNoteViewModel, s: Strings) {
-    val c = Nix.colors
     val editing = review.editing?.let { review.items.getOrNull(it) }
     if (editing != null) {
         VoiceItemEditor(editing.action, vm::problemOf, vm::onSaveEdit, vm::onCancelEdit, s)
         return
     }
-    Text(if (review.transcript.isBlank()) s.voiceSuggestTitle else s.voiceReviewTitle, style = NixType.Heading, color = c.textPrimary)
-    if (review.transcript.isNotBlank()) {
-        Spacer(Modifier.height(8.dp))
-        Text("“${review.transcript}”", style = NixType.Small, color = c.textMuted, textAlign = TextAlign.Center, maxLines = 4)
-    }
-    Spacer(Modifier.height(14.dp))
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // The proposal's review: the title, the items as cards under the hills, and the add button.
+    val chosen = review.items.count { it.checked }
+    DawnHorizon(
+        mode = DawnMode.Review,
+        level = 0f,
+        title = if (review.transcript.isBlank()) s.voiceSuggestTitle else s.voiceReviewTitle,
+        subtitle = s.voiceReviewSubtitle,
+        height = 400.dp,
+    ) {
         review.items.forEachIndexed { index, item ->
-            val (icon, kind, title, detail, reminder) = describe(item.action, s)
-            NixCard(
-                Modifier.fillMaxWidth(),
-                onClick = { vm.onToggle(index) },
-                color = if (item.checked) c.accent.copy(alpha = 0.10f) else c.surfaceRaised.copy(alpha = 0.5f),
-                borderColor = if (item.checked) c.accent.copy(alpha = 0.45f) else c.border,
-                padding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
-                shapeRadius = 18.dp,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(c.accent.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        NixIconView(icon, c.accent, size = 20.dp)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(kind.uppercase(), style = NixType.Eyebrow, color = c.accentWarm)
-                        Text(title, style = NixType.BodyStrong, color = if (item.checked) c.textPrimary else c.textMuted)
-                        Text(detail, style = NixType.Small, color = c.textSecondary)
-                        if (reminder != null) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                NixIconView(NixIcon.Bell, c.accent, size = 13.dp)
-                                Spacer(Modifier.width(4.dp))
-                                Text(reminder, style = NixType.Small, color = c.textSecondary)
-                            }
-                        }
-                        if (item.problem != null) {
-                            Text(s.voiceNeedsFix, style = NixType.SmallStrong, color = c.accentWarm)
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    NixIconButton(
-                        NixIcon.Pencil,
-                        { vm.onEdit(index) },
-                        Modifier.semantics { contentDescription = s.voiceEditItem },
-                        tint = c.textSecondary,
-                        background = c.surfaceRaised,
-                        size = 34.dp,
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Box(
-                        Modifier.size(26.dp).clip(CircleShape).background(if (item.checked) c.accent else c.surfaceRaised),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (item.checked) NixIconView(NixIcon.Tick, c.onAccent, size = 16.dp, strokeWidth = 2.4f)
-                    }
-                }
+            val d = describe(item.action, s)
+            DawnAppear(index) {
+                DawnReviewChip(
+                    text = "${d.kind}: ${d.title}",
+                    detail = if (item.action is CoachAction.Quit) d.reminder else listOfNotNull(d.detail, d.reminder).joinToString(" · "),
+                    checked = item.checked,
+                    problem = if (item.problem != null) s.voiceNeedsFix else null,
+                    openLabel = s.voiceEditItem,
+                    onOpen = { vm.onEdit(index) },
+                    onToggle = { vm.onToggle(index) },
+                )
             }
         }
+        Spacer(Modifier.height(6.dp))
+        DawnAppear(review.items.size) {
+            NixButton(s.voiceAdd(chosen), vm::onConfirm, Modifier.fillMaxWidth(), icon = NixIcon.Plus, enabled = chosen > 0, loading = review.adding)
+        }
     }
-    Spacer(Modifier.height(16.dp))
-    val chosen = review.items.count { it.checked }
-    NixButton(s.voiceAdd(chosen), vm::onConfirm, Modifier.fillMaxWidth(), icon = NixIcon.Plus, enabled = chosen > 0, loading = review.adding)
-    Spacer(Modifier.height(6.dp))
-    Text(s.voiceReviewHint, style = NixType.Small, color = c.textMuted, textAlign = TextAlign.Center)
 }
 
 private data class ActionText(val icon: NixIcon, val kind: String, val title: String, val detail: String, val reminder: String? = null)

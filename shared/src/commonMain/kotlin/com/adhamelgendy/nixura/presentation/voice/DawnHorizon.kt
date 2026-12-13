@@ -1,6 +1,14 @@
 package com.adhamelgendy.nixura.presentation.voice
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.adhamelgendy.nixura.presentation.components.NixIcon
+import com.adhamelgendy.nixura.presentation.components.NixIconView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -64,8 +72,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 import kotlinx.coroutines.launch
 
-/** What the dawn scene is showing: the user talking, the AI working, or the result. */
-enum class DawnMode { Listening, Understanding, Done }
+/** What the dawn scene is showing: the user talking, the AI working, the items to confirm, or the result. */
+enum class DawnMode { Listening, Understanding, Review, Done }
 
 /**
  * The voice note's "Dawn horizon": the user's voice draws a line of hills, and the louder they speak
@@ -101,19 +109,29 @@ fun DawnHorizon(
         when (mode) {
             DawnMode.Listening -> 0f
             DawnMode.Understanding -> 0.72f
+            DawnMode.Review -> 0.86f
             DawnMode.Done -> 1f
         },
         tween(if (reduced) 0 else 1_400, easing = FastOutSlowInEasing),
         label = "warm",
     )
     // The sun's height above the horizon, in the prototype's units: below 0 it is hidden behind the hills.
-    val sun = remember { Animatable(if (mode == DawnMode.Done) DONE_START else SUN_HIDDEN) }
+    val sun = remember {
+        Animatable(
+            when (mode) {
+                DawnMode.Done -> DONE_START
+                DawnMode.Review -> SUN_RISEN
+                else -> SUN_HIDDEN
+            },
+        )
+    }
     val tick = remember { Animatable(0f) }
     LaunchedEffect(mode) {
         when (mode) {
             DawnMode.Listening -> { sun.snapTo(SUN_HIDDEN); tick.snapTo(0f) }
             // It comes up slowly out of the hills, its glow growing with it, then settles high.
-            DawnMode.Understanding -> if (reduced) sun.snapTo(SUN_RISEN) else sun.animateTo(SUN_RISEN, tween(2_600, easing = RiseEasing))
+            DawnMode.Understanding, DawnMode.Review ->
+                if (reduced) sun.snapTo(SUN_RISEN) else sun.animateTo(SUN_RISEN, tween(2_600, easing = RiseEasing))
             DawnMode.Done -> if (reduced) { sun.snapTo(DONE_END); tick.snapTo(1f) } else {
                 // The sun keeps climbing while the tick draws, as in the proposal.
                 launch { sun.animateTo(DONE_END, tween(1_500, easing = RiseEasing)) }
@@ -125,16 +143,18 @@ fun DawnHorizon(
     val stars = remember { scatterStars() }
     val ridge = remember { Path() }
     val ground = remember { Path() }
+    // A new height glides the horizon to its new place instead of jumping.
+    val sceneHeight by animateDpAsState(height, tween(if (reduced) 0 else 650, easing = FastOutSlowInEasing), label = "sceneHeight")
     val navBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tap = if (onTap != null) {
         Modifier.clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClickLabel = tapLabel, onClick = onTap)
     } else Modifier
 
-    Box(modifier.fillMaxWidth().heightIn(min = height + navBar).then(tap)) {
+    Box(modifier.fillMaxWidth().heightIn(min = sceneHeight + navBar).then(tap)) {
         Canvas(Modifier.matchParentSize()) {
             val t = if (reduced) 0f else clock.value
             val warm = max(warmBase, voice * 0.6f)
-            drawDawn(height.toPx() * HORIZON, t, warm, voice, sun.value, tick.value, mode, stars, ridge, ground)
+            drawDawn(sceneHeight.toPx() * HORIZON, t, warm, voice, sun.value, tick.value, mode, stars, ridge, ground)
         }
         // The sheet's handle, drawn on the sky.
         Box(Modifier.align(Alignment.TopCenter).padding(top = 14.dp).size(32.dp, 4.dp).clip(CircleShape).background(INK.copy(alpha = 0.3f)))
@@ -147,17 +167,21 @@ fun DawnHorizon(
                 Text(it, style = NixType.Small, color = INK_MUTED, textAlign = TextAlign.Center)
             }
         }
-        if (footer != null) {
-            Column(
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(top = height * HORIZON + 26.dp)
-                    .navigationBarsPadding()
-                    .padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                content = footer,
-            )
+        // Each mode keeps its own footer, so the review cards fade out as the result cards come in.
+        AnimatedContent(
+            mode to footer,
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(top = sceneHeight * HORIZON + 26.dp),
+            transitionSpec = { fadeIn(tween(260, delayMillis = 120)) togetherWith fadeOut(tween(180)) },
+            contentKey = { it.first },
+            label = "dawnFooter",
+        ) { (_, content) ->
+            if (content != null) {
+                Column(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = content,
+                )
+            }
         }
     }
 }
@@ -195,6 +219,62 @@ fun DawnChip(text: String) {
             .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         Text(text, style = NixType.Body, color = INK, maxLines = 1)
+    }
+}
+
+/**
+ * One item to confirm under the hills, in the result card's style: "Quit: Smoking", with the date or
+ * the count under it when it matters. Tapping it opens [onOpen] (fix it); the round check keeps it in or
+ * leaves it out. A left-out item dims; one that needs a fix gets an orange edge and [problem].
+ */
+@Composable
+fun DawnReviewChip(
+    text: String,
+    detail: String?,
+    checked: Boolean,
+    problem: String?,
+    openLabel: String,
+    onOpen: () -> Unit,
+    onToggle: () -> Unit,
+) {
+    val shape = RoundedCornerShape(14.dp)
+    val dim by animateFloatAsState(if (checked) 1f else 0.5f, tween(200), label = "chipDim")
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .graphicsLayer { alpha = dim }
+            .clip(shape)
+            .background(CHIP)
+            .border(1.dp, if (problem != null) NixUraPalette.Orange.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.12f), shape)
+            .clickable(onClickLabel = openLabel, onClick = onOpen)
+            .padding(start = 20.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+            Text(text, style = NixType.Body, color = INK, maxLines = 1)
+            if (detail != null) Text(detail, style = NixType.Small, color = INK_MUTED, maxLines = 2)
+            if (problem != null) Text(problem, style = NixType.SmallStrong, color = NixUraPalette.Orange)
+        }
+        Spacer(Modifier.width(8.dp))
+        Box(
+            Modifier
+                .size(44.dp)
+                .semantics { contentDescription = text }
+                .toggleable(checked, remember { MutableInteractionSource() }, indication = null, role = Role.Checkbox) { onToggle() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(if (checked) NixUraPalette.Orange else Color.Transparent)
+                    .border(1.5.dp, if (checked) NixUraPalette.Orange else INK.copy(alpha = 0.4f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (checked) NixIconView(NixIcon.Tick, NixUraPalette.Navy, size = 15.dp, strokeWidth = 2.6f)
+            }
+        }
     }
 }
 

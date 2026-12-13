@@ -954,7 +954,7 @@ open class Strings : HabitReminderCopy, LockScreenCopy, TodayCopy, NotificationC
     open val voiceUnderstandingHint: String = "Working out what to add. This takes a few seconds."
     open val voiceReviewTitle: String = "Here's what I understood"
     open val voiceSuggestTitle: String = "Add these for you?"
-    open val voiceReviewHint: String = "Tap an item to leave it out, or the pencil to fix it. Nothing is added until you confirm."
+    open val voiceReviewSubtitle: String = "Tap one to change it"
     open val voiceEditItem: String = "Fix this item"
     open val voiceEditTitle: String = "Fix what I got wrong"
     open val voiceEditHint: String = "Change anything I misheard. Nothing is added until you confirm the list."

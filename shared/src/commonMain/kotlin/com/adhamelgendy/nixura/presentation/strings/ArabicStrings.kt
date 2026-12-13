@@ -976,7 +976,7 @@ object ArabicStrings : Strings() {
     override val voiceUnderstandingHint: String = "أحدّد ما سأضيفه. يستغرق ذلك بضع ثوانٍ."
     override val voiceReviewTitle: String = "هذا ما فهمته"
     override val voiceSuggestTitle: String = "أضيف هذه لك؟"
-    override val voiceReviewHint: String = "المس عنصرًا لتستبعده، أو القلم لتصحّحه. لن يُضاف شيء حتى تؤكّد."
+    override val voiceReviewSubtitle: String = "المس أيًّا منها لتغيّره"
     override val voiceEditItem: String = "صحّح هذا العنصر"
     override val voiceEditTitle: String = "صحّح ما أخطأت فيه"
     override val voiceEditHint: String = "غيّر أي شيء أسأت سماعه. لن يُضاف شيء حتى تؤكّد القائمة."
