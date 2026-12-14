@@ -388,6 +388,12 @@ private fun DrawScope.ring(color: Color, progress: Float, width: Float, inset: F
 /** One line per good habit: it fills with green as you tap +, like its full card. */
 @Composable
 private fun TodayRow(habit: GoodHabitUi, onOpen: () -> Unit, onPlus: () -> Unit, onLongClick: () -> Unit) {
+    // Its fill loops (water wave, prayer art): held still while the row is scrolled out of view.
+    com.adhamelgendy.nixura.presentation.components.OnScreenGate { TodayRowBody(habit, onOpen, onPlus, onLongClick) }
+}
+
+@Composable
+private fun TodayRowBody(habit: GoodHabitUi, onOpen: () -> Unit, onPlus: () -> Unit, onLongClick: () -> Unit) {
     val s = LocalStrings.current
     val look = rememberGoodFill(habit.progressCount, habit.progressTarget, habit.fillStyle)
     val pulse = rememberCompletionPulse(habit.goalReached)

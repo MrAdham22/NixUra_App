@@ -2,6 +2,13 @@
 
 
 
+## Resting pages draw a quarter of the frames (2026-12-14)
+
+- **Owner report:** the app felt heavy on the phone. Measured on the owner's Oppo (120 Hz, debug build), nobody touching it: Home ~72 frames a second and 110 to 129% CPU, Build ~71, Quit ~41, Events ~32, the Coach chat 12 (sky twinkle only).
+- **Causes:** (1) a looping card kept looping when scrolled out of view: only whole tab pages paused, so a half-full water card below the fold redrew the window 60 times a second; (2) ambient loops stepped 60 times a second; (3) the sky twinkle stepped 12 times a second on its own timer, on frames of its own. Quit and Events had no loops: their extra frames were a meteor in the sample (1.1 s at full rate every 9 to 20 s, kept as is: a fast streak needs the full rate).
+- **Fix:** `OnScreenGate` (`components/AnimationGate.kt`, `Modifier.onVisibilityChanged`) wraps `GoodHabitCard`, `EventCard` and Home's `TodayRow`, so their loops run only while any sliver is in view (it starts as hidden: the callback only reports changes, so a card that starts out of view never heard "false" when it started as visible). `AMBIENT_FRAME_MILLIS` 16 -> 33 ms (30 steps a second). The twinkle now sleeps to the next step on the frame clock, every 3 ambient steps (99 ms, about 10 a second), so it lands on frames the loops draw anyway.
+- **Measured, owner's phone, idle 10 s, before -> after:** Home 708 to 725 -> 119 to 221 frames (CPU mostly 32 to 53%); Build ~710 -> 111 to 232. Pixel 9 emulator on the host GPU (60 Hz; the default SwiftShader emulator renders in software and cannot measure this): Home with the water row out of view 578 to 587 -> 120 to 174; with it in view 603 -> 372, and the wave still moves.
+- **Verification:** `:shared:testAndroidHostTest` 1077 tests, 0 failures; `installDebug` on the emulator and the phone (compiled for speed). Not looked at: the water wave and prayer art at 30 steps on the phone by eye (owner to judge), the event glow, Arabic/RTL; iOS not built (`onVisibilityChanged` is common Compose UI; unverified there).
 ## Add-habit form: cards show the theme animation, "morning walk" gets its theme (2026-12-14)
 
 - **Owner feedback (phone):** the cards on the New good habit form showed the stars behind them but hid the theme animation (footprints, pages); and "walk" got the walk theme while "morning walk" did not.
