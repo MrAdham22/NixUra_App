@@ -654,6 +654,20 @@ fun GoodHabitCard(
     modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
+    // Its fill loops (water wave, prayer art): held still while the card is scrolled out of view.
+    OnScreenGate(modifier) { GoodHabitCardBody(habit, todayIndex, onClick, onPlus, onMinus, Modifier, onLongClick) }
+}
+
+@Composable
+private fun GoodHabitCardBody(
+    habit: GoodHabitUi,
+    todayIndex: Long,
+    onClick: () -> Unit,
+    onPlus: () -> Unit,
+    onMinus: () -> Unit,
+    modifier: Modifier,
+    onLongClick: (() -> Unit)?,
+) {
     val s = LocalStrings.current
     val c = Nix.colors
     val look = rememberGoodFill(habit.progressCount, habit.progressTarget, habit.fillStyle)
@@ -801,6 +815,21 @@ fun EventCard(
     byThen: String? = null,
     /** The form's live preview: shown, muted, while the name is still empty. */
     placeholderTitle: String? = null,
+) {
+    // Its glow breathes on the last day: held still while the card is scrolled out of view.
+    OnScreenGate(modifier) { EventCardBody(event, nowMillis, dateText, onClick, Modifier, onLongClick, byThen, placeholderTitle) }
+}
+
+@Composable
+private fun EventCardBody(
+    event: Event,
+    nowMillis: Long,
+    dateText: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier,
+    onLongClick: (() -> Unit)?,
+    byThen: String?,
+    placeholderTitle: String?,
 ) {
     val s = LocalStrings.current
     val c = Nix.colors

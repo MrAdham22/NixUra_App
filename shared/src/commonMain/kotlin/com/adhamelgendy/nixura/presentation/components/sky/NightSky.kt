@@ -225,8 +225,8 @@ class NightSkyState internal constructor() {
     internal companion object {
         const val SETTLE_MILLIS = 500
         const val FADE_MILLIS = 600
-        /** 12 steps a second: the slowest twinkle still breathes smoothly, and the app draws fewer frames at rest. */
-        const val TWINKLE_STEP_MILLIS = 83L
+        /** About 10 steps a second, three ambient-loop steps, so twinkles and loops share frames; the slowest twinkle still breathes smoothly. */
+        const val TWINKLE_STEP_MILLIS = 3 * com.adhamelgendy.nixura.presentation.components.AMBIENT_FRAME_MILLIS
     }
 }
 
@@ -324,11 +324,16 @@ private fun SkyLayers(state: NightSkyState) {
             state.frostStarsExtra = e
         }
     }
-    // Twinkles: a slow step (12 a second), not every frame.
+    // Twinkles: a slow step (about 10 a second), not every frame. It sleeps until the next step on the frame clock and
+    // lands on a frame where the ambient loops step too (a step is a whole number of theirs), so with a water or prayer
+    // card on screen it adds no frames of its own (a free-running 12-a-second step added about 12 a second).
     LaunchedEffect(ambient) {
-        while (ambient) {
-            delay(NightSkyState.TWINKLE_STEP_MILLIS)
-            state.timeMillis += NightSkyState.TWINKLE_STEP_MILLIS
+        if (!ambient) return@LaunchedEffect
+        val step = NightSkyState.TWINKLE_STEP_MILLIS
+        while (true) {
+            val now = withFrameMillis { it }
+            delay(step - now % step)
+            withFrameMillis { state.timeMillis += step }
         }
     }
     // Meteors: one now and then, somewhere on screen, on every screen with the sky (owner, 2026-12-04).
