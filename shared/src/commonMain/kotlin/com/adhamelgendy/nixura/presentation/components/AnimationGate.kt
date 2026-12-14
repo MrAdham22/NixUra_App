@@ -9,6 +9,11 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.MotionDurationScale
@@ -31,6 +36,26 @@ fun AnimationsWhileVisible(content: @Composable () -> Unit) {
     val visible = state.isAtLeast(Lifecycle.State.STARTED)
     CompositionLocalProvider(LocalAnimationsRunning provides (LocalAnimationsRunning.current && visible), content = content)
 }
+
+/**
+ * Lets the looping animations in [content] run only while some of it is on screen. A card scrolled out of view (below
+ * the fold, above the header) otherwise keeps redrawing the whole window for nobody: a half-full water card made a
+ * resting page draw about 60 frames a second. Wrap a card whose look loops (good-habit fill, prayer art, event glow);
+ * [modifier] goes on the wrapper, so pass the card's own modifier here.
+ */
+@Composable
+fun OnScreenGate(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    // Starts hidden: the callback reports changes from "not visible", so a card that starts out of view never hears
+    // "false" (starting at true kept every card below the fold looping). A card in view hears "true" on its first layout.
+    var onScreen by remember { mutableStateOf(false) }
+    val parent = LocalAnimationsRunning.current
+    Box(modifier.onVisibilityChanged(minFractionVisible = ON_SCREEN_FRACTION) { onScreen = it }) {
+        CompositionLocalProvider(LocalAnimationsRunning provides (parent && onScreen), content = content)
+    }
+}
+
+/** Any sliver in view counts: a loop at the screen's edge must already be moving when it scrolls in. */
+private const val ON_SCREEN_FRACTION = 0.01f
 
 /**
  * A value looping between [from] and [to], like `rememberInfiniteTransition().animateFloat(from, to,
@@ -66,9 +91,10 @@ fun rememberLoop(
                 // A long gap (the frame clock paused) must not jump the loop ahead.
                 if (last >= 0) elapsed[0] += ((now - last).coerceAtMost(MAX_FRAME_STEP_MILLIS) / scale).toLong()
                 last = now
-                // Ambient loops move at up to 60 steps a second, on one shared clock so they all step on the same
-                // frames: on a 120 Hz screen that halves their redraws, and a slow drift looks the same. Touch
-                // feedback and screen changes are not loops and keep the screen's full rate.
+                // Ambient loops move at up to 30 steps a second, on one shared clock so they all step on the same
+                // frames (the sky's twinkle too): on a 120 Hz screen a resting page draws a quarter of the frames,
+                // and a slow drift looks the same. Touch feedback and screen changes are not loops and keep the
+                // screen's full rate.
                 val slot = now / AMBIENT_FRAME_MILLIS
                 if (slot != lastSlot) {
                     lastSlot = slot
@@ -82,8 +108,8 @@ fun rememberLoop(
 
 private const val MAX_FRAME_STEP_MILLIS = 100L
 
-/** One step of an ambient loop: 16 ms, about 60 a second. */
-const val AMBIENT_FRAME_MILLIS = 16L
+/** One step of an ambient loop: 33 ms, about 30 a second (was 16 ms, owner's phone check 2026-12-14). */
+const val AMBIENT_FRAME_MILLIS = 33L
 
 /** Where a looping tween is after a play time, before easing. */
 object LoopMath {
