@@ -21,10 +21,23 @@ class HabitThemeDetectorTest {
     fun walk() = assertTheme(HabitTheme.WALK, "walk", "walking 30 min", "مشي", "المشي")
 
     @Test
+    fun walkInsideLongerNames() = assertTheme(
+        HabitTheme.WALK,
+        "morning walk", "Morning Walk", "evening walk", "daily walk", "go for a walk", "nature walk", "brisk walk",
+        "walk 30 minutes", "10k steps", "مشي الصباح", "مشي يومي",
+    )
+
+    @Test
     fun workout() = assertTheme(HabitTheme.WORKOUT, "workout", "gym", "exercise", "تمرين", "جيم")
 
     @Test
+    fun workoutInsideLongerNames() = assertTheme(HabitTheme.WORKOUT, "morning workout", "evening gym", "home workout", "رياضه الصباح")
+
+    @Test
     fun reading() = assertTheme(HabitTheme.READING, "read", "reading", "read 10 pages", "قراءة", "القراءة")
+
+    @Test
+    fun readingInsideLongerNames() = assertTheme(HabitTheme.READING, "read before bed", "morning reading", "read a book")
 
     @Test
     fun sleep() = assertTheme(HabitTheme.SLEEP, "sleep early", "sleep 8 hours", "نوم", "النوم بدري")

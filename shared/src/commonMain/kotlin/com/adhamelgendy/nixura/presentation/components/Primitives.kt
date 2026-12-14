@@ -62,6 +62,8 @@ import com.adhamelgendy.nixura.presentation.components.sky.FROST_PAINT_ALPHA
 import com.adhamelgendy.nixura.presentation.components.sky.FrostedBackdrop
 import com.adhamelgendy.nixura.presentation.components.sky.frostRim
 import com.adhamelgendy.nixura.presentation.components.sky.LocalNightSky
+import com.adhamelgendy.nixura.presentation.components.sky.LocalFrostBehind
+import com.adhamelgendy.nixura.presentation.components.sky.CardLensBlur
 import androidx.compose.ui.graphics.graphicsLayer
 import com.adhamelgendy.nixura.presentation.theme.NixType
 
@@ -97,7 +99,7 @@ fun NixCard(
                 .clip(shape)
                 .then(if (borderColor == Nix.colors.border) Modifier.frostRim(shape) else Modifier.border(1.dp, borderColor, shape)),
         ) {
-            FrostedBackdrop(shape, color, Modifier.matchParentSize())
+            FrostedBackdrop(shape, color, Modifier.matchParentSize(), behind = LocalFrostBehind.current, lensBlur = CardLensBlur)
             if (paint != null) Spacer(Modifier.matchParentSize().graphicsLayer { alpha = FROST_PAINT_ALPHA; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha }.then(paint))
             Column(Modifier.padding(padding), content = content)
             if (scene != null) Spacer(Modifier.matchParentSize().then(scene))
