@@ -309,12 +309,16 @@ test('Gemma is asked without JSON mode, on the Gemini key', async () => {
   let sent: any;
   let url = '';
   const http = (async (u: string, o: any) => { url = u; sent = JSON.parse(o.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"reply":"hi"}' }] } }] })); }) as unknown as typeof fetch;
-  const p = gemini('K', 'gemma-4-26b-a4b-it', http, { name: 'gemma', jsonMode: false, audio: false });
+  const p = gemini('K', 'gemma-4-26b-a4b-it', http, { name: 'gemma', jsonMode: false, audio: false, thinking: false });
   assert.equal(await p.chat({ system: 's', turns: [{ role: 'user', text: 'x' }], maxTokens: 10, temperature: 0.5, timeoutMs: 1000 }), '{"reply":"hi"}');
   assert.equal(p.name, 'gemma');
   assert.ok(url.endsWith('/models/gemma-4-26b-a4b-it:generateContent'));
   assert.equal(sent.generationConfig.responseMimeType, undefined);
+  assert.deepEqual(sent.generationConfig.thinkingConfig, { thinkingLevel: 'MINIMAL' }, 'Gemma 4 thinks unless told not to');
   assert.deepEqual(sent.systemInstruction, { parts: [{ text: 's' }] });
+  await gemini('K', 'gemini-flash-lite-latest', http).chat({ system: 's', turns: [{ role: 'user', text: 'x' }], maxTokens: 10, temperature: 0.5, timeoutMs: 1000 });
+  assert.equal(sent.generationConfig.thinkingConfig, undefined, 'Gemini gets the request as before');
+  assert.equal(sent.generationConfig.responseMimeType, 'application/json');
 });
 
 test('voice notes use only the voice services, so they leave chat\'s quota alone', async () => {

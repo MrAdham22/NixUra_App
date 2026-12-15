@@ -20,8 +20,8 @@
     // Chat and voice notes each get their own order, so voice notes no longer use up chat's free quota.
     // Chat starts on Gemma (same Gemini key, about 14,400 free requests a day) and Workers AI.
     "AI_CHAT_CHAIN": "gemma,cloudflare,groq,openrouter,gemini",
-    // Voice: Gemini Flash-Lite listens first; else Groq or Workers AI Whisper writes it down and Groq, Gemma or Workers AI picks the actions.
-    "AI_VOICE_CHAIN": "gemini,groq,gemma,cloudflare",
+    // Voice: Gemini Flash-Lite listens first; else Groq or Workers AI Whisper writes it down and Groq, Workers AI or Gemma picks the actions (Workers AI before Gemma: it answered faster in the first test).
+    "AI_VOICE_CHAIN": "gemini,groq,cloudflare,gemma",
     "GEMMA_MODEL": "gemma-4-26b-a4b-it",
     // Per signed-in user, per UTC day.
     "AI_CHAT_PER_DAY": "10",

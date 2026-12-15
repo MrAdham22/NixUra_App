@@ -57,7 +57,7 @@ export function buildProviders(env: Env, chain: string = env.AI_CHAIN): Provider
   const make: Record<string, () => Provider | null> = {
     gemini: () => (env.GEMINI_API_KEY ? gemini(env.GEMINI_API_KEY, env.GEMINI_MODEL) : null),
     // Same key as Gemini, separate (and much larger) free daily quota. Text only.
-    gemma: () => (env.GEMINI_API_KEY && env.GEMMA_MODEL ? gemini(env.GEMINI_API_KEY, env.GEMMA_MODEL, undefined, { name: 'gemma', jsonMode: false, audio: false }) : null),
+    gemma: () => (env.GEMINI_API_KEY && env.GEMMA_MODEL ? gemini(env.GEMINI_API_KEY, env.GEMMA_MODEL, undefined, { name: 'gemma', jsonMode: false, audio: false, thinking: false }) : null),
     groq: () => (env.GROQ_API_KEY ? openAiCompatible('groq', 'https://api.groq.com/openai/v1', env.GROQ_API_KEY, env.GROQ_MODEL, { whisperModel: env.GROQ_WHISPER_MODEL, jsonMode: false }) : null),
     cloudflare: () => (env.AI ? workersAi(env.AI, env.CF_MODEL, env.CF_WHISPER_MODEL, { thinking: env.CF_THINKING === 'off' ? false : undefined }) : null),
     mistral: () => (env.MISTRAL_API_KEY ? openAiCompatible('mistral', 'https://api.mistral.ai/v1', env.MISTRAL_API_KEY, env.MISTRAL_MODEL) : null),

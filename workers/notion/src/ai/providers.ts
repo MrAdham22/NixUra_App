@@ -68,12 +68,14 @@ function need(provider: string, text: unknown): string {
 /**
  * Google AI Studio (one key for Gemini and Gemma). Gemini takes audio directly. Gemma has its own, much larger free
  * daily quota on the same key, but no audio and no JSON mode, so it is made with { name: 'gemma', jsonMode: false, audio: false }.
+ * Gemma 4 also thinks before every answer unless asked not to: [thinking]: false sends thinkingLevel MINIMAL, which
+ * is zero thought tokens (includeThoughts: false is ignored on Gemma 4). The coach's short replies don't need it.
  */
 export function gemini(
   apiKey: string,
   model: string,
   http: Fetch = (i, o) => fetch(i, o),
-  opts: { name?: string; jsonMode?: boolean; audio?: boolean } = {},
+  opts: { name?: string; jsonMode?: boolean; audio?: boolean; thinking?: boolean } = {},
 ): Provider {
   const name = opts.name ?? 'gemini';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
@@ -89,6 +91,7 @@ export function gemini(
           ...(opts.jsonMode === false ? {} : { responseMimeType: 'application/json' }),
           maxOutputTokens: req.maxTokens * 3,
           temperature: req.temperature,
+          ...(opts.thinking === false ? { thinkingConfig: { thinkingLevel: 'MINIMAL' } } : {}),
         },
       }, req.timeoutMs);
       return read(json);
