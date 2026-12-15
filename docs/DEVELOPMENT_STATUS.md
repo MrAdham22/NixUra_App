@@ -2,6 +2,13 @@
 
 
 
+## Coach replies written in live (2026-12-15, branch `claude/coach-typing-reveal`)
+
+- **Owner request:** coach replies should not appear all at once but as if written live. Chosen: an in-app animation (the full reply still arrives at once from the Worker; true streaming was not chosen).
+- **Change:** `CoachUiState.revealAfterId` (set in `onSend` to the newest message id on screen; reset on new chat, open chat, and deleting the open chat; raised by `onRevealed`). `CoachScreen` reveals coach replies above it word by word: `wordEnds` + `revealMillis` (40 ms a word, 0.3 to 1.6 s), words not yet shown drawn `Color.Transparent` so the bubble keeps its final size and screen readers get the whole text. Tap shows it whole; progress cards appear after the text; `rememberReducedMotion()` shows it at once. No new strings.
+- **Verification:** `CoachRevealTest` 3/3; full `:shared:testAndroidHostTest` run 1083 tests with only the new test's own expectations wrong at first (fixed, re-run 3/3); `:androidApp:assembleDebug` and `:androidApp:assembleRelease` OK. A separate checker (proven first on a planted copy) found one bug: a reply cut short by the next send stayed half see-through; fixed (a reveal that stops animating shows whole) and re-checked clean. Release build (R8) installed on the owner's phone and confirmed by the owner. Not looked at: Arabic/RTL on the phone. iOS not built (common Compose code only; unverified there).
+- **Phone signing note:** the phone's app is a release build signed with the debug key; `assembleRelease` now signs with the Play upload key (`~/.gradle/gradle.properties`), which Android refuses as an update. To keep the phone's data, the release APK was re-signed with the debug key (`apksigner`) before `adb install -r`.
+
 ## Resting pages draw a quarter of the frames (2026-12-14)
 
 - **Owner report:** the app felt heavy on the phone. Measured on the owner's Oppo (120 Hz, debug build), nobody touching it: Home ~72 frames a second and 110 to 129% CPU, Build ~71, Quit ~41, Events ~32, the Coach chat 12 (sky twinkle only).

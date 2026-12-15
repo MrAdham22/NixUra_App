@@ -57,6 +57,11 @@ data class CoachUiState(
     val pendingActions: List<CoachAction> = emptyList(),
     /** Data of the progress cards, by key (see [CoachMessage.visuals]). */
     val visuals: Map<String, CoachVisual> = emptyMap(),
+    /**
+     * Coach replies with an id above this one just arrived and are shown word by word, as if written now; null when
+     * none is new (a chat opened from history shows at once).
+     */
+    val revealAfterId: Long? = null,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -121,27 +126,34 @@ class CoachViewModel(
     }
 
     fun onNewChat() {
+        transient.update { it.copy(revealAfterId = null) }
         viewModelScope.launch { activeChat.value = ensureGreeting.newChat() }
     }
 
     fun onOpenChat(id: Long) {
         // Another chat may be about another habit: it is read from that chat once its messages load.
         selectedHabitId = null
+        transient.update { it.copy(revealAfterId = null) }
         activeChat.value = id
     }
 
     fun onDeleteChat(id: Long) {
         viewModelScope.launch {
             deleteChat(id).onFailure { e -> transient.update { it.copy(errorMessage = e.message) } }
-            if (activeChat.value == id) activeChat.value = ensureGreeting()
+            if (activeChat.value == id) {
+                transient.update { it.copy(revealAfterId = null) }
+                activeChat.value = ensureGreeting()
+            }
         }
     }
 
     fun onSend(text: String) {
         if (transient.value.isTyping) return
         val chat = activeChat.value ?: return
+        // Everything up to here is already on screen; the reply to this message is the one written in live.
+        val shownUpTo = latestMessages.maxOfOrNull { it.id } ?: 0L
         viewModelScope.launch {
-            transient.update { it.copy(isTyping = true, errorMessage = null, notice = null) }
+            transient.update { it.copy(isTyping = true, errorMessage = null, notice = null, revealAfterId = shownUpTo) }
             val result = sendMessage(chat, text, replyDelayMillis = REPLY_DELAY_MILLIS, focusHabitId = selectedHabitId)
             if (result.isSuccess) usageStats.logAction(UsageAction.CoachMessageSent)
             val outcome = result.getOrNull()
@@ -156,6 +168,12 @@ class CoachViewModel(
             }
             refreshContext()
         }
+    }
+
+    /** The reply [id] was shown in full (or tapped to show at once): it stays as it is from now on. */
+    fun onRevealed(id: Long) = transient.update { state ->
+        val after = state.revealAfterId ?: return@update state
+        if (id > after) state.copy(revealAfterId = id) else state
     }
 
     fun onActionsHandled() = transient.update { it.copy(pendingActions = emptyList()) }

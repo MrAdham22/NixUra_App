@@ -8,7 +8,14 @@ import androidx.compose.ui.graphics.graphicsLayer
 import com.adhamelgendy.nixura.presentation.components.rememberLoop
 import com.adhamelgendy.nixura.presentation.components.GlowIconButton
 import com.adhamelgendy.nixura.presentation.util.forDisplay
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import com.adhamelgendy.nixura.presentation.platform.rememberReducedMotion
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -196,6 +203,13 @@ fun CoachScreen(navigator: Navigator) {
             ) {
                 items(state.messages, key = { it.id }) { message ->
                     val mine = message.role == CoachRole.USER
+                    val isNew = !mine && state.revealAfterId?.let { message.id > it } == true
+                    val highlight = if (mine) c.onAccent else c.accentWarm
+                    val reveal = rememberWordReveal(
+                        remember(message.text, highlight) { coachRichText(message.text, highlight) },
+                        active = isNew,
+                        onDone = { vm.onRevealed(message.id) },
+                    )
                     Row(Modifier.fillMaxWidth().animateItem(), horizontalArrangement = if (mine) Arrangement.End else Arrangement.Start) {
                         Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
                         Box(
@@ -203,16 +217,18 @@ fun CoachScreen(navigator: Navigator) {
                                 .widthIn(max = 320.dp)
                                 .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = if (mine) 20.dp else 6.dp, bottomEnd = if (mine) 6.dp else 20.dp))
                                 .background(if (mine) c.accent else c.surface)
+                                // A tap shows the rest of a reply that is still being written in.
+                                .then(if (reveal.done) Modifier else Modifier.pointerInput(message.id) { detectTapGestures { reveal.finish() } })
                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                         ) {
                             Text(
-                                coachRichText(message.text, if (mine) c.onAccent else c.accentWarm),
+                                reveal.text,
                                 style = NixType.Body,
                                 color = if (mine) c.onAccent else c.textPrimary,
                             )
                         }
-                        // Progress cards the coach chose to show, drawn from the user's own numbers.
-                        message.visuals.forEach { key ->
+                        // Progress cards the coach chose to show, drawn from the user's own numbers, once the words are in.
+                        if (reveal.done) message.visuals.forEach { key ->
                             state.visuals[key]?.let { visual ->
                                 Spacer(Modifier.height(8.dp))
                                 CoachVisualCard(visual)
@@ -431,6 +447,60 @@ private fun QuickAction(icon: NixIcon, label: String, modifier: Modifier = Modif
 private fun coachRichText(text: String, highlight: Color): AnnotatedString = buildAnnotatedString {
     text.split("**").forEachIndexed { index, part ->
         if (index % 2 == 1) withStyle(SpanStyle(color = highlight, fontWeight = FontWeight.Bold)) { append(part) } else append(part)
+    }
+}
+
+private const val REVEAL_MILLIS_PER_WORD = 40
+private const val REVEAL_MIN_MILLIS = 300
+private const val REVEAL_MAX_MILLIS = 1_600
+
+/** Where each word of [text] ends (the index just after it), so a reply can be shown word by word. */
+internal fun wordEnds(text: String): List<Int> {
+    val ends = ArrayList<Int>()
+    var i = 0
+    while (i < text.length) {
+        while (i < text.length && text[i].isWhitespace()) i++
+        if (i >= text.length) break
+        while (i < text.length && !text[i].isWhitespace()) i++
+        ends += i
+    }
+    return ends
+}
+
+/** How long writing in [words] words takes: quick for a short reply, never longer than [REVEAL_MAX_MILLIS]. */
+internal fun revealMillis(words: Int): Int = (words * REVEAL_MILLIS_PER_WORD).coerceIn(REVEAL_MIN_MILLIS, REVEAL_MAX_MILLIS)
+
+private class WordReveal(val text: AnnotatedString, val done: Boolean, val finish: () -> Unit)
+
+/**
+ * A fresh coach reply appears word by word, as if written now. The bubble takes its full size at once (the words not
+ * yet written are drawn see-through), so nothing jumps and screen readers get the whole reply. Shown whole when
+ * [active] is false or the user asked the system for less motion.
+ */
+@Composable
+private fun rememberWordReveal(full: AnnotatedString, active: Boolean, onDone: () -> Unit): WordReveal {
+    val reduced = rememberReducedMotion()
+    val ends = remember(full) { wordEnds(full.text) }
+    val animate = active && !reduced && ends.size > 1
+    val shown = remember(full) { Animatable(if (animate) 0f else ends.size.toFloat()) }
+    val scope = rememberCoroutineScope()
+    val done by rememberUpdatedState(onDone)
+    LaunchedEffect(full, animate) {
+        if (animate) shown.animateTo(ends.size.toFloat(), tween(revealMillis(ends.size), easing = LinearEasing))
+        if (active) done()
+    }
+    // Not animating (any more) means whole: a reveal cut short, e.g. by the next message being sent, never stays half see-through.
+    val count = if (animate) shown.value.toInt() else ends.size
+    val finished = count >= ends.size
+    val text = if (finished) full else {
+        val cut = if (count == 0) 0 else ends[count - 1]
+        AnnotatedString.Builder(full).apply { addStyle(SpanStyle(color = Color.Transparent), cut, full.length) }.toAnnotatedString()
+    }
+    return WordReveal(text, finished) {
+        scope.launch {
+            shown.snapTo(ends.size.toFloat())
+            done()
+        }
     }
 }
 
