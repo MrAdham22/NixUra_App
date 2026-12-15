@@ -681,7 +681,7 @@ private fun GoodHabitCardBody(
         lift = look.background,
         // Glass for every good habit but prayer: its night-mosque art is a scene of its own (owner, 2026-12-04).
         frosted = habit.fillStyle != GoodHabitFillStyle.PRAYER,
-        scene = rememberWorkoutLogScene(habit.theme, habit.todayCount, habit.totalTimesDone),
+        scene = rememberWorkoutLogScene(habit),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (habit.fillStyle == GoodHabitFillStyle.PRAYER) {
