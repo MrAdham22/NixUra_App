@@ -34,7 +34,7 @@ Live at **https://nixura-notion.nixura-notion-worker.workers.dev** (deployed 202
 
 All three need a sign-in. The code is in `src/ai/`: `providers.ts` (Gemini, the OpenAI-style services, Workers AI), `coach.ts` (the fallback chain, time budgets, daily limits), `prompts.ts`, `model.ts` (checks requests and cleans model answers), `usage.ts` (D1 `ai_usage`). Tests: `test/ai.test.ts`.
 
-Settings in `wrangler.jsonc`: `AI_CHAIN` (order), `AI_CHAT_PER_DAY`, `AI_VOICE_PER_DAY`, and one model name per service. Secrets, all optional: `GEMINI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` (where to get them: main README, "What you need to do: AI keys"). Cloudflare Workers AI needs no key.
+Settings in `wrangler.jsonc`: `AI_CHAIN` (order), `AI_CHAT_CHAIN` and `AI_VOICE_CHAIN` (optional separate orders for chat and voice notes; empty means `AI_CHAIN`), `GEMMA_MODEL` (Gemma on the Gemini key, its own free quota), `CF_THINKING` ("off" for Workers AI models that think by default), `AI_CHAT_PER_DAY`, `AI_VOICE_PER_DAY`, and one model name per service. Secrets, all optional: `GEMINI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY` (where to get them: main README, "What you need to do: AI keys"). Cloudflare Workers AI needs no key.
 
 ## Files
 

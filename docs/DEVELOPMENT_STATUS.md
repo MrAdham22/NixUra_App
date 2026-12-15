@@ -2,6 +2,14 @@
 
 
 
+## AI coach: separate chains for chat and voice notes (2026-12-15)
+
+- **Problem:** chat and voice notes shared one `AI_CHAIN` starting with Gemini Flash-Lite. A voice note can take up to 3 AI calls. On 2026-12-13 three testers sent 35 voice notes and no chats, which used up Flash-Lite's free daily quota (about 500 requests), so chat fell back to slower services.
+- **Change (`workers/notion`):** new vars `AI_CHAT_CHAIN` (`gemma,cloudflare,groq,openrouter,gemini`) and `AI_VOICE_CHAIN` (`gemini,groq,gemma,cloudflare`); blank or missing means `AI_CHAIN`. `CoachService` takes `{ chat, voice }` lists (a plain array still works). New `gemma` provider on `GEMINI_API_KEY` (`GEMMA_MODEL=gemma-4-26b-a4b-it`, no JSON mode, no audio; its own free quota, about 14,400 a day by third-party readings). `CF_MODEL` moved from Llama 3.3 70B to `@cf/google/gemma-4-26b-a4b-it` with `CF_THINKING=off` (`chat_template_kwargs.enable_thinking=false`): about 26 Neurons a chat instead of about 115.
+- **Verification:** `npm test` 24/24 (4 new AI tests), `npm run typecheck` clean. The Workers AI model and its `enable_thinking` switch were checked in the live catalogue (`wrangler ai models`). Gemma on the AI Studio key is **unverified** until a real chat after deploy.
+- **Live vars checked (version 561ab75d):** all match `wrangler.jsonc` except `AI_VOICE_PER_DAY` (live 50 for testing, repo 2); deploys must keep passing `--var AI_VOICE_PER_DAY:50` until the Play release.
+- **Deployed 2026-12-15 (owner OK):** `npx wrangler deploy --var AI_VOICE_PER_DAY:50`, Worker version `19a91f88` (voice limit confirmed 50 live). Still to check: one chat and one voice note from the app with `npx wrangler tail` open (`ai_fallback` lines show skips), Workers AI Neurons in the dashboard the next day; `npx wrangler rollback` to the previous version `561ab75d` if it breaks.
+
 ## Resting pages draw a quarter of the frames (2026-12-14)
 
 - **Owner report:** the app felt heavy on the phone. Measured on the owner's Oppo (120 Hz, debug build), nobody touching it: Home ~72 frames a second and 110 to 129% CPU, Build ~71, Quit ~41, Events ~32, the Coach chat 12 (sky twinkle only).

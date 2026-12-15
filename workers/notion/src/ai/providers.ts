@@ -65,31 +65,45 @@ function need(provider: string, text: unknown): string {
   return text;
 }
 
-/** Google Gemini (AI Studio key). Takes audio directly. */
-export function gemini(apiKey: string, model: string, http: Fetch = (i, o) => fetch(i, o)): Provider {
-  const name = 'gemini';
+/**
+ * Google AI Studio (one key for Gemini and Gemma). Gemini takes audio directly. Gemma has its own, much larger free
+ * daily quota on the same key, but no audio and no JSON mode, so it is made with { name: 'gemma', jsonMode: false, audio: false }.
+ */
+export function gemini(
+  apiKey: string,
+  model: string,
+  http: Fetch = (i, o) => fetch(i, o),
+  opts: { name?: string; jsonMode?: boolean; audio?: boolean } = {},
+): Provider {
+  const name = opts.name ?? 'gemini';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const read = (json: any) =>
     need(name, (json?.candidates?.[0]?.content?.parts ?? []).filter((p: any) => !p?.thought).map((p: any) => p?.text ?? '').join(''));
-  return {
+  const provider: Provider = {
     name,
     async chat(req) {
       const json = await postJson(http, name, url, { 'x-goog-api-key': apiKey }, {
         systemInstruction: { parts: [{ text: req.system }] },
         contents: req.turns.map((t) => ({ role: t.role === 'assistant' ? 'model' : 'user', parts: [{ text: t.text }] })),
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: req.maxTokens * 3, temperature: req.temperature },
+        generationConfig: {
+          ...(opts.jsonMode === false ? {} : { responseMimeType: 'application/json' }),
+          maxOutputTokens: req.maxTokens * 3,
+          temperature: req.temperature,
+        },
       }, req.timeoutMs);
       return read(json);
     },
-    async listen(clip, system, timeoutMs) {
+  };
+  if (opts.audio === false) return provider;
+  provider.listen = async (clip, system, timeoutMs) => {
       const json = await postJson(http, name, url, { 'x-goog-api-key': apiKey }, {
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ inlineData: { mimeType: clip.mime, data: clip.base64 } }, { text: 'Listen to this voice note and answer as instructed.' }] }],
         generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048, temperature: 0.1 },
       }, timeoutMs);
       return read(json);
-    },
   };
+  return provider;
 }
 
 /** Any service that speaks the OpenAI chat format: Groq, Mistral, OpenRouter, Qwen (Alibaba Model Studio), OpenAI. */
@@ -136,7 +150,11 @@ export function openAiCompatible(
 }
 
 /** Cloudflare Workers AI: no key, it comes with the account (free daily allowance). */
-export function workersAi(ai: AiBinding, model: string, whisperModel: string): Provider {
+/**
+ * [thinking]: false turns hidden reasoning off on models that think by default (Gemma 4, GLM 4.7). Hidden reasoning
+ * costs Neurons and can use up max_tokens before the answer starts. Leave it undefined for models without the switch.
+ */
+export function workersAi(ai: AiBinding, model: string, whisperModel: string, opts: { thinking?: boolean } = {}): Provider {
   const name = 'cloudflare';
   const timed = <T>(p: Promise<T>, ms: number): Promise<T> =>
     Promise.race([p, new Promise<T>((_, no) => setTimeout(() => no(new ProviderError(name, 408)), ms))]);
@@ -148,6 +166,7 @@ export function workersAi(ai: AiBinding, model: string, whisperModel: string): P
           messages: [{ role: 'system', content: req.system }, ...req.turns.map((t) => ({ role: t.role, content: t.text }))],
           max_tokens: req.maxTokens,
           temperature: req.temperature,
+          ...(opts.thinking === false ? { chat_template_kwargs: { enable_thinking: false } } : {}),
         }),
         req.timeoutMs,
       ).catch((e) => { throw e instanceof ProviderError ? e : new ProviderError(name, 500); });
