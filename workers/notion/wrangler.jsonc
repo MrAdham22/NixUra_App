@@ -17,13 +17,21 @@
     // AI coach. Order of the AI services; one without its key is skipped. Change and redeploy to reorder.
     // Free services first; "openai" is paid and stays last as the final fallback.
     "AI_CHAIN": "gemini,groq,qwen,cloudflare,mistral,openrouter,openai",
+    // Chat and voice notes each get their own order, so voice notes no longer use up chat's free quota.
+    // Chat starts on Workers AI (Gemma 4, thinking off; Gemma on the Gemini key timed out at 11 s in tests on 2026-12-15), then Gemma.
+    "AI_CHAT_CHAIN": "cloudflare,gemma,groq,openrouter,gemini",
+    // Voice: Gemini Flash-Lite listens first; else Groq or Workers AI Whisper writes it down and Groq, Workers AI or Gemma picks the actions (Workers AI before Gemma: it answered faster in the first test).
+    "AI_VOICE_CHAIN": "gemini,groq,cloudflare,gemma",
+    "GEMMA_MODEL": "gemma-4-26b-a4b-it",
     // Per signed-in user, per UTC day.
     "AI_CHAT_PER_DAY": "10",
     "AI_VOICE_PER_DAY": "2",
     "GEMINI_MODEL": "gemini-flash-lite-latest",
     "GROQ_MODEL": "openai/gpt-oss-120b",
     "GROQ_WHISPER_MODEL": "whisper-large-v3-turbo",
-    "CF_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "CF_MODEL": "@cf/google/gemma-4-26b-a4b-it",
+    // Gemma 4 thinks by default; "off" saves Neurons and keeps the answer inside max_tokens.
+    "CF_THINKING": "off",
     "CF_WHISPER_MODEL": "@cf/openai/whisper-large-v3-turbo",
     "MISTRAL_MODEL": "mistral-small-latest",
     "OPENROUTER_MODEL": "openrouter/free",

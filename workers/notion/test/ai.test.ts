@@ -6,7 +6,7 @@ import { cleanActions, parseContext, readChatAnswer } from '../src/ai/model.js';
 import { chatSystem, voiceSystem } from '../src/ai/prompts.js';
 import { gemini, openAiCompatible, ProviderError, type Provider } from '../src/ai/providers.js';
 import type { Usage, UsageKind, UsageStore } from '../src/ai/usage.js';
-import { buildProviders, type Env } from '../src/index.js';
+import { buildProviders, buildProviderSets, type Env } from '../src/index.js';
 
 class MemoryUsage implements UsageStore {
   rows = new Map<string, Usage>();
@@ -45,7 +45,7 @@ const broken = (name: string, status = 429): Provider & { calls: number } => {
 function service(providers: Provider[], limits = { chatPerDay: 3, voicePerDay: 1 }) {
   const usage = new MemoryUsage();
   const notes: string[] = [];
-  return { usage, notes, coach: new CoachService(providers, usage, limits, () => Date.parse('2026-11-11T12:00:00Z'), (p, s) => notes.push(`${p}:${s}`)) };
+  return { usage, notes, coach: new CoachService(providers, usage, limits, () => Date.parse('2026-11-11T12:00:00Z'), (p, s, ms) => notes.push(`${p}:${s}:${ms}`)) };
 }
 
 const chatBody = (text = 'How am I doing with smoking?') => ({ messages: [{ role: 'user', text }], context: CTX });
@@ -60,7 +60,7 @@ test('chat falls through the chain to the first service that answers', async () 
   assert.equal(r.provider, 'cloudflare');
   assert.equal(r.reply, '52 hours clean. **Keep going.**');
   assert.deepEqual(r.show, ['q1'], 'unknown refs are dropped');
-  assert.deepEqual(notes, ['gemini:429', 'groq:422']);
+  assert.deepEqual(notes, ['gemini:429:0', 'groq:422:0', 'cloudflare:200:0'], 'every attempt is noted with its time; the fixed clock makes it 0');
   assert.equal(d.calls, 0);
   assert.deepEqual(r.remaining, { chat: 2, voice: 1, chatLimit: 3, voiceLimit: 1 });
   assert.equal((await usage.get('u1', '2026-11-11')).chat, 1);
@@ -289,4 +289,56 @@ test('coach routes need a sign-in, respect the rate limit and answer over HTTP',
   assert.deepEqual(ok.body.show, ['overview']);
   const q = await call('/v1/coach/quota', undefined, 'good');
   assert.deepEqual(q.body, { remaining: { chat: 2, voice: 1, chatLimit: 3, voiceLimit: 1 }, available: true });
+});
+
+test('chat and voice notes can each have their own order, falling back to AI_CHAIN', () => {
+  const env = {
+    AI_CHAIN: 'gemini,groq', AI_CHAT_CHAIN: 'gemma,cloudflare,groq', AI_VOICE_CHAIN: ' ',
+    GEMINI_API_KEY: 'K', GEMINI_MODEL: 'gemini-flash-lite-latest', GEMMA_MODEL: 'gemma-4-26b-a4b-it',
+    GROQ_API_KEY: 'k', GROQ_MODEL: 'm', GROQ_WHISPER_MODEL: 'w', AI: { run: async () => ({}) }, CF_MODEL: 'c', CF_WHISPER_MODEL: 'cw',
+  } as unknown as Env;
+  const sets = buildProviderSets(env);
+  assert.deepEqual(sets.chat.map((p) => p.name), ['gemma', 'cloudflare', 'groq']);
+  assert.deepEqual(sets.voice.map((p) => p.name), ['gemini', 'groq'], 'a blank voice order means AI_CHAIN');
+  const gemma = sets.chat[0]!;
+  assert.equal(gemma.listen, undefined, 'Gemma does not take audio');
+  assert.deepEqual(buildProviders({ ...env, GEMMA_MODEL: undefined }, 'gemma,groq').map((p) => p.name), ['groq'], 'no Gemma model, no Gemma');
+});
+
+test('Gemma is asked without JSON mode, on the Gemini key', async () => {
+  let sent: any;
+  let url = '';
+  const http = (async (u: string, o: any) => { url = u; sent = JSON.parse(o.body); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"reply":"hi"}' }] } }] })); }) as unknown as typeof fetch;
+  const p = gemini('K', 'gemma-4-26b-a4b-it', http, { name: 'gemma', jsonMode: false, audio: false, thinking: false });
+  assert.equal(await p.chat({ system: 's', turns: [{ role: 'user', text: 'x' }], maxTokens: 10, temperature: 0.5, timeoutMs: 1000 }), '{"reply":"hi"}');
+  assert.equal(p.name, 'gemma');
+  assert.ok(url.endsWith('/models/gemma-4-26b-a4b-it:generateContent'));
+  assert.equal(sent.generationConfig.responseMimeType, undefined);
+  assert.deepEqual(sent.generationConfig.thinkingConfig, { thinkingLevel: 'MINIMAL' }, 'Gemma 4 thinks unless told not to');
+  assert.deepEqual(sent.systemInstruction, { parts: [{ text: 's' }] });
+  await gemini('K', 'gemini-flash-lite-latest', http).chat({ system: 's', turns: [{ role: 'user', text: 'x' }], maxTokens: 10, temperature: 0.5, timeoutMs: 1000 });
+  assert.equal(sent.generationConfig.thinkingConfig, undefined, 'Gemini gets the request as before');
+  assert.equal(sent.generationConfig.responseMimeType, 'application/json');
+});
+
+test('voice notes use only the voice services, so they leave chat\'s quota alone', async () => {
+  const chatOnly = good('gemma', '{"reply":"unused"}');
+  const heard = good('groq', '{"transcript":"drank water","actions":[]}', { transcribe: async () => 'drank water' });
+  const usage = new MemoryUsage();
+  const coach = new CoachService({ chat: [chatOnly], voice: [heard] }, usage, { chatPerDay: 3, voicePerDay: 1 }, () => Date.parse('2026-11-11T12:00:00Z'));
+  const r = await coach.voice('u1', { audio: AUDIO, mime: 'audio/mp4', context: CTX });
+  assert.equal(r.provider, 'groq+groq');
+  assert.equal(chatOnly.calls, 0);
+  await assert.rejects(coach.voice('u1', { audio: AUDIO, mime: 'audio/mp4', context: CTX }), /voice notes/);
+});
+
+test('Workers AI can be asked to skip hidden reasoning', async () => {
+  const seen: any[] = [];
+  const ai = { run: async (_m: string, input: any) => { seen.push(input); return { response: '{"reply":"ok"}' }; } };
+  const env = { AI_CHAIN: 'cloudflare', AI: ai, CF_MODEL: '@cf/google/gemma-4-26b-a4b-it', CF_WHISPER_MODEL: 'w', CF_THINKING: 'off' } as unknown as Env;
+  const req = { system: 's', turns: [{ role: 'user' as const, text: 'x' }], maxTokens: 10, temperature: 0.5, timeoutMs: 1000 };
+  await buildProviders(env)[0]!.chat(req);
+  await buildProviders({ ...env, CF_THINKING: undefined })[0]!.chat(req);
+  assert.deepEqual(seen[0].chat_template_kwargs, { enable_thinking: false });
+  assert.equal(seen[1].chat_template_kwargs, undefined, 'other models get the request as before');
 });
