@@ -1,7 +1,7 @@
 # Upgrading the AI Coach from offline rules to a real AI
 
 > **Built on 2026-11-11.** The real AI coach now exists: the app calls NixUra's Cloudflare Worker (`workers/notion/src/ai`),
-> which tries the AI services in order (Gemini, Groq, Qwen, Cloudflare Workers AI, Mistral, OpenRouter, OpenAI; only the free ones have keys, owner decision 2026-11-28; since 2026-12-15 chat and voice notes each have their own order, `AI_CHAT_CHAIN` and `AI_VOICE_CHAIN`, and chat starts on Gemma, which shares the Gemini key but has its own free quota) and the app falls
+> which tries the AI services in order (Gemini, Groq, Qwen, Cloudflare Workers AI, Mistral, OpenRouter, OpenAI; only the free ones have keys, owner decision 2026-11-28; since 2026-12-15 chat and voice notes each have their own order, `AI_CHAT_CHAIN` and `AI_VOICE_CHAIN`, and chat starts on Cloudflare Workers AI (Gemma 4, thinking off), then Gemma on the Gemini key, which has its own free quota) and the app falls
 > back to the offline coach. Setup, keys and limits: README, "AI coach and voice notes". How it is wired:
 > `docs/PROJECT_CONTEXT.md`, "AI coach and voice notes". The text below is the original guide, kept for background.
 >

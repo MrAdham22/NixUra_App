@@ -122,7 +122,8 @@ export default {
       { chatPerDay: perDay(env.AI_CHAT_PER_DAY, 10), voicePerDay: perDay(env.AI_VOICE_PER_DAY, 2) },
       () => Date.now(),
       // Which service failed and how: the only thing the AI path ever logs.
-      (provider, status) => console.warn('ai_fallback', provider, status),
+      // Only the service name, status and time are logged, never what the user said.
+      (provider, status, ms) => (status === 200 ? console.log('ai_ok', provider, `${ms}ms`) : console.warn('ai_fallback', provider, status, `${ms}ms`)),
     );
     return handle(request, {
       notion,

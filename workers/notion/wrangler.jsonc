@@ -18,8 +18,8 @@
     // Free services first; "openai" is paid and stays last as the final fallback.
     "AI_CHAIN": "gemini,groq,qwen,cloudflare,mistral,openrouter,openai",
     // Chat and voice notes each get their own order, so voice notes no longer use up chat's free quota.
-    // Chat starts on Gemma (same Gemini key, about 14,400 free requests a day) and Workers AI.
-    "AI_CHAT_CHAIN": "gemma,cloudflare,groq,openrouter,gemini",
+    // Chat starts on Workers AI (Gemma 4, thinking off; Gemma on the Gemini key timed out at 11 s in tests on 2026-12-15), then Gemma.
+    "AI_CHAT_CHAIN": "cloudflare,gemma,groq,openrouter,gemini",
     // Voice: Gemini Flash-Lite listens first; else Groq or Workers AI Whisper writes it down and Groq, Workers AI or Gemma picks the actions (Workers AI before Gemma: it answered faster in the first test).
     "AI_VOICE_CHAIN": "gemini,groq,cloudflare,gemma",
     "GEMMA_MODEL": "gemma-4-26b-a4b-it",

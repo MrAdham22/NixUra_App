@@ -45,7 +45,7 @@ const broken = (name: string, status = 429): Provider & { calls: number } => {
 function service(providers: Provider[], limits = { chatPerDay: 3, voicePerDay: 1 }) {
   const usage = new MemoryUsage();
   const notes: string[] = [];
-  return { usage, notes, coach: new CoachService(providers, usage, limits, () => Date.parse('2026-11-11T12:00:00Z'), (p, s) => notes.push(`${p}:${s}`)) };
+  return { usage, notes, coach: new CoachService(providers, usage, limits, () => Date.parse('2026-11-11T12:00:00Z'), (p, s, ms) => notes.push(`${p}:${s}:${ms}`)) };
 }
 
 const chatBody = (text = 'How am I doing with smoking?') => ({ messages: [{ role: 'user', text }], context: CTX });
@@ -60,7 +60,7 @@ test('chat falls through the chain to the first service that answers', async () 
   assert.equal(r.provider, 'cloudflare');
   assert.equal(r.reply, '52 hours clean. **Keep going.**');
   assert.deepEqual(r.show, ['q1'], 'unknown refs are dropped');
-  assert.deepEqual(notes, ['gemini:429', 'groq:422']);
+  assert.deepEqual(notes, ['gemini:429:0', 'groq:422:0', 'cloudflare:200:0'], 'every attempt is noted with its time; the fixed clock makes it 0');
   assert.equal(d.calls, 0);
   assert.deepEqual(r.remaining, { chat: 2, voice: 1, chatLimit: 3, voiceLimit: 1 });
   assert.equal((await usage.get('u1', '2026-11-11')).chat, 1);

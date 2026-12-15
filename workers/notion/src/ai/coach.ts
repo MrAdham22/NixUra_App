@@ -43,7 +43,8 @@ export class CoachService {
     private readonly usage: UsageStore,
     private readonly limits: CoachLimits,
     private readonly clock: () => number = () => Date.now(),
-    private readonly note: (provider: string, status: number) => void = () => {},
+    /** Called after every service attempt: status 200 = it answered; ms = how long the attempt took. */
+    private readonly note: (provider: string, status: number, ms: number) => void = () => {},
   ) {
     this.sets = Array.isArray(providers) ? { chat: providers, voice: providers } : providers;
   }
@@ -82,13 +83,17 @@ export class CoachService {
     for (const p of list) {
       const left = deadline - this.clock();
       if (left < 1_500) break;
+      const start = this.clock();
       try {
         const value = await attempt(p, left);
-        if (value !== null) return { value, provider: p.name };
-        this.note(p.name, 422); // answered, but not in a usable shape
+        if (value !== null) {
+          this.note(p.name, 200, this.clock() - start);
+          return { value, provider: p.name };
+        }
+        this.note(p.name, 422, this.clock() - start); // answered, but not in a usable shape
       } catch (e) {
         // 408 = it took too long; 599 = the call itself failed.
-        this.note(p.name, e instanceof ProviderError ? e.status : (e as Error)?.name === 'TimeoutError' ? 408 : 599);
+        this.note(p.name, e instanceof ProviderError ? e.status : (e as Error)?.name === 'TimeoutError' ? 408 : 599, this.clock() - start);
       }
     }
     return null;
