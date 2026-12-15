@@ -24,7 +24,7 @@ Frames 0 and 361 are both empty, so it can simply repeat forever in the backgrou
 ## Rebuild
 
 1. Copy `nixura_run.js` into `%APPDATA%\Cavalry\Scripts\` (edit `NX_ROOT` if the repo moved).
-2. Put the character name (`human`, `creature` or `cat`) in `target.txt` (or a card scene such as `card_rope`; `card_all` builds the four newer card scenes in one run).
+2. Put the character name (`human`, `creature` or `cat`) in `target.txt` (or a card scene such as `card_rope`; `card_all` builds the four newer card scenes in one run). The app grows the man by scaling shape layers by name (`WorkoutGrowth`), so keep those names (`torso`, `deltoid`, `bicep`, `upperarm`, `forearm`, `shirt`) on shapes only: nulls get their own names (`deltoid_pv`, `bicep_pv`, `side_torso`); `WorkoutGrowthLayersTest` checks it.
 3. In Cavalry: **Scripts > nixura_run**. It clears the active composition, builds the character, renders preview PNGs,
    exports `<name>.json` (Lottie) here and saves `<name>.cv`.
 

@@ -54,7 +54,7 @@ celRect("foot_foot", B, X(-18), X(7), Y(382), Y(378.5), METAL);
 shape(smoothD([[-128, 340], [-126, 335], [12, 335], [14, 340], [12, 345], [-126, 345]], 0.3), "pad_shadow", PAD.s, B);
 shape(smoothD([[-128, 339], [-126, 335], [12, 335], [14, 338], [12, 342], [-126, 342]], 0.3), "pad", PAD.b, B);
 
-var tor = nul("torso", side, 0, 0);
+var tor = nul("side_torso", side, 0, 0);
 shape(polyPath(TL([[80, -5], [97, -5], [97, 5], [80, 5]])), "neck", PAL.skin.s, tor);
 var SHIRT = [[12, -14], [30, -15], [50, -15], [66, -13.5], [76, -9.5], [82, -5], [83, 0], [82, 5.5], [77, 12], [62, 16.5], [44, 15.5], [28, 14], [12, 14]];
 shape(smoothPath(TL(SHIRT), 0.4), "shirt_shadow", PAL.top.s, tor);

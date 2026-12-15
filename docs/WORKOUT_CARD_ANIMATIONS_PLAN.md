@@ -40,6 +40,7 @@ Order: 2, then 1, then 3 (each one reuses the previous one's parts).
 
 ## Progress
 
+- **He grows with the streak (2026-12-15):** He grows with the streak (2026-12-15): one size per streak week, four sizes (`WorkoutGrowth`, worked out from the streak, never stored): the app widens the arm, shoulder and chest layers by name while drawing (Compottie dynamic properties), so the scene files stay the same. See DEVELOPMENT_STATUS.md for checks.
 - **Scene 1 (barbell drop) is in the app (2026-12-13, owner OK after the shorts fix):** `tools/cavalry/card_barbell.js`
   -> `card_barbell.json` (720x360, 30 fps, 237 frames, about 7.9 s, one shot, first and last frames empty), copied
   minified to `shared/src/commonMain/composeResources/files/workout_card_barbell.json`. The man comes from the shared rig

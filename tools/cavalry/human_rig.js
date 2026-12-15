@@ -124,12 +124,12 @@ function buildHuman(o) {
     var sh = nul("shoulder", side, X(21), Y(215));
     celLimb("upperarm", sh, 29, 8.4, 5.6, 1.4, 2.6, 0.32, 0.62, PAL.skin);
     // Shoulder cap over the upper arm, under the bicep (shoulder mound, small dip, bicep peak).
-    var dl = nul("deltoid", sh, U(1.8), U(1));
+    var dl = nul("deltoid_pv", sh, U(1.8), U(1));
     shape(ellipsePath(U(0.8), -U(0.6), U(8.6), U(6.8)), "deltoid_shadow", PAL.skin.s, dl);
     shape(ellipsePath(0, U(0.5), U(8.2), U(6.4)), "deltoid", PAL.skin.b, dl);
     // Bicep: a teardrop that grows from the arm's centre line (scale.y).
     var BICEP = [[6.5, 0], [8.5, 2.6], [11.5, 4.5], [15, 5.2], [18.5, 4.9], [21.5, 3.4], [23.8, 1], [23.5, -1.6], [15, -2.8], [8, -1.6]];
-    var bic = nul("bicep", sh, 0, U(0.2));
+    var bic = nul("bicep_pv", sh, 0, U(0.2));
     shape(smoothPath(BICEP.map(function (q) { return [U(q[0] + 1.3), U(q[1] - 0.3)]; })), "bicep_shadow", PAL.skin.s, bic);
     shape(smoothPath(BICEP.map(function (q) { return [U(q[0]), U(q[1])]; })), "bicep", PAL.skin.b, bic);
     var el = nul("elbow", sh, U(29), 0);
